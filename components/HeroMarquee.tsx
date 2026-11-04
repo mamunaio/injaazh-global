@@ -33,7 +33,7 @@ const marqueeRow2 = [
 
 export default function HeroMarquee() {
   return (
-    <div className="w-full bg-[#060608] py-24 overflow-hidden relative flex flex-col justify-center items-center space-y-16">
+    <div className="w-full bg-[#060608] py-24 overflow-hidden [overflow-x:clip] relative flex flex-col justify-center items-center space-y-16">
       
       {/* Background ambient glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[300px] bg-gradient-to-r from-[#6324FC]/20 to-[#00E5FF]/20 blur-[120px] pointer-events-none z-0" />

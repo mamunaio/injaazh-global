@@ -411,7 +411,7 @@ export default function OurProcess() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full bg-[#F5F5F0] dark:bg-[#060608] text-neutral-900 dark:text-white"
+      className="relative w-full bg-[#F5F5F0] dark:bg-[#060608] text-neutral-900 dark:text-white overflow-hidden"
     >
       {/* Background Ambience & Fine Architectural Grid */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
