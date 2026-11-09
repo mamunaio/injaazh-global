@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
 import Image from "next/image";
@@ -13,7 +13,65 @@ export default function Footer() {
   const [mounted, setMounted] = useState(false);
   const { openModal } = useProjectModal();
 
+  // Newsletter Form State
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [newsletterConsent, setNewsletterConsent] = useState(false);
+  const [newsletterHoneypot, setNewsletterHoneypot] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
+  const [newsletterError, setNewsletterError] = useState<string | null>(null);
+
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewsletterError(null);
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const trimmedEmail = newsletterEmail.trim();
+
+    if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+      setNewsletterStatus("error");
+      setNewsletterError("Please enter a valid email address.");
+      return;
+    }
+
+    if (!newsletterConsent) {
+      setNewsletterStatus("error");
+      setNewsletterError("Please confirm your consent to receive updates.");
+      return;
+    }
+
+    setNewsletterStatus("submitting");
+
+    try {
+      const response = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          consent: newsletterConsent,
+          website_shield: newsletterHoneypot,
+          source: "Global Footer",
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setNewsletterStatus("error");
+        setNewsletterError(data.error || "Failed to subscribe. Please try again.");
+        return;
+      }
+
+      setNewsletterStatus("success");
+      setNewsletterEmail("");
+      setNewsletterConsent(false);
+    } catch {
+      setNewsletterStatus("error");
+      setNewsletterError("Network error. Please check your connection and try again.");
+    }
+  };
+
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
     const interval = setInterval(() => setNow(new Date()), 1000);
     try {
@@ -40,7 +98,7 @@ export default function Footer() {
         tz.includes("US")
       )
         setUserRegion("US");
-    } catch (e) {
+    } catch {
       console.log("Timezone detection failed");
     }
     return () => clearInterval(interval);
@@ -168,16 +226,109 @@ export default function Footer() {
               strategies and digital technologies shaping the future of global
               brands.
             </p>
-            <div className="relative group w-full max-w-md">
+            <form onSubmit={handleNewsletterSubmit} noValidate className="w-full max-w-md">
+              {/* Honeypot field for bot protection */}
               <input
-                type="email"
-                placeholder="EMAIL ADDRESS"
-                className="w-full bg-primary/5 dark:bg-white/5 border border-primary/10 dark:border-white/10 rounded-xl px-6 py-5 text-sm tracking-[0.2em] capitalize focus:outline-none focus:border-[#6324FC] focus:bg-primary/10 dark:focus:bg-white/10 transition-all placeholder:text-primary/30"
+                type="text"
+                name="website_shield"
+                value={newsletterHoneypot}
+                onChange={(e) => setNewsletterHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                className="sr-only"
+                aria-hidden="true"
               />
-              <button className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center bg-[#6324FC] text-white rounded-lg hover:scale-105 transition-transform shadow-[0_0_20px_rgba(99,36,252,0.3)]">
-                <ArrowRight className="w-5 h-5" />
-              </button>
-            </div>
+
+              <div className="relative group w-full">
+                <label htmlFor="footer-newsletter-email" className="sr-only">
+                  Email address for newsletter
+                </label>
+                <input
+                  id="footer-newsletter-email"
+                  name="email"
+                  type="email"
+                  value={newsletterEmail}
+                  onChange={(e) => {
+                    setNewsletterEmail(e.target.value);
+                    if (newsletterStatus === "error") setNewsletterStatus("idle");
+                  }}
+                  disabled={newsletterStatus === "submitting"}
+                  placeholder="EMAIL ADDRESS"
+                  aria-invalid={newsletterStatus === "error"}
+                  aria-describedby={
+                    newsletterStatus === "error"
+                      ? "footer-newsletter-error"
+                      : newsletterStatus === "success"
+                      ? "footer-newsletter-success"
+                      : undefined
+                  }
+                  className="w-full bg-primary/5 dark:bg-white/5 border border-primary/10 dark:border-white/10 rounded-xl px-6 py-5 pr-16 text-sm tracking-[0.2em] capitalize focus:outline-none focus:border-[#6324FC] focus:bg-primary/10 dark:focus:bg-white/10 transition-all placeholder:text-primary/30 disabled:opacity-50"
+                />
+                <button
+                  type="submit"
+                  disabled={newsletterStatus === "submitting"}
+                  aria-label={newsletterStatus === "submitting" ? "Subscribing to newsletter..." : "Subscribe to newsletter"}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 w-12 h-12 flex items-center justify-center bg-[#6324FC] text-white rounded-lg hover:scale-105 transition-transform shadow-[0_0_20px_rgba(99,36,252,0.3)] disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {newsletterStatus === "submitting" ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <ArrowRight className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
+
+              {/* Explicit Consent Checkbox & Privacy Policy Link */}
+              <div className="mt-3 flex items-start gap-2.5">
+                <input
+                  type="checkbox"
+                  id="footer-newsletter-consent"
+                  name="consent"
+                  checked={newsletterConsent}
+                  onChange={(e) => {
+                    setNewsletterConsent(e.target.checked);
+                    if (newsletterStatus === "error") setNewsletterStatus("idle");
+                  }}
+                  className="mt-0.5 h-3.5 w-3.5 rounded border-primary/20 dark:border-white/20 bg-primary/5 dark:bg-white/5 text-[#6324FC] focus:ring-[#6324FC] focus:ring-offset-0 cursor-pointer accent-[#6324FC]"
+                />
+                <label
+                  htmlFor="footer-newsletter-consent"
+                  className="text-xs font-sans text-primary/60 dark:text-white/50 leading-relaxed cursor-pointer select-none"
+                >
+                  I consent to receive weekly engineering updates and agree to the{" "}
+                  <Link
+                    href="/privacy-policy"
+                    className="underline hover:text-[#6324FC] transition-colors"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </label>
+              </div>
+
+              {/* Status Feedback Messages */}
+              {newsletterStatus === "error" && newsletterError && (
+                <div
+                  id="footer-newsletter-error"
+                  role="alert"
+                  className="mt-3 flex items-center gap-2 text-xs text-rose-500 dark:text-rose-400"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{newsletterError}</span>
+                </div>
+              )}
+
+              {newsletterStatus === "success" && (
+                <div
+                  id="footer-newsletter-success"
+                  role="status"
+                  className="mt-3 flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium"
+                >
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>Welcome to the Collective. Subscription confirmed.</span>
+                </div>
+              )}
+            </form>
           </div>
 
           {/* Navigation Links */}
