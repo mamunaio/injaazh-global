@@ -101,7 +101,7 @@ export const teamMembers: TeamMember[] = [
       linkedin: "https://www.linkedin.com/in/mdmamunhossain-webdev/",
       twitter: "http://x.com/mrmamunx",
       github: "https://github.com/mamunaio",
-      website: "https://injaazh.com/mh-mamun-hossain",
+      website: "https://injaazh.com/team/md-mamun-hossain",
       email: "mailto:mamun@injaazh.com",
     },
   },
