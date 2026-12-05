@@ -5,6 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Cpu, Globe, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
 
 interface AuditResult {
+  isSimulated: boolean;
+  message?: string;
   performance: number;
   seo: number;
   roiPotential: string;
@@ -117,7 +119,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
         finishTimer = setTimeout(() => {
           clearInterval(interval);
           if ("error" in data) {
-            setError("Audit failed. Check URL and try again.");
+            setError(data.error);
             setStep(1);
             return;
           }
@@ -369,6 +371,23 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   exit={{ opacity: 0, scale: 0.95 }}
                   className="w-full flex flex-col items-center gap-6 sm:gap-8"
                 >
+                  <div
+                    role="status"
+                    className={`w-full rounded-2xl border px-4 py-3 text-left ${results.isSimulated
+                      ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100"
+                      : "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-100"}`}
+                  >
+                    <p className="font-heading text-sm font-semibold">
+                      {results.isSimulated ? "Estimated results" : "Measured scan results"}
+                    </p>
+                    {results.isSimulated && results.message && <p className="mt-1 text-sm leading-relaxed">{results.message}</p>}
+                    <p className="mt-1 text-sm leading-relaxed">
+                      {results.isSimulated
+                        ? "The scores and metrics below are simulated estimates."
+                        : "Performance, SEO, and timing metrics come from Google PageSpeed Insights for this URL."}
+                    </p>
+                  </div>
+
                   <div className="flex items-center gap-6 mb-2">
                     <div className="flex flex-col items-center">
                       <div className={`text-4xl sm:text-5xl font-heading mb-1 ${results.performance > 80 ? 'text-green-500' : results.performance > 50 ? 'text-yellow-500' : 'text-red-500'}`}>
@@ -399,15 +418,15 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <div className="text-lg sm:text-xl font-heading text-neutral-900 dark:text-white">{results.metrics.cls}</div>
                     </div>
                     <div className="bg-black/[0.02] dark:bg-white/5 p-4 rounded-2xl border border-black/10 dark:border-white/10 text-left">
-                      <div className="text-[10px] font-heading text-neutral-500 dark:text-white/40 capitalize mb-1">Growth Potential</div>
+                      <div className="text-[10px] font-heading text-neutral-500 dark:text-white/40 capitalize mb-1">Estimated Growth Potential</div>
                       <div className="text-lg sm:text-xl font-heading text-[#00E5FF] font-semibold">{results.roiPotential}x ROI</div>
                     </div>
                   </div>
 
                   <p className="font-sans text-neutral-600 dark:text-white/50 text-sm max-w-sm">
-                    {results.performance < 70
-                      ? "Your site's slow performance is causing major bounce rates and lost revenue."
-                      : "Your site has a solid foundation, but there are critical SEO gaps hiding your ROI."}
+                    {results.isSimulated
+                      ? "Use a measured scan to confirm the site’s performance and SEO scores."
+                      : "These measurements reflect a single mobile scan. Growth potential is an estimate."}
                   </p>
 
                   <button
@@ -424,7 +443,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                       <span className="relative z-10 flex items-center justify-center gap-3 sm:gap-4 font-heading text-sm sm:text-base tracking-[0.1em] text-neutral-900 dark:text-white uppercase text-center font-medium">
-                        GET 100% ACCURATE REPORT
+                        REQUEST A DETAILED REPORT
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-[#6324FC]" />
                       </span>
                     </div>

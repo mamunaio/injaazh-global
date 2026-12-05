@@ -1,65 +1,96 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const targetUrl = searchParams.get("url");
+type PageSpeedResult = {
+  lighthouseResult?: {
+    runtimeError?: { code?: string };
+    categories?: Record<string, { score?: number | null }>;
+    audits?: Record<string, { displayValue?: string }>;
+  };
+};
 
-  if (!targetUrl) {
+export async function GET(request: Request) {
+  const suppliedUrl = new URL(request.url).searchParams.get("url");
+  if (!suppliedUrl) {
     return NextResponse.json({ error: "URL is required" }, { status: 400 });
   }
 
+  let targetUrl: string;
   try {
-    // Google PageSpeed Insights API URL with Key
-    const apiKey = process.env.GOOGLE_PSI_API_KEY;
-    const psiUrl = `https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=${encodeURIComponent(
-      targetUrl
-    )}&category=PERFORMANCE&category=SEO&strategy=mobile${apiKey ? `&key=${apiKey}` : ""}`;
+    const target = new URL(suppliedUrl);
+    if (!["http:", "https:"].includes(target.protocol) || target.username || target.password) {
+      return NextResponse.json({ error: "Enter a public HTTP or HTTPS URL without credentials." }, { status: 400 });
+    }
+    targetUrl = target.href;
+  } catch {
+    return NextResponse.json({ error: "Enter a valid HTTP or HTTPS URL." }, { status: 400 });
+  }
 
-    const response = await fetch(psiUrl);
-    const data = await response.json();
+  const configuredKey = process.env.GOOGLE_PSI_API_KEY?.trim();
+  const apiKey = configuredKey === "your_google_psi_api_key_here" ? undefined : configuredKey;
+  const psiUrl = new URL("https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed");
+  psiUrl.searchParams.set("url", targetUrl);
+  psiUrl.searchParams.append("category", "performance");
+  psiUrl.searchParams.append("category", "seo");
+  psiUrl.searchParams.set("strategy", "mobile");
+  if (apiKey) psiUrl.searchParams.set("key", apiKey);
 
-    // Artificial delay for authenticity
-    await new Promise(resolve => setTimeout(resolve, 2000));
+  const fallback = (reason: string) =>
+    NextResponse.json({ ...generateFallbackData(targetUrl), message: reason });
 
-    // If Quota exceeded or API error, fallback to smart simulation
-    if (data.error) {
-      console.warn("PSI API Quota exceeded or error. Falling back to simulation.");
-      return NextResponse.json(generateFallbackData(targetUrl));
+  try {
+    const response = await fetch(psiUrl, {
+      cache: "no-store",
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(60_000)]),
+    });
+
+    if (!response.ok) {
+      console.warn("PageSpeed Insights returned HTTP", response.status);
+      if (response.status === 429) {
+        return fallback(apiKey
+          ? "Google PageSpeed Insights has reached its request quota. Try again later for live measurements."
+          : "Google PageSpeed Insights has reached its unauthenticated request quota. A configured API key with available quota is needed for live measurements.");
+      }
+      if ([401, 403].includes(response.status)) {
+        return fallback("Google PageSpeed Insights denied access. Live measurements require an enabled API and a valid API key.");
+      }
+      return fallback("Google PageSpeed Insights could not complete this scan. Try again later or check that the URL is publicly reachable.");
     }
 
-    // Extracting key scores and metrics for authenticity
+    const data: PageSpeedResult = await response.json();
     const lighthouse = data.lighthouseResult;
-    const performanceScore = Math.round(lighthouse.categories.performance.score * 100);
-    const seoScore = Math.round(lighthouse.categories.seo.score * 100);
-    
-    // Real Technical Metrics
-    const lcp = lighthouse.audits["largest-contentful-paint"].displayValue;
-    const tbt = lighthouse.audits["total-blocking-time"].displayValue;
-    const cls = lighthouse.audits["cumulative-layout-shift"].displayValue;
-    const speedIndex = lighthouse.audits["speed-index"].displayValue;
+    const performance = lighthouse?.categories?.performance?.score;
+    const seo = lighthouse?.categories?.seo?.score;
+    if (
+      lighthouse?.runtimeError ||
+      typeof performance !== "number" || !Number.isFinite(performance) ||
+      typeof seo !== "number" || !Number.isFinite(seo)
+    ) {
+      return fallback("Google PageSpeed Insights did not return complete measurements for this URL.");
+    }
 
-    // Calculate business metrics based on real scores
-    const roiPotential = (performanceScore < 50 ? 4.8 : performanceScore < 80 ? 3.2 : 1.5).toFixed(1);
-    const gapsFound = Math.floor((100 - seoScore) / 5) + (performanceScore < 70 ? 5 : 2);
+    const performanceScore = Math.round(performance * 100);
+    const seoScore = Math.round(seo * 100);
+    const metrics = {
+      lcp: lighthouse?.audits?.["largest-contentful-paint"]?.displayValue ?? "Unavailable",
+      tbt: lighthouse?.audits?.["total-blocking-time"]?.displayValue ?? "Unavailable",
+      cls: lighthouse?.audits?.["cumulative-layout-shift"]?.displayValue ?? "Unavailable",
+      speedIndex: lighthouse?.audits?.["speed-index"]?.displayValue ?? "Unavailable",
+    };
 
     return NextResponse.json({
       performance: performanceScore,
       seo: seoScore,
-      roiPotential,
-      gapsFound,
-      metrics: {
-        lcp,
-        tbt,
-        cls,
-        speedIndex
-      },
-      isSimulated: false
+      roiPotential: (performanceScore < 50 ? 4.8 : performanceScore < 80 ? 3.2 : 1.5).toFixed(1),
+      gapsFound: Math.floor((100 - seoScore) / 5) + (performanceScore < 70 ? 5 : 2),
+      metrics,
+      isSimulated: false,
     });
   } catch (error) {
-    console.error("Audit API Error:", error);
-    // Ultimate fallback to ensure the UI never breaks
-    return NextResponse.json(generateFallbackData(targetUrl));
+    const timedOut = error instanceof Error && error.name === "TimeoutError";
+    return fallback(timedOut
+      ? "Google PageSpeed Insights did not respond in time. Try again for live measurements."
+      : "Google PageSpeed Insights is temporarily unavailable. Try again for live measurements.");
   }
 }
 
@@ -165,7 +196,6 @@ function generateFallbackData(url: string) {
       cls: "0.12",
       speedIndex: "3.4s"
     },
-    isSimulated: true,
-    message: "High demand: Neural approximation active."
+    isSimulated: true
   };
 }
