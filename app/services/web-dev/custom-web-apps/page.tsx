@@ -1,208 +1,154 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import ServiceFaq from "@/components/services/ServiceFaq";
+
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Code2,
-  Database,
-  Shield,
   Globe,
-  Settings,
   Terminal,
-  Layers,
   Box,
-  Monitor,
   Activity,
-  ChevronDown,
   CheckCircle2,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import ArchitectureDiagram from "@/components/services/ArchitectureDiagram";
+import { CardSpotlight } from "@/components/ui/CardSpotlight";
+import WebDevDetailHero from "@/components/services/WebDevDetailHero";
 
 export default function CustomWebAppsPage() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  const toggleFaq = (index: number) => {
-    setActiveIndex(activeIndex === index ? null : index);
-  };
+  const reduceMotion = useReducedMotion();
 
   const features = [
     {
-      title: "BESPOKE SAAS ENGINES",
+      title: "SaaS applications",
       description:
-        "We engineer scalable, multi-tenant software platforms designed for global market penetration — with role-based access, subscription billing, and the infrastructure to onboard thousands of users without breaking a sweat.",
+        "We build SaaS applications around your onboarding, account roles, and billing requirements. When the product serves multiple organizations, we plan how to separate their data and access.",
       icon: Box,
       color: "#6324FC",
     },
     {
-      title: "ENTERPRISE SOLUTIONS",
+      title: "Internal tools and integrations",
       description:
-        "Custom internal tools, CRM systems, and ERP integrations that replace fragmented workflows with a single, unified platform — built exactly to your operational requirements, not a generic template.",
+        "We map how your team works and build tools around approvals, reporting, and connections to existing systems.",
       icon: Terminal,
       color: "#00E5FF",
     },
     {
-      title: "REAL-TIME SYSTEMS",
+      title: "Live updates",
       description:
-        "High-performance applications with WebSocket integration for instant data synchronization — live dashboards, collaborative tools, and notification systems that respond in milliseconds.",
+        "We design dashboards and notifications around how fresh the data needs to be. We choose polling, streaming, or push updates based on the workflow.",
       icon: Activity,
       color: "#FF2D55",
     },
     {
-      title: "CLOUD-NATIVE OPS",
+      title: "Deployment and operations",
       description:
-        "Serverless and microservices-based architectures that scale horizontally with zero downtime — auto-scaling under traffic spikes, isolated deployments, and infrastructure that never becomes a bottleneck.",
+        "We choose deployment, monitoring, and recovery practices based on workload, hosting, and who will operate the app.",
       icon: Globe,
       color: "#00FFA3",
     },
   ];
 
   return (
-    <main className="bg-[#060608] min-h-screen relative overflow-hidden">
+    <main className="relative min-h-screen overflow-x-clip bg-background text-neutral-900 selection:bg-[#6324FC] selection:text-white dark:text-white">
       {/* Cinematic Background */}
       <div className="absolute top-0 right-0 w-[1000px] h-[1000px] bg-[#6324FC]/5 blur-[180px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-[#00E5FF]/5 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute inset-0 bg-[url('/assets/noise.svg')] opacity-[0.03] pointer-events-none mix-blend-overlay" />
 
+      <WebDevDetailHero
+        division="SOFTWARE DIVISION"
+        title="CUSTOM"
+        accentTitle="WEB APPS."
+        action="START YOUR PRODUCT"
+        visual={
+          <ArchitectureDiagram
+            description="A user interacts with the web app, which connects to an application API and a database."
+            entry="User"
+            service="Web App"
+            primary="App API"
+            secondary="Database"
+          />
+        }
+      >
+        We build custom web apps for product teams and internal workflows.
+        Plan a SaaS product, client portal, or system integration around
+        the people, data, and tools it needs to support.
+      </WebDevDetailHero>
+
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-        {/* 1. Hero Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-20 items-center pt-32 pb-16 md:pt-40 md:pb-24 border-b border-white/5">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-4 mb-12"
-            >
-              <div className="w-12 h-[1px] bg-[#6324FC]" />
-              <span className="font-heading text-[#6324FC] text-[12px] tracking-[0.5em] uppercase">
-                SOFTWARE DIVISION
-              </span>
-            </motion.div>
-
-            <h1 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white uppercase mb-16">
-              CUSTOM <br />
-              <span className="stroke-text text-transparent italic opacity-40">
-                WEB APPS.
-              </span>
-            </h1>
-
-            <p className="font-sans font-light text-lg text-white/40 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-8 mb-16">
-              We build complex digital products that solve real problems. From
-              high-scale SaaS platforms to enterprise management systems — every
-              line of code is engineered for performance, security, and
-              longevity.
-            </p>
-
-            <Link
-              href="/contact"
-              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 inline-block isolate"
-            >
-              <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-              </div>
-              <div className="relative w-full h-full px-12 py-6 rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                <span className="relative z-10 font-heading text-xl tracking-widest text-white transition-colors duration-500">
-                  START YOUR PRODUCT
-                </span>
-                <ArrowRight className="relative z-10 w-5 h-5 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
-              </div>
-            </Link>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            className="relative aspect-square rounded-[3rem] overflow-hidden border border-white/10 group"
-          >
-            <Image
-              src="/assets/scalia_app_final.webp"
-              alt="Scalia Domain dashboard visual"
-              fill
-              className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-transparent to-transparent opacity-80" />
-          </motion.div>
-        </div>
-
         {/* 2. Key Pillars */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-24">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize max-w-xl">
-              COMPLEXITY{" "}
-              <span className="italic text-[#6324FC]">SIMPLIFIED.</span>
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
+            <h2 className="font-heading [overflow-wrap:anywhere] text-3xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tighter max-w-xl">
+              WHAT WE{" "}
+              <span className="italic text-[#5220C6] dark:text-[#A78BFA]">BUILD.</span>
             </h2>
-            <p className="font-heading text-[16px] tracking-widest text-white/30 capitalize max-w-xs leading-loose">
-              We handle the heavy engineering — database architecture,
-              authentication systems, real-time data — so you can stay focused
-              on your business logic and market growth.
+            <p className="max-w-sm text-base leading-relaxed text-neutral-600 dark:text-white/70">
+              We start with the workflow and agree which integrations, permissions,
+              and operational requirements belong in the first release.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((f, i) => (
               <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
+                key={f.title}
+                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="group p-10 rounded-[2.5rem] bg-white/[0.02] border border-white/5 hover:border-white/20 transition-all duration-700 backdrop-blur-xl relative"
+                transition={{ delay: reduceMotion ? 0 : i * 0.1 }}
               >
-                <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-10 transition-opacity">
-                  <f.icon className="w-24 h-24 text-white" />
-                </div>
-                <div
-                  className="w-16 h-16 rounded-2xl flex items-center justify-center mb-10 transition-all duration-500 group-hover:scale-110"
-                  style={{
-                    backgroundColor: `${f.color}15`,
-                    border: `1px solid ${f.color}30`,
-                  }}
-                >
-                  <f.icon className="w-8 h-8" style={{ color: f.color }} />
-                </div>
-                <h3 className="font-heading text-2xl text-white mb-4 capitalize ">
-                  {f.title}
-                </h3>
-                <p className="font-sans font-light text-white/40 text-base leading-relaxed">
-                  {f.description}
-                </p>
+                <CardSpotlight color={f.color} elevation="subtle" className="h-full min-w-0 rounded-3xl border border-black/10 bg-white p-6 text-neutral-900 shadow-lg sm:p-8 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white dark:shadow-xl">
+                  <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-10 transition-opacity">
+                    <f.icon className="w-24 h-24 text-white" />
+                  </div>
+                  <div
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-10 transition-all duration-500 motion-safe:group-hover:scale-110"
+                    style={{
+                      backgroundColor: `${f.color}15`,
+                      border: `1px solid ${f.color}30`,
+                    }}
+                  >
+                    <f.icon className="w-8 h-8" style={{ color: f.color }} />
+                  </div>
+                  <h3 className="font-heading text-2xl mb-4 capitalize ">
+                    {f.title}
+                  </h3>
+                  <p className="font-sans text-neutral-600 dark:text-white/65 text-base leading-relaxed">
+                    {f.description}
+                  </p>
+                </CardSpotlight>
               </motion.div>
             ))}
           </div>
         </div>
 
         {/* 3. Tech Specs Grid */}
-        <div className="py-16 md:py-24 bg-white/[0.01] border border-white/5 rounded-[3.5rem] p-12 lg:p-24 overflow-hidden relative border-b border-white/5">
-          <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-l from-transparent via-[#00E5FF] to-transparent animate-scan opacity-30" />
+        <div className="py-16 md:py-24 bg-white/[0.01] border border-white/5 rounded-3xl p-5 sm:p-10 lg:p-14 overflow-hidden relative border-b border-black/5 dark:border-white/10">
+          <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-l from-transparent via-[#00E5FF] to-transparent motion-safe:animate-scan opacity-30" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-            <div className="relative aspect-square bg-[#0A0A0C] border border-white/10 rounded-3xl overflow-hidden shadow-2xl shadow-black p-10">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-14 items-center">
+            <div className="relative min-w-0 bg-white border border-black/10 rounded-3xl overflow-hidden shadow-lg p-5 sm:p-8 dark:bg-[#0D0D14] dark:border-white/10">
               <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'20\' height=\'20\' viewBox=\'0 0 20 20\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M1 1h1v1H1z\' fill=\'%236324FC\' fill-opacity=\'0.1\'/%3E%3C/svg%3E')] opacity-30" />
 
-              <div className="relative z-10 h-full flex flex-col justify-between">
+              <div className="relative z-10 flex flex-col gap-6">
                 <div className="flex justify-between">
                   <Terminal className="w-8 h-8 text-[#6324FC]" />
-                  <div className="font-heading text-[12px] text-white/20 uppercase tracking-widest">
-                    DEV ENVIRONMENT V9.0
+                  <div className="font-heading text-[12px] text-neutral-600 dark:text-white/65 uppercase tracking-widest">
+                    EXAMPLE STACK
                   </div>
                 </div>
 
                 <div className="space-y-4">
-                  <div className="font-heading text-4xl text-white capitalize tracking-tighter">
-                    FULL-STACK CONTROL.
-                  </div>
-                  <div className="flex gap-2">
-                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                    <span className="font-heading text-[12px] text-white/40 uppercase">
-                      🟢 SYSTEM STATUS: OPERATIONAL
-                    </span>
+                  <div className="font-heading text-3xl tracking-tighter">
+                    Application layers
                   </div>
                 </div>
 
-                <div className="space-y-4 border-t border-white/5 pt-8">
+                <div className="space-y-4 border-t border-black/5 dark:border-white/10 pt-8">
                   {[
                     "NEXT.JS",
                     "NODE.JS",
@@ -213,10 +159,10 @@ export default function CustomWebAppsPage() {
                   ].map((tech, i) => (
                     <div
                       key={i}
-                      className="flex items-center justify-between font-heading text-[12px] text-white/30 uppercase"
+                      className="flex items-center justify-between font-heading text-[12px] text-neutral-600 dark:text-white/65 uppercase"
                     >
                       <span>{tech}</span>
-                      <span className="text-[#6324FC]">OPTIMIZED</span>
+
                     </div>
                   ))}
                 </div>
@@ -224,48 +170,46 @@ export default function CustomWebAppsPage() {
             </div>
 
             <div>
-              <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-12">
-                FULL-STACK <br />
-                <span className="italic text-[#00E5FF]">MASTERY.</span>
+              <h2 className="font-heading [overflow-wrap:anywhere] text-3xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tighter mb-12">
+                ARCHITECTURE <br />
+                <span className="italic text-[#006B77] dark:text-[#67E8F9]">CHOICES.</span>
               </h2>
 
-              <p className="font-sans font-light text-xl text-white/40 mb-12 leading-relaxed">
-                We don&apos;t use templates. We architect custom solutions using
-                the most reliable and scalable technologies in the modern web
-                ecosystem — chosen for your specific product requirements, not
-                convenience.
+              <p className="font-sans font-light text-xl text-neutral-600 dark:text-white/70 mb-12 leading-relaxed">
+                We select the frontend, API, database, and hosting based on your
+                product requirements, budget, and the team that will operate the app.
               </p>
 
               <div className="space-y-8">
                 {[
                   {
                     label: "SECURITY",
-                    val: "ENTERPRISE GRADE",
-                    desc: "Advanced encryption, secure authentication protocols, and penetration-tested codebases — your data and your users' data stay protected.",
+                    val: "Access and data",
+                    desc: "We define roles, access boundaries, and data handling. We review sensitive workflows and agree on additional security testing where needed.",
                   },
                   {
                     label: "PERFORMANCE",
-                    val: "ULTRA RESPONSIVE",
-                    desc: "Every interaction optimized for sub-second response times. No sluggish UIs, no loading spinners where they don't belong.",
+                    val: "Measured workflows",
+                    desc: "We agree on representative devices and workflows, measure their response times, and prioritize bottlenecks before launch.",
                   },
                   {
                     label: "SCALE",
-                    val: "AUTO-SCALING",
-                    desc: "Infrastructure that grows with your user base automatically — from 100 users to 100,000 without an architecture rebuild.",
+                    val: "Capacity planning",
+                    desc: "We estimate traffic and data volumes, plan capacity with your hosting constraints, and test against agreed load targets.",
                   },
                 ].map((item, i) => (
-                  <div key={i} className="flex gap-6 group">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] mt-2 group-hover:scale-150 transition-transform" />
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-4">
-                        <span className="font-heading text-2xl text-white uppercase">
+                  <div key={i} className="group flex min-w-0 gap-3 sm:gap-6">
+                    <div className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#00E5FF] mt-2 motion-safe:group-hover:scale-150 transition-transform" />
+                    <div className="min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        <span className="font-heading text-2xl uppercase">
                           {item.label}
                         </span>
-                        <span className="font-heading text-[12px] text-[#00E5FF] tracking-widest uppercase">
+                        <span className="font-heading text-xs text-[#006B77] dark:text-[#67E8F9] tracking-widest uppercase">
                           {item.val}
                         </span>
                       </div>
-                      <p className="font-sans font-light text-sm text-white/30">
+                      <p className="font-sans font-light text-sm text-neutral-600 dark:text-white/65">
                         {item.desc}
                       </p>
                     </div>
@@ -277,10 +221,10 @@ export default function CustomWebAppsPage() {
         </div>
 
         {/* 4. Strategic Flow */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-24 text-center">
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
+          <h2 className="font-heading [overflow-wrap:anywhere] text-3xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tighter mb-10 text-center sm:mb-14">
             THE PRODUCT{" "}
-            <span className="italic text-[#6324FC]">LIFECYCLE.</span>
+            <span className="italic text-[#5220C6] dark:text-[#A78BFA]">LIFECYCLE.</span>
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
@@ -288,79 +232,68 @@ export default function CustomWebAppsPage() {
               {
                 step: "01",
                 title: "PROTOTYPING",
-                desc: "Rapid wireframing and interactive prototyping to validate your product logic, user flows, and core assumptions — before a single line of production code is written. Catch expensive mistakes early.",
+                desc: "We map key workflows and test important assumptions with wireframes or a prototype when that helps the team decide what to build.",
               },
               {
                 step: "02",
                 title: "ARCHITECTURE",
-                desc: "We design a robust database schema and system architecture capable of handling millions of data points, concurrent users, and complex business logic — built to last, not just to launch.",
+                desc: "We design the data model, permissions, and integrations, then build and test the highest-priority workflows in stages.",
               },
               {
                 step: "03",
                 title: "SCALE-UP",
-                desc: "Continuous integration and deployment pipelines with real-time monitoring, automated testing, and performance tracking — so your application evolves with your users and never falls behind demand.",
+                desc: "We verify production workflows, configure the agreed monitoring, and document deployment and handoff responsibilities.",
               },
-            ].map((s, i) => (
-              <div key={i} className="relative group">
-                <div className="font-heading text-[8rem] text-white/[0.02] absolute -top-12 -left-4 group-hover:text-[#6324FC]/5 transition-colors">
+            ].map((s) => (
+              <CardSpotlight key={s.step} elevation="subtle" className="h-full min-w-0 rounded-3xl border border-black/10 bg-white text-neutral-900 shadow-lg dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white dark:shadow-xl p-6 sm:p-8">
+                <div aria-hidden="true" className="pointer-events-none absolute right-5 top-0 font-heading text-7xl text-[#6324FC]/10 dark:text-[#A78BFA]/15">
                   {s.step}
                 </div>
-                <div className="relative z-10 pt-12 space-y-6">
-                  <h3 className="font-heading text-3xl text-white uppercase">
+                <div className="relative z-10 pt-8 space-y-4">
+                  <h3 className="font-heading text-2xl uppercase [overflow-wrap:anywhere]">
                     {s.title}
                   </h3>
-                  <p className="font-sans font-light text-lg text-white/40 leading-relaxed border-l border-white/10 pl-8 group-hover:border-[#6324FC] transition-colors">
+                  <p className="font-sans text-base text-neutral-600 dark:text-white/65 leading-relaxed border-l border-black/10 dark:border-white/15 pl-4 group-hover:border-[#6324FC] transition-colors">
                     {s.desc}
                   </p>
                 </div>
-              </div>
+              </CardSpotlight>
             ))}
           </div>
         </div>
 
         {/* [NEW] SECTION A — IS THIS FOR YOU? */}
-        <div className="py-16 md:py-24 border-b border-white/5">
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
           <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-16 items-center">
             <div>
-              <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-8">
-                IS THIS <span className="italic text-[#6324FC]">FOR YOU?</span>
+              <h2 className="font-heading [overflow-wrap:anywhere] text-3xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tighter mb-8">
+                IS THIS <span className="italic text-[#5220C6] dark:text-[#A78BFA]">FOR YOU?</span>
               </h2>
-              <p className="font-sans font-light text-lg text-white/40 leading-relaxed mb-12">
+              <p className="font-sans font-light text-lg text-neutral-600 dark:text-white/70 leading-relaxed mb-12">
                 We work best with founders, CTOs, and product teams who have
                 outgrown off-the-shelf solutions. If any of these sound
                 familiar, we should talk.
               </p>
-              <Link
-                href="/contact"
-                className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 inline-block isolate"
-              >
-                <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                  <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-                </div>
-                <div className="relative w-full h-full px-10 py-5 rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                  <span className="relative z-10 font-heading text-lg tracking-widest text-white transition-colors duration-500 uppercase">
-                    THIS IS ME — LET&apos;S TALK
-                  </span>
-                  <ArrowRight className="relative z-10 w-5 h-5 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
-                </div>
+              <Link href="/contact" className="group inline-flex min-h-11 max-w-full items-center justify-center gap-3 rounded-full bg-[#6324FC] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#521BD6] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]">
+                Discuss Your Workflow
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {[
                 "You have a SaaS idea that needs to be built from the ground up",
-                "Your current software can't handle your growth or user load",
-                "You need a client portal, internal tool, or dashboard no template can replicate",
+                "Your current software is struggling with an important workflow or workload",
+                "You need a client portal, internal tool, or dashboard that fits your process",
                 "You're rebuilding a legacy system that's slowing your team down",
                 "You need API integrations between systems that don't talk to each other",
-                "You have a complex workflow that needs to be fully automated",
+                "You want to automate parts of a manual workflow",
               ].map((text, i) => (
                 <div
                   key={i}
-                  className="flex gap-4 p-8 rounded-3xl bg-white/[0.01] border border-white/5 hover:border-white/10 transition-colors items-start"
+                  className="flex min-w-0 items-start gap-4 rounded-3xl border border-black/10 bg-white p-5 shadow-sm transition-colors hover:border-[#6324FC]/45 sm:p-8 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:hover:border-[#A78BFA]/60"
                 >
                   <CheckCircle2 className="w-5 h-5 text-[#6324FC] shrink-0 mt-0.5" />
-                  <p className="font-sans font-light text-white/60 text-base leading-relaxed">
+                  <p className="font-sans text-neutral-600 dark:text-white/70 text-base leading-relaxed">
                     {text}
                   </p>
                 </div>
@@ -369,237 +302,92 @@ export default function CustomWebAppsPage() {
           </div>
         </div>
 
-        {/* [NEW] SECTION B — FEATURED BUILD: SCALIA DOMAIN */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-20 items-center">
+        <section aria-labelledby="custom-related-work" className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
+          <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-2 lg:gap-12">
             <div>
-              <span className="font-heading text-[#6324FC] text-[14px] uppercase tracking-widest block mb-4">
-                FEATURED BUILD
-              </span>
-              <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-4">
-                SCALIA <span className="italic text-[#6324FC]">DOMAIN.</span>
+              <h2 id="custom-related-work" className="mb-5 font-heading text-3xl uppercase leading-tight tracking-tight sm:text-5xl">
+                Related work <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Trader SME.</span>
               </h2>
-              <div className="inline-block px-4 py-1.5 bg-white/[0.03] border border-white/5 rounded-full font-heading text-[12px] tracking-wider text-[#00E5FF] mb-8 uppercase">
-                WEB APP · SAAS · GLOBAL
-              </div>
-              <div className="space-y-8 mb-12">
-                <div>
-                  <span className="font-heading text-red-500/80 text-[14px] uppercase tracking-widest block mb-2">
-                    The Challenge
-                  </span>
-                  <p className="font-sans text-white/50 text-base">
-                    A domain registrar needed a fully custom SaaS platform —
-                    with multi-user dashboards, automated renewal alerts,
-                    Telegram bot integration, and a credits-based billing
-                    system. No existing platform could handle the combination.
-                  </p>
-                </div>
-                <div>
-                  <span className="font-heading text-[#00E5FF] text-[14px] uppercase tracking-widest block mb-2">
-                    Our Solution
-                  </span>
-                  <p className="font-sans text-white/50 text-base">
-                    We engineered a full-stack web application with a custom
-                    Next.js frontend, Node.js backend, PostgreSQL database, and
-                    real-time Telegram notifications — deployed on AWS with
-                    automated CI/CD pipelines.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4">
-                  {[
-                    "Sub-second dashboard load times",
-                    "Enterprise-grade authentication system",
-                    "Fully automated renewal notification via Telegram",
-                    "Real-time domain management for global users",
-                  ].map((result, i) => (
-                    <div key={i} className="flex gap-3 items-center">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                      <span className="font-sans text-sm text-white/70">
-                        {result}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <Link
-                href="/work"
-                className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 inline-block isolate"
-              >
-                <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                  <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-                </div>
-                <div className="relative w-full h-full px-10 py-5 rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                  <span className="relative z-10 font-heading text-lg tracking-widest text-white transition-colors duration-500 uppercase">
-                    EXPLORE THE BUILD
-                  </span>
-                  <ArrowRight className="relative z-10 w-5 h-5 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
-                </div>
+              <p className="mb-6 text-base leading-relaxed text-neutral-600 dark:text-white/70">
+                Explore the Trader SME web app in our portfolio for an example of a finance dashboard and listing interface.
+              </p>
+              <Link href="/work/trader-sme" className="group inline-flex min-h-11 max-w-full items-center justify-center gap-3 rounded-full bg-[#6324FC] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#521BD6] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]">
+                View Trader SME
+                <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
               </Link>
             </div>
-            <div className="relative aspect-video lg:aspect-square rounded-[3rem] overflow-hidden border border-white/10 group">
-              <Image
-                src="/assets/scalia_app_final.webp"
-                alt="Scalia Domain Case Study"
-                fill
-                className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-transparent to-transparent opacity-60" />
-            </div>
+            <CardSpotlight elevation="subtle" className="aspect-[16/10] min-w-0 rounded-3xl border border-black/10 bg-neutral-100 shadow-lg dark:border-white/10 dark:bg-[#0D0D14]">
+              <Image src="/assets/trader-sme-featured.png" alt="Trader SME dashboard showing listings and activity" fill sizes="(max-width: 1023px) 100vw, 45vw" className="object-contain transition-transform duration-700 motion-safe:group-hover:scale-105" />
+            </CardSpotlight>
           </div>
-        </div>
+        </section>
 
-        {/* [NEW] SECTION C — WHY NOT JUST USE NO-CODE / OFF-THE-SHELF? */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="text-center mb-16">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-4">
-              WHY NOT <span className="italic text-[#6324FC]">NO-CODE?</span>
+        <section aria-labelledby="custom-build-options" className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
+            <h2 id="custom-build-options" className="mb-4 font-heading text-3xl uppercase leading-tight tracking-tight sm:text-5xl">
+              Platform or <span className="italic text-[#5220C6] dark:text-[#A78BFA]">custom build?</span>
             </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-            {/* No-Code column */}
-            <div className="p-10 rounded-[2.5rem] bg-white/[0.01] border border-white/5 space-y-6">
-              <h3 className="font-heading text-2xl text-white/50 uppercase tracking-wider mb-8">
-                No-Code / Off-the-Shelf
-              </h3>
-              {[
-                "Hit a ceiling at scale — always",
-                "Vendor lock-in with no exit",
-                "Can't handle complex business logic",
-                "Performance degrades with users",
-                "You own nothing — they do",
-              ].map((text, i) => (
-                <div key={i} className="flex gap-4 items-center">
-                  <span className="text-red-500 text-lg">❌</span>
-                  <span className="font-sans text-white/40 text-base">
-                    {text}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Injaazh column */}
-            <div className="p-10 rounded-[2.5rem] bg-[#6324FC]/5 border border-[#6324FC]/20 space-y-6 relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-[#6324FC]/10 blur-[80px] rounded-full pointer-events-none" />
-              <h3 className="font-heading text-2xl text-[#6324FC] uppercase tracking-wider mb-8">
-                Injaazh Custom Build
-              </h3>
-              {[
-                "Scales to millions of users",
-                "You own 100% of the codebase",
-                "Built around your exact logic",
-                "Performance improves with optimization",
-                "No monthly platform fees eating margin",
-              ].map((text, i) => (
-                <div key={i} className="flex gap-4 items-center">
-                  <span className="text-green-400 text-lg">✅</span>
-                  <span className="font-sans text-white text-base font-light">
-                    {text}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="text-center mt-12">
-            <p className="font-sans font-light text-lg text-white/60 max-w-2xl mx-auto italic">
-              Bottom Line: No-code is for prototypes. If your product is your
-              business, it needs to be engineered.
+            <p className="text-base leading-relaxed text-neutral-600 dark:text-white/70">
+              We compare both options against your workflows, integration needs, total costs, and who will maintain the app.
             </p>
           </div>
-        </div>
+          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 md:grid-cols-2">
+            {[
+              ["Existing platform", "Can be a good fit for standard workflows and a faster start. Check limits on permissions, integrations, exports, and plan costs before committing."],
+              ["Custom application", "Can suit specialized workflows or integrations. Allow time for development and plan for hosting, maintenance, and any third-party services."],
+            ].map(([title, description]) => (
+              <CardSpotlight key={title} elevation="subtle" className="h-full min-w-0 rounded-3xl border border-black/10 bg-white p-6 shadow-lg sm:p-8 dark:border-white/10 dark:bg-[#0D0D14]/90">
+                <h3 className="mb-3 font-heading text-2xl">{title}</h3>
+                <p className="text-base leading-relaxed text-neutral-600 dark:text-white/70">{description}</p>
+              </CardSpotlight>
+            ))}
+          </div>
+        </section>
 
         {/* [NEW] SECTION D — FAQ (Custom Web App Specific) */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="text-center mb-20">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize">
-              PRODUCT <span className="italic text-[#6324FC]">FAQ.</span>
-            </h2>
-          </div>
-          <div className="max-w-4xl mx-auto space-y-6">
-            {[
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
+          <ServiceFaq
+            idPrefix="cwa-faq"
+            title="PRODUCT"
+            accent="FAQ."
+            items={[
               {
                 q: "How long does it take to build a custom web application?",
-                a: "A standard web app with core features typically takes 8–14 weeks from brief to launch. Complex SaaS platforms with multi-tenancy, billing systems, and advanced integrations run 14–24 weeks. Every project begins with a detailed technical blueprint so timelines are locked in before development starts.",
+                a: "Timing depends on the workflows, integrations, data migration, and approval process. We estimate milestones after reviewing your brief and agreeing on the first release.",
               },
               {
                 q: "Who owns the code after the project is complete?",
-                a: "You do — 100%. Every line of code we write for your project is transferred to you at launch. No licensing fees, no vendor lock-in, no ongoing dependency on Injaazh to run your product.",
+                a: "The project agreement defines ownership, repository access, and handoff for custom code. Third-party and open-source components retain their own licenses.",
               },
               {
                 q: "Can you build on top of an existing codebase?",
-                a: "Yes. We regularly inherit legacy codebases for refactoring, feature additions, and architecture upgrades. We conduct a full technical audit before starting to understand what exists, what needs to be replaced, and what can be optimized.",
+                a: "We can review an existing app for maintenance, new features, or a rebuild. We assess the code, dependencies, and deployment setup before proposing changes.",
               },
               {
                 q: "Do you handle hosting and infrastructure?",
-                a: "Yes. We set up and configure AWS, Vercel, or your preferred cloud provider — including CI/CD pipelines, environment management, database hosting, and automated backups. We can also hand off infrastructure management to your team with full documentation.",
+                a: "Hosting setup and handoff can be included in the scope. We agree on the provider, environments, backups, and who will operate them before launch.",
               },
               {
                 q: "What happens after launch?",
-                a: "Every project includes a post-launch support window for bug fixes and performance monitoring. We also offer ongoing retainer packages for feature development, security updates, and scaling support — so your product keeps evolving after go-live.",
+                a: "We agree on handoff and support before work starts. Ongoing maintenance, monitoring, and feature work can be scoped separately.",
               },
-            ].map((faq, i) => {
-              const isOpen = activeIndex === i;
-              return (
-                <div
-                  key={i}
-                  className="p-8 rounded-3xl bg-white/[0.01] border border-white/5 hover:border-white/10 transition-colors cursor-pointer"
-                  onClick={() => toggleFaq(i)}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="font-heading text-xl text-white">{faq.q}</h3>
-                    <motion.div
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <ChevronDown className="w-5 h-5 text-white/50" />
-                    </motion.div>
-                  </div>
-                  <motion.div
-                    initial={false}
-                    animate={{
-                      height: isOpen ? "auto" : 0,
-                      opacity: isOpen ? 1 : 0,
-                      marginTop: isOpen ? 16 : 0,
-                    }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <p className="font-sans font-light text-white/40 text-base leading-relaxed">
-                      {faq.a}
-                    </p>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
+            ]}
+          />
         </div>
 
         {/* 5. Bottom CTA */}
-        <div className="text-center py-16 md:py-24 border-t border-white/5">
-          <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-12">
-            BUILD THE <span className="italic text-[#6324FC]">IMPOSSIBLE.</span>
+        <div className="text-center py-16 md:py-24 border-t border-black/5 dark:border-white/10">
+          <h2 className="font-heading [overflow-wrap:anywhere] text-3xl sm:text-5xl md:text-7xl leading-[0.95] tracking-tighter mb-12">
+            PLAN YOUR <span className="italic text-[#5220C6] dark:text-[#A78BFA]">WEB APP.</span>
           </h2>
-          <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Have a complex requirement that other agencies said was too
-            difficult or too expensive? Our engineering team has heard that
-            before. Send us your brief and we&apos;ll tell you exactly how
-            we&apos;d build it.
+          <p className="font-sans text-neutral-600 dark:text-white/70 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
+            Tell us which workflow you want to improve, who will use the app,
+            and what it needs to connect to. We&apos;ll discuss what to build first.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
-          >
-            <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-              <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-            </div>
-            <div className="relative w-full h-full md:px-16 px-8 py-4 md:py-8 text-xl md:text-2xl rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-6 z-10">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-              <span className="relative z-10 font-heading text-lg md:text-2xl tracking-widest text-white uppercase text-center flex items-center gap-6">
-                INITIATE PRODUCT DESIGN
-              </span>
-              <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
-            </div>
-          </button>
+          <Link href="/contact" className="group inline-flex min-h-11 max-w-full items-center justify-center gap-3 rounded-full bg-[#6324FC] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#521BD6] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]">
+            Discuss Your Web App
+            <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
+          </Link>
         </div>
       </div>
     </main>

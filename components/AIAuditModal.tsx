@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Cpu, Globe, Search, BarChart3, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
 
@@ -133,6 +133,65 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
     }
   }, [step, url]);
 
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  // Manage initial focus and restore focus on close
+  useEffect(() => {
+    if (isOpen) {
+      const activeTrigger = (document.activeElement && document.activeElement !== document.body)
+        ? (document.activeElement as HTMLElement)
+        : null;
+      previousFocusRef.current = activeTrigger;
+      const closeBtn = closeButtonRef.current;
+      const timer = setTimeout(() => {
+        closeBtn?.focus();
+      }, 50);
+      return () => {
+        clearTimeout(timer);
+        if (activeTrigger && typeof activeTrigger.focus === "function") {
+          activeTrigger.focus();
+        }
+      };
+    }
+  }, [isOpen]);
+
+  // Handle Escape key modal dismiss and Tab focus trap
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key === "Tab") {
+        if (!dialogRef.current) return;
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter(el => (el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden") || el === closeButtonRef.current);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -143,9 +202,18 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-6 overflow-hidden overscroll-contain"
       >
-        <div className="absolute inset-0 bg-black/70 dark:bg-black/90 backdrop-blur-2xl overscroll-contain" onClick={onClose} />
+        <div
+          className="absolute inset-0 bg-black/70 dark:bg-black/90 backdrop-blur-2xl overscroll-contain"
+          onClick={onClose}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
 
         <motion.div
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Neural AI Website Audit Dialog"
           initial={{ scale: 0.9, opacity: 0, y: 30 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.9, opacity: 0, y: 30 }}
@@ -155,20 +223,30 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
           <div className="flex items-center justify-between p-6 sm:p-8 border-b border-black/5 dark:border-white/5">
             <div className="flex items-center gap-4">
               {(step === 3 || step === 4) && (
-                <button onClick={handleBack} className="flex items-center gap-1 text-neutral-500 hover:text-[#6324FC] dark:text-white/40 dark:hover:text-[#6324FC] transition-colors group cursor-pointer">
-                  <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  className="flex items-center gap-1 text-neutral-500 hover:text-[#6324FC] dark:text-white/40 dark:hover:text-[#6324FC] transition-colors group cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
                   <span className="font-heading text-[12px] capitalize tracking-widest font-semibold">Back</span>
                 </button>
               )}
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-full bg-[#6324FC]/20 flex items-center justify-center border border-[#6324FC]/30">
-                  <Cpu className="w-4 h-4 text-[#6324FC] animate-pulse" />
+                  <Cpu className="w-4 h-4 text-[#6324FC] animate-pulse" aria-hidden="true" />
                 </div>
                 <span className="font-heading text-[12px] tracking-[0.25em] text-neutral-500 dark:text-white/50 capitalize font-medium">Neural Audit Engine v2.0</span>
               </div>
             </div>
-            <button onClick={onClose} className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-500 hover:text-black dark:text-white/40 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer">
-              <X className="w-4 h-4" />
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              aria-label="Close AI audit modal"
+              className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-500 hover:text-black dark:text-white/40 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all cursor-pointer"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -193,7 +271,11 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   </h2>
 
                   {error && (
-                    <div className="bg-red-500/10 border border-red-500/20 text-red-500 font-heading text-[14px] py-2 px-4 rounded-full">
+                    <div
+                      role="alert"
+                      aria-live="assertive"
+                      className="bg-red-500/10 border border-red-500/20 text-red-500 font-heading text-[14px] py-2 px-4 rounded-full"
+                    >
                       ERROR: {error}
                     </div>
                   )}
@@ -203,7 +285,11 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   </p>
 
                   <div className="w-full relative">
+                    <label htmlFor="ai-audit-url-input" className="sr-only">
+                      Website URL for AI Audit
+                    </label>
                     <input
+                      id="ai-audit-url-input"
                       type="text"
                       value={url}
                       onChange={(e) => setUrl(e.target.value)}
@@ -350,8 +436,9 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
 
                     <div className="space-y-4 sm:space-y-5">
                       <div className="flex flex-col gap-2">
-                        <label className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold">Full Name</label>
+                        <label htmlFor="ai-audit-name" className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold cursor-pointer">Full Name</label>
                         <input
+                          id="ai-audit-name"
                           type="text"
                           placeholder="John Doe"
                           value={formData.name}
@@ -360,8 +447,9 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                         />
                       </div>
                       <div className="flex flex-col gap-2">
-                        <label className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold">Business Email</label>
+                        <label htmlFor="ai-audit-email" className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold cursor-pointer">Business Email</label>
                         <input
+                          id="ai-audit-email"
                           type="email"
                           placeholder="john@company.com"
                           value={formData.email}
@@ -370,8 +458,9 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                         />
                       </div>
                       <div className="flex flex-col gap-2">
-                        <label className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold">Growth Goal</label>
+                        <label htmlFor="ai-audit-goal" className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold cursor-pointer">Growth Goal</label>
                         <select
+                          id="ai-audit-goal"
                           value={formData.goal}
                           onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
                           className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-4 text-neutral-900 dark:text-white focus:border-[#6324FC] outline-none transition-all appearance-none [&>option]:bg-white [&>option]:text-black dark:[&>option]:bg-[#0a0a0d] dark:[&>option]:text-white"

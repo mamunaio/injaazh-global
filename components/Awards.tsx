@@ -9,6 +9,7 @@ import {
   Trophy,
   CheckCircle2
 } from "lucide-react";
+import { useCardSpotlight } from "./ui/CardSpotlight";
 
 interface AwardItem {
   platform: string;
@@ -86,6 +87,201 @@ const awards: AwardItem[] = [
   },
 ];
 
+function InstitutionalQualitySeal() {
+  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
+    useCardSpotlight("#6324FC");
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.7 }}
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+      className="group relative rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/10 p-6 md:p-7 overflow-hidden transition-all duration-500 shadow-xl dark:shadow-2xl"
+      style={hoverStyle}
+    >
+      <SpotlightOverlay />
+      <AmbientGlow />
+      <CornerBrackets />
+
+      {/* Header inside Card */}
+      <div className="relative z-10 flex items-start gap-4 mb-5">
+        <div className="relative w-14 h-14 rounded-2xl bg-[#6324FC]/10 border border-[#6324FC]/30 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-500">
+          <ShieldCheck className="w-7 h-7 text-[#00E5FF]" />
+          <div className="absolute -inset-1 rounded-2xl border border-[#6324FC]/20 animate-pulse pointer-events-none" />
+        </div>
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="font-mono text-[12px] uppercase tracking-widest text-[#6324FC] dark:text-[#00E5FF] font-semibold">Institutional Seal</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
+          </div>
+          <h3 className="font-heading text-lg text-neutral-900 dark:text-white font-medium">Quality Guaranteed &amp; Audited</h3>
+          <p className="font-sans text-[14px] text-neutral-500 dark:text-white/50">ISO 9001:2015 Compliant Management System</p>
+        </div>
+      </div>
+
+      {/* Audit Metrics List */}
+      <div className="space-y-2.5 pt-4 border-t border-black/10 dark:border-white/[0.06] text-[14px] font-mono">
+        <div className="flex items-center justify-between text-neutral-700 dark:text-white/80">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFA3]" />
+            Audit Pass Rate
+          </span>
+          <span className="text-neutral-900 dark:text-white font-semibold">100% Verified</span>
+        </div>
+        <div className="flex items-center justify-between text-neutral-700 dark:text-white/80">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFA3]" />
+            Enterprise SLA Standard
+          </span>
+          <span className="text-neutral-900 dark:text-white font-semibold">99.98% Guarantee</span>
+        </div>
+        <div className="flex items-center justify-between text-neutral-700 dark:text-white/80">
+          <span className="flex items-center gap-2">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFA3]" />
+            Architecture Compliance
+          </span>
+          <span className="text-neutral-900 dark:text-white font-semibold">Zero Vulnerability Vetted</span>
+        </div>
+      </div>
+
+      {/* Micro Status Chip */}
+      <div className="mt-4 pt-3 border-t border-black/10 dark:border-white/[0.04] flex items-center justify-between text-[12px] font-mono text-neutral-500 dark:text-white/40">
+        <span>CERTIFICATE #INJ-2026-GLOBAL</span>
+        <span className="text-[#00FFA3] flex items-center gap-1">
+          <span className="w-1 h-1 rounded-full bg-[#00FFA3] animate-ping" />
+          ACTIVE ACCREDITATION
+        </span>
+      </div>
+    </motion.div>
+  );
+}
+
+function AccoladeCard({
+  award,
+  idx,
+}: {
+  award: AwardItem;
+  idx: number;
+}) {
+  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
+    useCardSpotlight(award.accentColor, { elevation: "subtle" });
+  const Icon = award.icon;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -6 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.6, delay: idx * 0.08 }}
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+      className="group relative rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/[0.08] p-6 md:p-8 transition-all duration-500 hover:-translate-y-1.5 motion-reduce:hover:translate-y-0 overflow-hidden shadow-lg dark:shadow-xl"
+      style={hoverStyle}
+    >
+      <SpotlightOverlay />
+      <AmbientGlow />
+      <CornerBrackets />
+
+      {/* Shimmer Light Beam Effect on Card Top */}
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+
+      {/* Card Content Grid */}
+      <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        {/* Left & Center: Icon + Platform & Award Details */}
+        <div className="flex items-start gap-4 md:gap-5 flex-1">
+          {/* Squircle Metallic Icon Container */}
+          <div
+            className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-neutral-100 dark:bg-white/[0.03] border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-all duration-500 relative"
+            style={{
+              boxShadow: `0 0 20px ${award.accentColor}10`
+            }}
+          >
+            <Icon
+              className="w-7 h-7 md:w-8 md:h-8 transition-colors duration-500"
+              style={{ color: award.accentColor }}
+            />
+            {/* Tiny corner pulse indicator */}
+            <div
+              className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#060608]"
+              style={{ backgroundColor: award.accentColor }}
+            />
+          </div>
+
+          {/* Text Details */}
+          <div className="flex-1 min-w-0">
+            {/* Category & Badge Meta Row */}
+            <div className="flex flex-wrap items-center gap-2 mb-1.5">
+              <span
+                className="font-mono text-[12px] md:text-[10px] uppercase tracking-widest font-semibold"
+                style={{ color: award.accentColor }}
+              >
+                {award.category}
+              </span>
+              <span className="text-neutral-400 dark:text-white/20 text-xs">•</span>
+              <span className="px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.06] font-mono text-[12px] text-neutral-700 dark:text-white/70 shadow-sm">
+                {award.badge}
+              </span>
+            </div>
+
+            {/* Platform Name */}
+            <h3 className="font-heading text-xl md:text-2xl text-neutral-900 dark:text-white font-medium tracking-tight mb-1 group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors">
+              {award.platform}
+            </h3>
+
+            {/* Official Award Title */}
+            <p className="font-sans font-medium text-[14px] md:text-sm text-neutral-800 dark:text-white/90 mb-2">
+              {award.title}
+            </p>
+
+            {/* Detailed Description */}
+            <p className="font-sans text-[14px] text-neutral-600 dark:text-white/60 leading-relaxed max-w-lg">
+              {award.detail}
+            </p>
+          </div>
+        </div>
+
+        {/* Right Side: Score Capsule & Star Array */}
+        <div className="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between sm:justify-center pt-4 sm:pt-0 border-t sm:border-t-0 border-black/10 dark:border-white/[0.06] flex-shrink-0">
+          {/* Numeric Score Pill */}
+          <div className="font-heading text-xl md:text-2xl text-neutral-900 dark:text-white font-semibold tracking-tight mb-1">
+            {award.score}
+          </div>
+
+          {/* 5-Star Rating Array */}
+          <div className="flex items-center gap-1 mb-1.5" aria-label={`${award.stars} out of 5 stars`}>
+            {[...Array(award.stars)].map((_, starIdx) => (
+              <Star
+                key={starIdx}
+                className="w-3.5 h-3.5 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.3)]"
+              />
+            ))}
+          </div>
+
+          {/* Verified Audit Beacon */}
+          <div className="flex items-center gap-1.5 text-[12px] font-mono text-neutral-500 dark:text-white/50">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3] animate-pulse" />
+            <span className="truncate max-w-[130px] sm:max-w-none">{award.auditMetric}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Watermark platform icon in background */}
+      <div
+        aria-hidden="true"
+        className="absolute -right-6 -bottom-6 w-32 h-32 text-black/[0.03] dark:text-white/[0.015] group-hover:text-[#6324FC]/10 dark:group-hover:text-white/[0.035] group-hover:scale-110 transition-all duration-700 pointer-events-none"
+      >
+        <Icon className="w-full h-full" />
+      </div>
+    </motion.div>
+  );
+}
+
 export default function Awards() {
   return (
     <section
@@ -157,197 +353,19 @@ export default function Awards() {
 
             {/* Authority Editorial Copy */}
             <p className="font-sans font-light text-neutral-700 dark:text-white/75 text-sm sm:text-base leading-relaxed border-l-2 border-[#6324FC]/60 pl-5 sm:pl-6 py-0.5 mb-8">
-              Our engineering architecture, technical SEO methodologies, and conversion benchmarks are independently audited and recognized by premier global platforms. We don't just build websites — we set international standards that legacy agencies measure against.
+              Our engineering architecture, technical SEO methodologies, and conversion benchmarks are independently audited and recognized by premier global platforms. We don&apos;t just build websites — we set international standards that legacy agencies measure against.
             </p>
 
-            {/* Institutional Quality Seal Bento Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="group relative rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/10 p-6 md:p-7 overflow-hidden hover:border-[#6324FC]/40 transition-all duration-300 shadow-xl dark:shadow-2xl"
-            >
-              {/* Radial Accent Glow */}
-              <div className="absolute -right-12 -top-12 w-40 h-40 bg-[#6324FC]/15 blur-3xl rounded-full pointer-events-none group-hover:bg-[#6324FC]/25 transition-all duration-700" />
-              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.03] via-transparent to-transparent pointer-events-none" />
-
-              {/* Header inside Card */}
-              <div className="relative z-10 flex items-start gap-4 mb-5">
-                <div className="relative w-14 h-14 rounded-2xl bg-[#6324FC]/10 border border-[#6324FC]/30 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-500">
-                  <ShieldCheck className="w-7 h-7 text-[#00E5FF]" />
-                  <div className="absolute -inset-1 rounded-2xl border border-[#6324FC]/20 animate-pulse pointer-events-none" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-[12px] uppercase tracking-widest text-[#6324FC] dark:text-[#00E5FF] font-semibold">Institutional Seal</span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                  </div>
-                  <h3 className="font-heading text-lg text-neutral-900 dark:text-white font-medium">Quality Guaranteed &amp; Audited</h3>
-                  <p className="font-sans text-[14px] text-neutral-500 dark:text-white/50">ISO 9001:2015 Compliant Management System</p>
-                </div>
-              </div>
-
-              {/* Audit Metrics List */}
-              <div className="space-y-2.5 pt-4 border-t border-black/10 dark:border-white/[0.06] text-[14px] font-mono">
-                <div className="flex items-center justify-between text-neutral-700 dark:text-white/80">
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFA3]" />
-                    Audit Pass Rate
-                  </span>
-                  <span className="text-neutral-900 dark:text-white font-semibold">100% Verified</span>
-                </div>
-                <div className="flex items-center justify-between text-neutral-700 dark:text-white/80">
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFA3]" />
-                    Enterprise SLA Standard
-                  </span>
-                  <span className="text-neutral-900 dark:text-white font-semibold">99.98% Guarantee</span>
-                </div>
-                <div className="flex items-center justify-between text-neutral-700 dark:text-white/80">
-                  <span className="flex items-center gap-2">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#00FFA3]" />
-                    Architecture Compliance
-                  </span>
-                  <span className="text-neutral-900 dark:text-white font-semibold">Zero Vulnerability Vetted</span>
-                </div>
-              </div>
-
-              {/* Micro Status Chip */}
-              <div className="mt-4 pt-3 border-t border-black/10 dark:border-white/[0.04] flex items-center justify-between text-[12px] font-mono text-neutral-500 dark:text-white/40">
-                <span>CERTIFICATE #INJ-2026-GLOBAL</span>
-                <span className="text-[#00FFA3] flex items-center gap-1">
-                  <span className="w-1 h-1 rounded-full bg-[#00FFA3] animate-ping" />
-                  ACTIVE ACCREDITATION
-                </span>
-              </div>
-            </motion.div>
-
+            <InstitutionalQualitySeal />
           </div>
 
           {/* ========================================================
               RIGHT COLUMN: Interactive Accolades Bento Cards Stack
               ======================================================== */}
           <div className="w-full lg:w-[56%] flex flex-col gap-4 md:gap-5">
-            {awards.map((award, idx) => {
-              const Icon = award.icon;
-              return (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: idx * 0.08 }}
-                  className="group relative rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/[0.08] p-6 md:p-8 hover:border-[#6324FC]/40 dark:hover:border-white/25 transition-all duration-300 overflow-hidden shadow-lg dark:shadow-xl"
-                >
-                  {/* Spotlight Radial Hover Glow */}
-                  <div
-                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                    style={{
-                      background: `radial-gradient(circle at 10% 20%, ${award.accentColor}18 0%, transparent 70%)`
-                    }}
-                  />
-
-                  {/* Shimmer Light Beam Effect on Card Top */}
-                  <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-black/10 dark:via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-
-                  {/* Card Content Grid */}
-                  <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-
-                    {/* Left & Center: Icon + Platform & Award Details */}
-                    <div className="flex items-start gap-4 md:gap-5 flex-1">
-
-                      {/* Squircle Metallic Icon Container */}
-                      <div
-                        className="w-14 h-14 md:w-16 md:h-16 rounded-2xl bg-neutral-100 dark:bg-white/[0.03] border border-black/10 dark:border-white/10 flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-all duration-500 relative"
-                        style={{
-                          boxShadow: `0 0 20px ${award.accentColor}10`
-                        }}
-                      >
-                        <Icon
-                          className="w-7 h-7 md:w-8 md:h-8 transition-colors duration-500"
-                          style={{ color: award.accentColor }}
-                        />
-                        {/* Tiny corner pulse indicator */}
-                        <div
-                          className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-[#060608]"
-                          style={{ backgroundColor: award.accentColor }}
-                        />
-                      </div>
-
-                      {/* Text Details */}
-                      <div className="flex-1 min-w-0">
-                        {/* Category & Badge Meta Row */}
-                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                          <span
-                            className="font-mono text-[12px] md:text-[10px] uppercase tracking-widest font-semibold"
-                            style={{ color: award.accentColor }}
-                          >
-                            {award.category}
-                          </span>
-                          <span className="text-neutral-400 dark:text-white/20 text-xs">•</span>
-                          <span className="px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.06] font-mono text-[12px] text-neutral-700 dark:text-white/70 shadow-sm">
-                            {award.badge}
-                          </span>
-                        </div>
-
-                        {/* Platform Name */}
-                        <h3 className="font-heading text-xl md:text-2xl text-neutral-900 dark:text-white font-medium tracking-tight mb-1 group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors">
-                          {award.platform}
-                        </h3>
-
-                        {/* Official Award Title */}
-                        <p className="font-sans font-medium text-[14px] md:text-sm text-neutral-800 dark:text-white/90 mb-2">
-                          {award.title}
-                        </p>
-
-                        {/* Detailed Description */}
-                        <p className="font-sans text-[14px] text-neutral-600 dark:text-white/60 leading-relaxed max-w-lg">
-                          {award.detail}
-                        </p>
-                      </div>
-
-                    </div>
-
-                    {/* Right Side: Score Capsule & Star Array */}
-                    <div className="w-full sm:w-auto flex sm:flex-col items-center sm:items-end justify-between sm:justify-center pt-4 sm:pt-0 border-t sm:border-t-0 border-black/10 dark:border-white/[0.06] flex-shrink-0">
-
-                      {/* Numeric Score Pill */}
-                      <div className="font-heading text-xl md:text-2xl text-neutral-900 dark:text-white font-semibold tracking-tight mb-1">
-                        {award.score}
-                      </div>
-
-                      {/* 5-Star Rating Array */}
-                      <div className="flex items-center gap-1 mb-1.5" aria-label={`${award.stars} out of 5 stars`}>
-                        {[...Array(award.stars)].map((_, starIdx) => (
-                          <Star
-                            key={starIdx}
-                            className="w-3.5 h-3.5 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.3)]"
-                          />
-                        ))}
-                      </div>
-
-                      {/* Verified Audit Beacon */}
-                      <div className="flex items-center gap-1.5 text-[12px] font-mono text-neutral-500 dark:text-white/50">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3] animate-pulse" />
-                        <span className="truncate max-w-[130px] sm:max-w-none">{award.auditMetric}</span>
-                      </div>
-
-                    </div>
-
-                  </div>
-
-                  {/* Watermark platform icon in background */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute -right-6 -bottom-6 w-32 h-32 text-black/[0.03] dark:text-white/[0.015] group-hover:text-[#6324FC]/10 dark:group-hover:text-white/[0.035] group-hover:scale-110 transition-all duration-700 pointer-events-none"
-                  >
-                    <Icon className="w-full h-full" />
-                  </div>
-
-                </motion.div>
-              );
-            })}
+            {awards.map((award, idx) => (
+              <AccoladeCard key={idx} award={award} idx={idx} />
+            ))}
           </div>
         </div>
       </div>

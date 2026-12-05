@@ -119,9 +119,10 @@ export default function TeamClient() {
                         href={member.socials.linkedin}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${member.name} on LinkedIn`}
                         className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-sky-100 hover:bg-[var(--member-color)] hover:border-[var(--member-color)] hover:text-white transition-all shadow-sm"
                       >
-                        <Briefcase className="w-4 h-4" />
+                        <Briefcase className="w-4 h-4" aria-hidden="true" />
                       </a>
                     )}
                     {member.socials?.twitter && (
@@ -129,9 +130,10 @@ export default function TeamClient() {
                         href={member.socials.twitter}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${member.name} on X`}
                         className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-sky-100 hover:bg-[var(--member-color)] hover:border-[var(--member-color)] hover:text-white transition-all shadow-sm"
                       >
-                        <AtSign className="w-4 h-4" />
+                        <AtSign className="w-4 h-4" aria-hidden="true" />
                       </a>
                     )}
                     {member.socials?.github && (
@@ -139,9 +141,10 @@ export default function TeamClient() {
                         href={member.socials.github}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${member.name} on GitHub`}
                         className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-sky-100 hover:bg-[var(--member-color)] hover:border-[var(--member-color)] hover:text-white transition-all shadow-sm"
                       >
-                        <Code className="w-4 h-4" />
+                        <Code className="w-4 h-4" aria-hidden="true" />
                       </a>
                     )}
                     {member.socials?.website && (
@@ -149,17 +152,19 @@ export default function TeamClient() {
                         href={member.socials.website}
                         target="_blank"
                         rel="noopener noreferrer"
+                        aria-label={`${member.name}'s Website`}
                         className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-sky-100 hover:bg-[var(--member-color)] hover:border-[var(--member-color)] hover:text-white transition-all shadow-sm"
                       >
-                        <Globe className="w-4 h-4" />
+                        <Globe className="w-4 h-4" aria-hidden="true" />
                       </a>
                     )}
                     {member.socials?.email && (
                       <a
                         href={member.socials.email}
+                        aria-label={`Email ${member.name}`}
                         className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-sky-100 hover:bg-[var(--member-color)] hover:border-[var(--member-color)] hover:text-white transition-all shadow-sm"
                       >
-                        <Mail className="w-4 h-4" />
+                        <Mail className="w-4 h-4" aria-hidden="true" />
                       </a>
                     )}
                   </div>

@@ -56,9 +56,14 @@ export interface ProjectDetail {
   year: string;
   img: string;
   mobileImg?: string;
+  desktopCapture?: { width: number; height: number; scroll?: boolean; fit?: "contain"; fullPage?: { src: string; width: number; height: number; scroll?: boolean } };
+  mobileCrop?: { width: number; height: number; position?: string };
   accent: string;
   secondaryAccent?: string;
+  lightAccent?: string;
+  accentForeground?: string;
   link?: string;
+  linkLabel?: string;
   tags: string[];
   overview: string;
   background?: string;
@@ -92,22 +97,50 @@ export interface CatalogProject {
   client: string;
   year: string;
   img: string;
+  mobileImg?: string;
+  desktopCapture?: ProjectDetail["desktopCapture"];
+  mobileCrop?: ProjectDetail["mobileCrop"];
   link?: string;
+  linkLabel?: string;
   featured?: boolean;
+  spotlightDescription?: string;
   accent?: string;
+  secondaryAccent?: string;
+  lightAccent?: string;
+  accentForeground?: string;
   tags?: string[];
 }
+
+const constructionProjectSlugs = new Set(["edu-next", "codenext-hq", "pinnacle-crm", "injaazh-erp"]);
+
+export function getProjectStatus(slug: string) {
+  if (constructionProjectSlugs.has(slug)) return "Under Construction";
+  if (maintenanceProjectSlugs.has(slug)) return "Under Maintenance";
+}
+
+const maintenanceProjectSlugs = new Set([
+  "refab-solution",
+  "ronghill",
+  "salven",
+  "cn-construction",
+  "gadget-star",
+  "traveloo",
+  "interbroad",
+  "bricks-land",
+  "constra-build",
+  "asma-medicare",
+]);
 
 export const catalogProjects: CatalogProject[] = [
   {
     id: "01",
     slug: "themesjet",
+    spotlightDescription: "A digital marketplace for browsing website templates and products from Themes Jet.",
     title: "THEMES JET",
     category: "DIGITAL MARKETPLACE",
     client: "Themes Jet Inc.",
     year: "2024",
     img: "/assets/themes-jet.png",
-    link: "https://themesjet.com/",
     featured: true,
     accent: "#6324FC",
     tags: ["Next.js 15", "Digital Marketplace", "Stripe Connect", "Glassmorphism", "Dark Mode", "EEAT & AEO Schema"],
@@ -170,40 +203,36 @@ export const catalogProjects: CatalogProject[] = [
   },
   // Real Client's Websites
   { id: "05", slug: "the-ultrasound-source", title: "THE ULTRASOUND SOURCE", category: "MEDICAL TECH · ECOMMERCE", client: "The Ultrasound Source", year: "2024", img: "/assets/tuss.png", link: "https://theultrasoundsource.com/", featured: true, accent: "#00E5FF", tags: ["Medical Tech", "Diagnostic Imaging", "B2B RFQ Funnel", "YMYL SEO", "AEO / GEO"] },
-  { id: "06", slug: "ultrasound-battery", title: "ULTRASOUND BATTERY", category: "CLIENT WEBSITE", client: "Ultrasound Battery", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://ultrasoundbattery.com/", accent: "#6324FC", tags: ["E-Commerce", "Hardware", "Speed"] },
-  { id: "07", slug: "sps-foods", title: "SPS FOODS", category: "CLIENT WEBSITE", client: "SPS Foods", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://www.spsfoods.dk/", accent: "#FF9900", tags: ["Food Tech", "Brand Architecture", "Europe"] },
-  { id: "08", slug: "montreal-moving", title: "MONTREAL MOVING", category: "CLIENT WEBSITE", client: "Montreal Moving", year: "2024", img: "/assets/aka_moving_final.webp", link: "https://www.montrealmoving.co/", accent: "#00E5FF", tags: ["Logistics", "Conversion Rate", "Local SEO"] },
-  { id: "09", slug: "across-canada-movers", title: "ACROSS CANADA MOVERS", category: "CLIENT WEBSITE", client: "Across Canada Movers", year: "2024", img: "/assets/aka_moving_final.webp", link: "https://acrosscanadamovers.ca/", accent: "#6324FC", tags: ["Nationwide Logistics", "Booking Portal"] },
-  { id: "10", slug: "str-assistance", title: "STR ASSISTANCE", category: "CLIENT WEBSITE", client: "STR Assistance", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://strassistance.com/", accent: "#00E5FF", tags: ["Enterprise Support", "Automation"] },
-  { id: "11", slug: "hexazn", title: "HEXAZN", category: "CLIENT WEBSITE", client: "Hexazn", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://hexazn.com/", accent: "#A855F7", tags: ["Digital Studio", "Portfolio"] },
-  { id: "12", slug: "hostorient", title: "HOSTORIENT", category: "CLIENT WEBSITE", client: "HostOrient", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://www.hostorient.com/", accent: "#00E5FF", tags: ["Cloud Hosting", "Infrastructure"] },
-  { id: "13", slug: "abc-computers", title: "ABC COMPUTERS", category: "CLIENT WEBSITE", client: "ABC Computers", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://www.abcpabnabd.com/", accent: "#6324FC", tags: ["Retail Tech", "Hardware Store"] },
-  { id: "14", slug: "egp-btc", title: "EGP BTC", category: "CLIENT WEBSITE", client: "EGP BTC", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://egpbtc.com/", accent: "#FF9900", tags: ["Fintech", "Crypto Exchange"] },
+  { id: "06", slug: "ultrasound-battery", title: "ULTRASOUND BATTERY", category: "CLIENT WEBSITE", client: "Ultrasound Battery", year: "2024", img: "/assets/ultrasound-battery-desktop.png", desktopCapture: { width: 2560, height: 4995 }, mobileImg: "/assets/ultrasound-battery-mobile.png", mobileCrop: { width: 720, height: 1403, position: "center 85%" }, link: "https://ultrasoundbattery.com/", accent: "#6324FC", tags: ["E-Commerce", "Hardware", "Speed"] },
+  { id: "07", slug: "sps-foods", title: "SPS FOODS", category: "CLIENT WEBSITE", client: "SPS Foods", year: "2024", img: "/assets/sps-foods-featured.png", link: "https://spsfoods.dk/", desktopCapture: { width: 1526, height: 1247, scroll: false }, mobileImg: "/assets/sps-foods-mobile.png", mobileCrop: { width: 441, height: 955 }, accent: "#FF9900", tags: ["Food Tech", "Brand Architecture", "Europe"] },
+  { id: "08", slug: "montreal-moving", title: "MONTREAL MOVING", category: "CLIENT WEBSITE", client: "Montreal Moving", year: "2024", img: "/assets/montreal-moving-featured.png", desktopCapture: { width: 2547, height: 1275, scroll: false, fullPage: { src: "/assets/montreal-moving-full.png", width: 2560, height: 10954 } }, mobileImg: "/assets/montreal-moving-mobile.png", mobileCrop: { width: 442, height: 954 }, link: "https://www.montrealmoving.co/", accent: "#00E5FF", tags: ["Logistics", "Conversion Rate", "Local SEO"] },
+  { id: "09", slug: "across-canada-movers", title: "ACROSS CANADA MOVERS", category: "CLIENT WEBSITE", client: "Across Canada Movers", year: "2024", img: "/assets/across-canada-movers-featured.png", desktopCapture: { width: 2545, height: 1277, scroll: false, fullPage: { src: "/assets/across-canada-movers-full.png", width: 2560, height: 6752 } }, mobileImg: "/assets/across-canada-movers-mobile.png", mobileCrop: { width: 440, height: 957 }, link: "https://acrosscanadamovers.ca/", accent: "#6324FC", tags: ["Nationwide Logistics", "Booking Portal"] },
+  { id: "10", slug: "str-assistance", title: "STR ASSISTANCE", category: "CLIENT WEBSITE", client: "STR Assistance", year: "2024", img: "/assets/str-assistance-featured.png", desktopCapture: { width: 2540, height: 1276, scroll: false, fullPage: { src: "/assets/str-assistance-full.png", width: 2560, height: 14331 } }, mobileImg: "/assets/str-assistance-mobile.png", mobileCrop: { width: 440, height: 956 }, link: "https://strassistance.com/", accent: "#00E5FF", tags: ["Enterprise Support", "Automation"] },
+  { id: "11", slug: "hexazn", title: "HEXAZN", category: "CLIENT WEBSITE", client: "Hexazn", year: "2024", img: "/assets/hexazn-featured.png", desktopCapture: { width: 2546, height: 1280, scroll: false, fullPage: { src: "/assets/hexazn-full.png", width: 2560, height: 10456 } }, mobileImg: "/assets/hexazn-mobile.png", mobileCrop: { width: 440, height: 956 }, link: "https://hexazn.com/", accent: "#A855F7", tags: ["Digital Studio", "Portfolio"] },
+  { id: "12", slug: "hostorient", title: "HOSTORIENT", category: "CLIENT WEBSITE", client: "HostOrient", year: "2024", img: "/assets/hostorient-featured.png", desktopCapture: { width: 2551, height: 1270, scroll: false, fullPage: { src: "/assets/hostorient-full.png", width: 2560, height: 9382 } }, mobileImg: "/assets/hostorient-mobile.png", mobileCrop: { width: 441, height: 953 }, link: "https://www.hostorient.com/", accent: "#00E5FF", tags: ["Cloud Hosting", "Infrastructure"] },
   { id: "15", slug: "deliver-my-motor", title: "DELIVER MY MOTOR", category: "VEHICLE TRANSPORT & LOGISTICS", client: "Deliver My Motor (UK)", year: "2024", img: "/assets/deliver-my-motor.png", link: "https://www.delivermymotor.com/", featured: true, accent: "#FF6B00", tags: ["Full-Stack App", "PHP & Laravel", "Logistics Marketplace", "Quote Engine", "UK Transport", "AEO / GEO"] },
   { id: "16", slug: "salam-medical", title: "SALAM MEDICAL", category: "HOSPITAL & HOME HEALTHCARE", client: "Salam Medical (Jeddah, KSA)", year: "2024", img: "/assets/salam-medical.png", link: "https://salammedical.com/", featured: true, accent: "#00A3FF", tags: ["Hospital Platform", "Home Healthcare", "WordPress Pro", "Arabic RTL", "Booking Engine", "YMYL SEO"] },
-  { id: "17", slug: "chowdhurani-ayurveda", title: "CHOWDHURANI AYURVEDA", category: "CLIENT WEBSITE", client: "Chowdhurani Ayurveda", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://chowdhuraniayurveda.com/", accent: "#10B981", tags: ["Wellness", "E-Commerce"] },
-  { id: "18", slug: "ss-construction", title: "SS CONSTRUCTION", category: "CLIENT WEBSITE", client: "SS Construction", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://ssconstructionltd.com/", accent: "#6324FC", tags: ["Architecture", "Engineering Firm"] },
-  { id: "19", slug: "refab-solution", title: "REFAB SOLUTION", category: "CLIENT WEBSITE", client: "Refab Solution", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://refab.injaazh.com/", accent: "#00E5FF", tags: ["Industrial SaaS", "Enterprise"] },
-  { id: "20", slug: "prime-ifs", title: "PRIME IFS", category: "CLIENT WEBSITE", client: "Prime IFS", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://prime-ifs.com/", accent: "#6324FC", tags: ["Financial Services", "Compliance"] },
+  { id: "19", slug: "refab-solution", title: "REFAB SOLUTION", category: "CLIENT WEBSITE", client: "Refab Solution", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#00E5FF", tags: ["Industrial SaaS", "Enterprise"] },
+  { id: "20", slug: "prime-ifs", title: "PRIME IFS", category: "CLIENT WEBSITE", client: "Prime IFS", year: "2024", img: "/assets/prime-ifs-featured.png", desktopCapture: { width: 2544, height: 1280, scroll: false, fullPage: { src: "/assets/prime-ifs-full.png", width: 2560, height: 12596 } }, mobileImg: "/assets/prime-ifs-mobile.png", mobileCrop: { width: 441, height: 956 }, link: "https://prime-ifs.com/", accent: "#6324FC", tags: ["Industrial Fluid Solutions", "Product Catalog"] },
   
   // Templates
-  { id: "21", slug: "ronghill", title: "RONGHILL", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/ronghill/", accent: "#A855F7", tags: ["Agency Theme", "Creative"] },
-  { id: "22", slug: "salven", title: "SALVEN", category: "TEMPLATE", client: "CodeNext IT", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://codenextit.com/templates/salven/", accent: "#00E5FF", tags: ["SaaS Landing", "Next.js"] },
-  { id: "23", slug: "cn-construction", title: "CN CONSTRUCTION", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/cn-construction/", accent: "#FF9900", tags: ["Construction", "Industrial"] },
-  { id: "24", slug: "gadget-star", title: "GADGET STAR", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/gadget-star/", accent: "#6324FC", tags: ["Electronics", "Shopify/Next"] },
-  { id: "25", slug: "traveloo", title: "TRAVELOO", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/traveloo/", accent: "#00E5FF", tags: ["Travel Agency", "Booking UI"] },
-  { id: "26", slug: "interbroad", title: "INTERBROAD", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/interbroad/", accent: "#A855F7", tags: ["Corporate", "Consulting"] },
-  { id: "27", slug: "bricks-land", title: "BRICKS LAND", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/bricks-land/", accent: "#FF9900", tags: ["Real Estate", "Listings"] },
-  { id: "28", slug: "constra-build", title: "CONSTRA BUILD", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/constra-build/", accent: "#6324FC", tags: ["Civil Engineering", "Portfolio"] },
-  { id: "29", slug: "asma-medicare", title: "ASMA MEDICARE", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://themesjet.com/templates/asma-medicare/", accent: "#00E5FF", tags: ["Medical Clinic", "Appointment UI"] },
+  { id: "21", slug: "ronghill", title: "RONGHILL", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#A855F7", tags: ["Agency Theme", "Creative"] },
+  { id: "22", slug: "salven", title: "SALVEN", category: "TEMPLATE", client: "CodeNext IT", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#00E5FF", tags: ["SaaS Landing", "Next.js"] },
+  { id: "23", slug: "cn-construction", title: "CN CONSTRUCTION", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#FF9900", tags: ["Construction", "Industrial"] },
+  { id: "24", slug: "gadget-star", title: "GADGET STAR", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#6324FC", tags: ["Electronics", "Shopify/Next"] },
+  { id: "25", slug: "traveloo", title: "TRAVELOO", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#00E5FF", tags: ["Travel Agency", "Booking UI"] },
+  { id: "26", slug: "interbroad", title: "INTERBROAD", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#A855F7", tags: ["Corporate", "Consulting"] },
+  { id: "27", slug: "bricks-land", title: "BRICKS LAND", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#FF9900", tags: ["Real Estate", "Listings"] },
+  { id: "28", slug: "constra-build", title: "CONSTRA BUILD", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#6324FC", tags: ["Civil Engineering", "Portfolio"] },
+  { id: "29", slug: "asma-medicare", title: "ASMA MEDICARE", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#00E5FF", tags: ["Medical Clinic", "Appointment UI"] },
+  { id: "49", slug: "ironjet", title: "IRONJET", category: "TEMPLATE", client: "IronJet", year: "2026", img: "/assets/ironjet-featured.png", desktopCapture: { width: 2555, height: 1272, scroll: false, fullPage: { src: "/assets/ironjet-full.png", width: 2560, height: 17487 } }, mobileImg: "/assets/ironjet-mobile.png", mobileCrop: { width: 442, height: 950 }, link: "https://ironjet.netlify.app/", accent: "#FF5000", tags: ["Fitness", "Gym Website", "Membership"] },
   
   // Web Apps & SaaS
-  { id: "30", slug: "trader-sme", title: "TRADER SME", category: "WEB APP", client: "Trader SME", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://tradersme.netlify.app/", accent: "#10B981", tags: ["Trading Dashboard", "Fintech"] },
-  { id: "31", slug: "blockvon", title: "BLOCKVON", category: "WEB APP", client: "Blockvon", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://blockvon.netlify.app/", accent: "#6324FC", tags: ["Web3 Platform", "Crypto"] },
-  { id: "32", slug: "purrfect-hub", title: "PURRFECT HUB", category: "PET ADOPTION & CARE TECH", client: "Purrfect Hub Inc.", year: "2024", img: "/assets/purrfect-hub.png", link: "https://purrfect-hub.netlify.app/", featured: true, accent: "#10B981", tags: ["Pet Adoption Platform", "UI/UX Design", "Web Development", "Dark Mode Architecture", "Care Guides", "AI Matching", "$40/hr Engagement", "EEAT & AEO Schema"] },
+  { id: "30", slug: "trader-sme", title: "TRADER SME", category: "WEB APP", client: "Trader SME", year: "2024", img: "/assets/trader-sme-featured.png", desktopCapture: { width: 2559, height: 1280, scroll: false, fullPage: { src: "/assets/trader-sme-full.png", width: 2560, height: 1279, scroll: false } }, mobileImg: "/assets/trader-sme-mobile.png", mobileCrop: { width: 441, height: 959 }, link: "https://tradersme.netlify.app/", accent: "#10B981", tags: ["Trading Dashboard", "Fintech"] },
+  { id: "32", slug: "purrfect-hub", spotlightDescription: "A pet adoption platform that brings together pet profiles, adoption discovery, and care guides.", title: "PURRFECT HUB", category: "PET ADOPTION & CARE TECH", client: "Purrfect Hub Inc.", year: "2024", img: "/assets/purrfect-hub.png", link: "https://purrfect-hub.netlify.app/", featured: true, accent: "#10B981", tags: ["Pet Adoption Platform", "UI/UX Design", "Web Development", "Dark Mode Architecture", "Care Guides", "AI Matching", "$40/hr Engagement", "EEAT & AEO Schema"] },
   { id: "33", slug: "pawsome", title: "PAWSOME", category: "PET CARE & E-COMMERCE", client: "Pawsome Buddy", year: "2024", img: "/assets/pawsome.png", link: "https://pawsome-buddy.netlify.app/", featured: true, accent: "#FF7052", tags: ["Pet Care E-Commerce", "UI/UX Design", "Playful Pastels", "Product Discovery", "Pet Nutrition", "AEO / GEO"] },
-  { id: "34", slug: "cleaning-depot", title: "CLEANING DEPOT", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://cleaning-depot.netlify.app/", accent: "#00E5FF", tags: ["Home Services", "Booking Engine"] },
-  { id: "35", slug: "exhaust-clean", title: "EXHAUST CLEAN", category: "AUTOMOTIVE PLATFORM", client: "Exhaust Clean Australia", year: "2024", img: "/assets/exhaust-clean.png", link: "https://exhaust-cleaning.netlify.app/contact", featured: true, accent: "#10B981", tags: ["Automotive Platform", "UI/UX Design", "Web Development", "DPF Restoration", "Vehicle Selector", "Local SEO", "EEAT & AEO Schema"] },
+  { id: "34", slug: "cleaning-depot", spotlightDescription: "An industrial cleaning website template with service pages and a booking flow.", title: "CLEANING DEPOT", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/cleaning-depot-featured.png", desktopCapture: { width: 2553, height: 1269, scroll: false, fullPage: { src: "/assets/cleaning-depot-full.png", width: 2560, height: 6432 } }, mobileImg: "/assets/cleaning-depot-mobile.png", mobileCrop: { width: 439, height: 951 }, link: "https://cleaning-depot.netlify.app/", accent: "#FFD400", secondaryAccent: "#FFAA00", lightAccent: "#795300", accentForeground: "#181200", tags: ["Home Services", "Booking Engine"] },
+  { id: "35", slug: "exhaust-clean", title: "EXHAUST CLEAN", category: "AUTOMOTIVE PLATFORM", client: "Exhaust Clean Australia", year: "2024", img: "/assets/exhaust-clean.png", link: "https://exhaust-cleaning.netlify.app/contact", linkLabel: "Project Contact Page", featured: true, accent: "#10B981", tags: ["Automotive Platform", "UI/UX Design", "Web Development", "DPF Restoration", "Vehicle Selector", "Local SEO", "EEAT & AEO Schema"] },
   { id: "36", slug: "aegis", title: "AEGIS", category: "B2B FINTECH & API PLATFORM", client: "Aegis Financial Technologies", year: "2024", img: "/assets/aegis.png", link: "https://aegis-fintech.netlify.app/", featured: true, accent: "#0066FF", tags: ["FinTech SaaS", "Financial API", "UI/UX Design", "Next.js", "Developer Infrastructure", "AEO / GEO"] },
   {
     id: "37",
@@ -235,6 +264,7 @@ export const catalogProjects: CatalogProject[] = [
     year: "2024",
     img: "/assets/incode.png",
     link: "https://www.freelancer.com/u/mhmamun360",
+    linkLabel: "Freelancer Profile",
     featured: true,
     accent: "#8B5CF6",
     tags: [
@@ -248,16 +278,16 @@ export const catalogProjects: CatalogProject[] = [
       "EEAT & AEO Schema",
     ],
   },
-  { id: "39", slug: "carpet-clean-uk", title: "CARPET CLEAN UK", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://carpet-cleanuk.netlify.app/", accent: "#6324FC", tags: ["UK Local Business", "Lead Gen"] },
-  { id: "40", slug: "virtua-assistant", title: "VIRTUA ASSISTANT", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://virtuaassistant.netlify.app/", accent: "#A855F7", tags: ["BPO Agency", "Virtual Staffing"] },
-  { id: "41", slug: "jobnin", title: "JOBNIN", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://job-nin.netlify.app/", accent: "#3B82F6", tags: ["Job Board", "Recruitment"] },
+  { id: "39", slug: "carpet-clean-uk", title: "CARPET CLEAN UK", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/carpet-clean-uk-featured.png", desktopCapture: { width: 2553, height: 1230, scroll: false, fullPage: { src: "/assets/carpet-clean-uk-full.png", width: 2560, height: 11070 } }, mobileImg: "/assets/carpet-clean-uk-mobile.png", mobileCrop: { width: 439, height: 956 }, link: "https://carpet-cleanuk.netlify.app/", accent: "#006AFF", secondaryAccent: "#183665", lightAccent: "#0054C5", accentForeground: "#FFFFFF", tags: ["UK Local Business", "Lead Gen"] },
+  { id: "40", slug: "virtua-assistant", title: "VIRTUA ASSISTANT", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/virtua-assistant-featured.png", desktopCapture: { width: 2552, height: 1277, scroll: false, fullPage: { src: "/assets/virtua-assistant-full.png", width: 2560, height: 6908 } }, mobileImg: "/assets/virtua-assistant-mobile.png", mobileCrop: { width: 440, height: 958 }, link: "https://virtuaassistant.netlify.app/", accent: "#54B552", secondaryAccent: "#78CB75", lightAccent: "#286B32", accentForeground: "#091E10", tags: ["BPO Agency", "Virtual Staffing"] },
+  { id: "41", slug: "jobnin", title: "JOBNIN", category: "TEMPLATE", client: "ThemesJet", year: "2024", img: "/assets/jobnin-featured.png", desktopCapture: { width: 2547, height: 1275, scroll: false, fullPage: { src: "/assets/jobnin-full.png", width: 2560, height: 9279 } }, mobileImg: "/assets/jobnin-mobile.png", mobileCrop: { width: 443, height: 958 }, link: "https://job-nin.netlify.app/", accent: "#249BFA", secondaryAccent: "#77C6FF", lightAccent: "#075B9D", accentForeground: "#061C2D", tags: ["Job Board", "Recruitment"] },
   { id: "42", slug: "dev-api", title: "DEV API", category: "SAAS & DEVELOPER TOOLS", client: "Dev API Cloud Platform", year: "2024", img: "/assets/dev-api.png", link: "https://devapi-saas.netlify.app/", featured: true, accent: "#00FF66", tags: ["SaaS API Platform", "Developer Documentation", "UI/UX Design", "Dark Mode Architecture", "API Playground", "AEO / GEO"] },
-  { id: "43", slug: "edu-next", title: "EDU NEXT", category: "MANAGEMENT SOFTWARE", client: "Edu Next", year: "2024", img: "/assets/themes_jet_final.webp", link: "http://edunext.codenextit.com/login", accent: "#6324FC", tags: ["EdTech", "School ERP", "Full-Stack"] },
-  { id: "44", slug: "codenext-hq", title: "CODENEXT HQ", category: "OFFICE MANAGEMENT", client: "CodeNext IT", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://codenextit-hq.vercel.app/", accent: "#00E5FF", tags: ["Internal ERP", "HR Operations"] },
-  { id: "45", slug: "pinnacle-crm", title: "PINNACLE CRM", category: "CRM WEB APP", client: "Injaazh", year: "2024", img: "/assets/themes_jet_final.webp", link: "#", accent: "#A855F7", tags: ["Enterprise CRM", "Lead Pipeline"] },
-  { id: "46", slug: "injaazh-os", title: "INJAAZH OS", category: "WEB APP", client: "Injaazh", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://freelancer-os-two.vercel.app/", accent: "#6324FC", tags: ["Freelancer OS", "Productivity App"] },
+  { id: "43", slug: "edu-next", title: "EDU NEXT", category: "MANAGEMENT SOFTWARE", client: "Edu Next", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#6324FC", tags: ["EdTech", "School ERP", "Full-Stack"] },
+  { id: "44", slug: "codenext-hq", title: "CODENEXT HQ", category: "OFFICE MANAGEMENT", client: "CodeNext IT", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#00E5FF", tags: ["Internal ERP", "HR Operations"] },
+  { id: "45", slug: "pinnacle-crm", title: "PINNACLE CRM", category: "CRM WEB APP", client: "Injaazh", year: "2024", img: "/assets/work-preview-placeholder.webp", accent: "#A855F7", tags: ["Enterprise CRM", "Lead Pipeline"] },
+  { id: "46", slug: "injaazh-os", title: "INJAAZH OS", category: "WEB APP", client: "Injaazh", year: "2024", img: "/assets/injaazh-os-featured.png", desktopCapture: { width: 2542, height: 1265, scroll: false, fit: "contain", fullPage: { src: "/assets/injaazh-os-full.png", width: 2560, height: 2199 } }, mobileImg: "/assets/injaazh-os-mobile.png", mobileCrop: { width: 435, height: 960 }, link: "https://www.injaazh.online/", accent: "#6324FC", tags: ["Freelancer OS", "Productivity App"] },
   { id: "47", slug: "odyssey", title: "ODYSSEY", category: "MULTI-TENANT SAAS PLATFORM", client: "Odyssey Enterprise Systems", year: "2024", img: "/assets/odyssey.png", link: "https://odyssey-zeta-rouge.vercel.app/", featured: true, accent: "#8B5CF6", tags: ["Multi-Tenant SaaS", "Next.js 15", "MongoDB", "RBAC Security", "Real-Time Dashboards", "AEO / GEO"] },
-  { id: "48", slug: "injaazh-erp", title: "INJAAZH ERP", category: "MULTI-TENANT ERP", client: "Injaazh", year: "2024", img: "/assets/themes_jet_final.webp", link: "https://injaazh-erp-9zjs.vercel.app/dashboard", accent: "#6324FC", tags: ["Enterprise Cloud ERP", "Inventory & Accounting"] },
+  { id: "48", slug: "injaazh-erp", title: "INJAAZH ERP", category: "MULTI-TENANT ERP", client: "Injaazh", year: "2024", img: "/assets/work-preview-placeholder.webp", link: "https://injaazh-erp-9zjs.vercel.app/login", linkLabel: "Project Login", accent: "#6324FC", tags: ["Enterprise Cloud ERP", "Inventory & Accounting"] },
 ];
 
 export const flagshipProjects: Record<string, ProjectDetail> = {
@@ -1373,20 +1403,20 @@ export const flagshipProjects: Record<string, ProjectDetail> = {
       "Real-Time Analytics",
     ],
     overview:
-      "Odyssey is a robust multi-tenant SaaS infrastructure platform engineered for enterprise organizations, fast-moving DevOps squads, and cloud software builders. INJAAZH Global spearheaded the complete UI/UX design and full-stack engineering from the ground up, delivering a fully functional, data-driven application deployed on modern serverless edge infrastructure. The user interface features a luxury dark-mode architecture punctuated with glowing deep purple and electric violet accents (#8B5CF6 / #6324FC), establishing an authoritative high-tech aesthetic tailored for high-density information management. The responsive front-end is integrated with a resilient Next.js and MongoDB backend, powering multi-tenant workspace provisioning, instantaneous organization switching, real-time telemetry dashboards, and hardware-enforced tenant data isolation. Evaluators can explore the live system via integrated demo access (User: mamunahmed24.ma@gmail.com | Pass: 123456789).",
+      "Odyssey is a robust multi-tenant SaaS infrastructure platform engineered for enterprise organizations, fast-moving DevOps squads, and cloud software builders. INJAAZH Global spearheaded the complete UI/UX design and full-stack engineering from the ground up, delivering a fully functional, data-driven application deployed on modern serverless edge infrastructure. The user interface features a luxury dark-mode architecture punctuated with glowing deep purple and electric violet accents (#8B5CF6 / #6324FC), establishing an authoritative high-tech aesthetic tailored for high-density information management. The responsive front-end is integrated with a resilient Next.js and MongoDB backend, powering multi-tenant workspace provisioning, instantaneous organization switching, real-time telemetry dashboards, and hardware-enforced tenant data isolation. Evaluators can explore the live system via the deployed demonstration environment on Vercel.",
     background:
       "Building scalable multi-tenant SaaS platforms requires balancing deep architectural security with effortless user ergonomics. Enterprise customers require strict tenant data isolation, granular Role-Based Access Control (RBAC), and millisecond-level telemetry reporting across disparate team workspaces. Legacy SaaS architectures often face cross-tenant data leakage risks, slow aggregation pipelines across bloated relational schemas, and outdated light interfaces that fatigue operators during continuous monitoring. Odyssey needed a next-generation platform that provides enterprise CTOs with peace of mind through cryptographic tenant isolation, while empowering operational teams with fluid, 60fps real-time analytics.",
     problem:
       "Legacy multi-tenant SaaS frameworks suffered from three critical bottlenecks: high-latency database queries (>2.8s) when aggregating cross-organization event streams; fragile authorization logic that created security vulnerabilities during rapid tenant scaling; and clunky multi-tenant organization switchers that forced full page reloads, breaking operational continuity. Furthermore, the platform lacked structured schema data, preventing Google and generative AI engines from understanding its enterprise cloud capabilities.",
     solution:
-      "INJAAZH Global designed a partitioned multi-tenant architecture using Next.js 15 React Server Components paired with MongoDB indexed sharding. We instituted strict tenant-context middleware ensuring zero cross-tenant query leakage at the database layer. The UI was engineered with a sleek, dark-mode design system featuring deep purple ambient lighting, tactile 60fps micro-animations, and an instantaneous workspace switcher. Real-time telemetry dashboards utilize optimized WebSockets and streaming charts to display active sessions, subscription MRR, and API consumption with sub-80ms response times. Live demo access was integrated directly into the deployment (User: mamunahmed24.ma@gmail.com, Pass: 123456789) for frictionless enterprise evaluation.",
+      "INJAAZH Global designed a partitioned multi-tenant architecture using Next.js 15 React Server Components paired with MongoDB indexed sharding. We instituted strict tenant-context middleware ensuring zero cross-tenant query leakage at the database layer. The UI was engineered with a sleek, dark-mode design system featuring deep purple ambient lighting, tactile 60fps micro-animations, and an instantaneous workspace switcher. Real-time telemetry dashboards utilize optimized WebSockets and streaming charts to display active sessions, subscription MRR, and API consumption with sub-80ms response times. Live demo access was integrated directly into the deployment on Vercel for frictionless enterprise evaluation.",
     deliverables: [
       "Complete Dark-Mode UI/UX Design System with Deep Purple Accents",
       "Full-Stack Next.js 15 App Router & MongoDB Multi-Tenant Architecture",
       "Automated Multi-Tenant Workspace Provisioning & Instant Organization Switcher",
       "Real-Time Telemetry Dashboards (Session Velocity, Revenue MRR & Event Streams)",
       "Role-Based Access Control (RBAC) & Hardware-Enforced Tenant Data Isolation",
-      "Interactive Live Demo Access Pipeline (mamunahmed24.ma@gmail.com / 123456789)",
+      "Interactive Live Demo Access Pipeline Deployed on Vercel Edge",
       "Lighthouse 98/100 Mobile & Desktop Core Web Vitals Optimization",
       "Full Google SoftwareApplication & CloudInfrastructure Schema Graph",
     ],
@@ -1479,7 +1509,7 @@ export const flagshipProjects: Record<string, ProjectDetail> = {
       {
         question: "How can enterprise teams evaluate the live Odyssey SaaS platform?",
         answer:
-          "A live production demonstration environment is deployed on Vercel at https://odyssey-zeta-rouge.vercel.app/. Evaluators can instantly log in using the demo account credentials: Username: mamunahmed24.ma@gmail.com | Password: 123456789. The demo showcases full workspace switching, real-time analytics telemetry, and team administration.",
+          "A live production demonstration environment is deployed on Vercel at https://odyssey-zeta-rouge.vercel.app/. Evaluators can explore the deployment to evaluate full workspace switching, real-time analytics telemetry, and team administration.",
       },
       {
         question: "Why was a dark-mode interface with deep purple accents chosen for this SaaS platform?",
@@ -2318,7 +2348,6 @@ export const flagshipProjects: Record<string, ProjectDetail> = {
     client: "Exhaust Clean Australia",
     year: "2024",
     img: "/assets/exhaust-clean.png",
-    mobileImg: "/assets/exhaust_clean_3.png",
     accent: "#10B981",
     secondaryAccent: "#064E3B",
     link: "https://exhaust-cleaning.netlify.app/contact",
@@ -2483,7 +2512,6 @@ export const flagshipProjects: Record<string, ProjectDetail> = {
     client: "Purrfect Hub Inc.",
     year: "2024",
     img: "/assets/purrfect-hub.png",
-    mobileImg: "/assets/purrfect_hub_2.png",
     accent: "#10B981",
     secondaryAccent: "#052e16",
     link: "https://purrfect-hub.netlify.app/",
@@ -3049,13 +3077,18 @@ export function getProject(idOrSlug: string): ProjectDetail | undefined {
         id: catalogItem.id,
         slug: catalogItem.slug,
         title: catalogItem.title,
-        subtitle: `Engineered High-Performance Digital Architecture & Scalable Web Solutions for ${catalogItem.client}.`,
+        subtitle: `${catalogItem.title} — Engineered high-performance ${catalogItem.category.toLowerCase()} architecture and scalable web solutions for ${catalogItem.client}.`,
         category: catalogItem.category,
         client: catalogItem.client,
         year: catalogItem.year,
         img: catalogItem.img,
+        mobileImg: catalogItem.mobileImg,
+        desktopCapture: catalogItem.desktopCapture,
+        mobileCrop: catalogItem.mobileCrop,
         accent: defaultAccent,
-        secondaryAccent: defaultAccent === "#6324FC" ? "#00E5FF" : "#6324FC",
+        secondaryAccent: catalogItem.secondaryAccent ?? (defaultAccent === "#6324FC" ? "#00E5FF" : "#6324FC"),
+        lightAccent: catalogItem.lightAccent,
+        accentForeground: catalogItem.accentForeground,
         link: catalogItem.link,
         tags: catalogItem.tags || ["Next.js 15", "Performance", "UI/UX", "Full-Stack", "SEO"],
         overview: `A bespoke digital transformation platform engineered by INJAAZH Global for ${catalogItem.client}. We architected an ultra-fast, search-optimized application designed to eliminate technical debt, enhance user engagement velocity, and deliver enterprise-grade availability. By pairing modern Next.js edge runtimes with clean typographic hierarchies and zero-latency database connections, the platform commands market authority in the ${catalogItem.category} sector.`,
@@ -3191,6 +3224,8 @@ export function getProject(idOrSlug: string): ProjectDetail | undefined {
   return {
     ...baseProject,
     id: currentCatalogItem ? currentCatalogItem.id : baseProject.id,
+    link: currentCatalogItem ? currentCatalogItem.link : baseProject.link,
+    linkLabel: currentCatalogItem ? currentCatalogItem.linkLabel : baseProject.linkLabel,
     next: {
       id: nextCatalogItem.slug,
       title: nextCatalogItem.title,

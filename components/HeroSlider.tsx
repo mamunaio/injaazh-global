@@ -158,7 +158,7 @@ export default function HeroSlider() {
               <span className="w-2.5 h-2.5 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
               <span className="relative z-10 flex items-center gap-2 font-heading tracking-wider text-neutral-900 dark:text-white capitalize transition-colors duration-500 font-semibold">
-                LET'S TALK
+                {"LET'S TALK"}
                 <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
               </span>
             </div>
@@ -167,24 +167,27 @@ export default function HeroSlider() {
       </div>
 
       {/* Circular Animated Scroll Indicator */}
-      <motion.div
+      <motion.button
+        type="button"
+        aria-label="Scroll down to page content"
         initial={{ opacity: 0, scale: 0.8 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1, delay: 1.8 }}
         onClick={() => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' })}
-        className="hero-scroll-indicator absolute bottom-8 z-30 flex items-center justify-center cursor-pointer group"
+        className="hero-scroll-indicator absolute bottom-8 z-30 flex items-center justify-center cursor-pointer group focus-visible:outline-2 focus-visible:outline-[#00E5FF] rounded-full"
       >
         {/* Spinning Text Ring */}
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
           className="absolute w-[120px] h-[120px]"
+          aria-hidden="true"
         >
-          <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible opacity-60 group-hover:opacity-100 group-hover:text-[#00E5FF] transition-all duration-500">
+          <svg viewBox="0 0 100 100" className="w-full h-full overflow-visible opacity-60 group-hover:opacity-100 text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-all duration-500">
             <defs>
               <path id="scroll-path" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
             </defs>
-            <text fontSize="9.5" fill="currentColor" letterSpacing="2.5" className="font-heading  capitalize text-white font-semibold">
+            <text fontSize="9.5" fill="currentColor" letterSpacing="2.5" className="font-heading capitalize font-semibold">
               <textPath href="#scroll-path" startOffset="0%">
                 SCROLL DOWN • DISCOVER MORE • SCROLL DOWN • DISCOVER MORE •
               </textPath>
@@ -205,14 +208,14 @@ export default function HeroSlider() {
               transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               className="relative z-10"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white group-hover:text-[#00E5FF] transition-colors duration-500">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-white group-hover:text-[#00E5FF] transition-colors duration-500" aria-hidden="true">
                 <line x1="12" y1="4" x2="12" y2="20"></line>
                 <polyline points="19 13 12 20 5 13"></polyline>
               </svg>
             </motion.div>
           </div>
         </div>
-      </motion.div>
+      </motion.button>
 
     </section>
   );

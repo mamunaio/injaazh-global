@@ -3,10 +3,41 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Clock, ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
-import { useState } from "react";
-import { useProjectModal } from "@/components/ProjectModalContext";
+import { Sparkles, Calendar, Clock, ArrowRight, CheckCircle2, Loader2, AlertCircle, ChevronDown, Search, X } from "lucide-react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
+import { CardSpotlight } from "@/components/ui/CardSpotlight";
+import { insightAction, insightArrow, insightArrowMotion, insightCard, insightFocus, insightPrimary, insightText, insightTitle } from "@/components/ui/insightStyles";
 import { InsightCardDTO } from "@/lib/insightsData";
+
+const filtersChanged = "insights-filters-changed";
+
+function subscribeToFilters(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  window.addEventListener(filtersChanged, onChange);
+  return () => {
+    window.removeEventListener("popstate", onChange);
+    window.removeEventListener(filtersChanged, onChange);
+  };
+}
+
+function getFilterSearch() {
+  return window.location.search;
+}
+
+function categoryValue(category: string) {
+  return category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function updateFilters(filters: Partial<Record<"q" | "category", string>>) {
+  const url = new URL(window.location.href);
+  for (const [key, value] of Object.entries(filters)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  window.history.replaceState(null, "", url);
+  window.dispatchEvent(new Event(filtersChanged));
+}
 
 interface InsightsClientProps {
   posts: readonly InsightCardDTO[];
@@ -14,8 +45,14 @@ interface InsightsClientProps {
 }
 
 export default function InsightsClient({ posts, categories }: InsightsClientProps) {
-  const { openModal } = useProjectModal();
-  const [activeCategory, setActiveCategory] = useState("All");
+  const nextParams = useSearchParams();
+  const filterSearch = useSyncExternalStore(subscribeToFilters, getFilterSearch, () => nextParams.toString());
+  const params = useMemo(() => new URLSearchParams(filterSearch), [filterSearch]);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const searchQuery = params.get("q") ?? "";
+  const selectedCategory = categoryValue(params.get("category") ?? "");
+  const activeCategory = categories.find((category) => categoryValue(category) === selectedCategory) ?? "All";
 
   // Newsletter Form State
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -75,185 +112,189 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
   };
 
   const isAll = activeCategory === "All";
-  const matchingPosts = isAll
-    ? posts
-    : posts.filter(
-      (post) => post.category.toLowerCase() === activeCategory.toLowerCase()
-    );
+  const tokens = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const isFiltered = !isAll || tokens.length > 0;
+  const matchingPosts = posts.filter((post) => {
+    const matchesCategory = isAll || post.category === activeCategory;
+    const searchableText = `${post.title} ${post.excerpt} ${post.category}`.toLowerCase();
+    return matchesCategory && tokens.every((token) => searchableText.includes(token));
+  });
+  const featuredPost = tokens.length === 0 && (isAll || posts[0]?.category === activeCategory)
+    ? posts[0]
+    : undefined;
+  const gridPosts = matchingPosts.filter((post) => post.slug !== featuredPost?.slug);
 
-  const showFeatured =
-    matchingPosts.length > 0 &&
-    (isAll || posts[0]?.category.toLowerCase() === activeCategory.toLowerCase());
-
-  const featuredPost = showFeatured ? posts[0] : null;
-
-  const gridPosts = featuredPost
-    ? matchingPosts.filter((p) => p.slug !== featuredPost.slug)
-    : matchingPosts;
+  function articleHref(slug: string) {
+    const archive = new URLSearchParams();
+    if (tokens.length) archive.set("q", searchQuery);
+    if (!isAll) archive.set("category", categoryValue(activeCategory));
+    return `/insights/${slug}${archive.size ? `?from=${encodeURIComponent(archive.toString())}` : ""}`;
+  }
 
   return (
-    <main className="w-full bg-[#F5F5F0] dark:bg-[#060608] min-h-screen pt-32 text-primary dark:text-white font-sans overflow-hidden">
-      {/* 1. Header Section — agency-style gradient, no image */}
-      <section className="relative w-full min-h-[50vh] md:min-h-[60vh] py-20 md:py-32 flex items-center justify-center overflow-hidden bg-[#F0EEF8] dark:bg-[#060608] mb-20">
-        {/* Dynamic Glow Orbs */}
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-to-tr from-[#6324FC]/15 to-[#00E5FF]/10 dark:from-[#6324FC]/20 dark:to-[#00E5FF]/20 blur-[120px] rounded-full animate-pulse pointer-events-none"
-          style={{ animationDuration: "4s" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#6324FC]/5 via-transparent to-[#F5F5F0]/60 dark:from-[#6324FC]/10 dark:via-transparent dark:to-[#060608]/80 pointer-events-none" />
+    <main className="relative min-h-screen w-full overflow-x-clip bg-[#F5F5F0] font-sans text-neutral-900 dark:bg-[#060608] dark:text-white">
+      <div aria-hidden="true" className="pointer-events-none fixed left-1/2 top-0 h-[600px] w-[1200px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-[#6324FC]/15 via-[#00E5FF]/10 to-transparent blur-[160px]" />
 
-        {/* Massive watermark text */}
-        <div className="absolute inset-0 flex items-center justify-center font-heading text-[18vw] md:text-[14vw] leading-none whitespace-nowrap tracking-tighter text-[#6324FC]/[0.04] dark:text-white/[0.02] text-center w-full select-none pointer-events-none">
-          INSIGHTS
-        </div>
-
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10 w-full">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="flex flex-col md:flex-row md:items-end justify-between gap-8"
-          >
-            <div className="max-w-2xl">
-              <h1 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize mb-8 text-[#060608] dark:text-white">
-                IN <span className="italic text-[#6324FC]">SIGHTS</span>
-              </h1>
-              <p className="font-sans font-light text-xl text-[#060608]/50 dark:text-white/50 leading-relaxed">
-                Explorations into the intersection of full-service digital
-                strategy, <br className="hidden md:block" />
-                engineering excellence, and global market dominance.
-              </p>
-            </div>
-
-            {/* Categories */}
-            <div className="flex flex-wrap gap-3 z-10">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setActiveCategory(cat)}
-                  className={`px-6 py-2 rounded-full font-heading text-[14px] tracking-widest capitalize transition-all border ${activeCategory === cat
-                    ? "bg-[#6324FC] border-[#6324FC] text-white"
-                    : "bg-transparent border-[#060608]/20 dark:border-white/10 text-[#060608]/60 dark:text-white/40 hover:border-[#060608]/40 dark:hover:border-white/30 cursor-pointer"
-                    }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </motion.div>
+      <section aria-labelledby="insights-heading" className="relative z-10 border-b border-black/5 px-5 pb-8 pt-24 sm:px-6 sm:pb-12 sm:pt-32 lg:px-12 lg:pb-16 lg:pt-48 dark:border-white/5">
+        <div className="mx-auto max-w-[1400px]">
+          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.2em] text-neutral-700 sm:mb-6 sm:text-sm dark:text-neutral-300">
+            <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#6324FC] shadow-[0_0_10px_#6324FC]" />
+            <span>Insights &amp; Strategy</span>
+            <span aria-hidden="true">•</span>
+            <span className="font-semibold text-[#6324FC] dark:text-[#00E5FF]">{posts.length} Articles</span>
+          </div>
+          <div className="grid items-end gap-4 sm:gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-10">
+            <h1 id="insights-heading" className="min-w-0 font-heading text-[clamp(2rem,8vw,4rem)] md:text-6xl uppercase leading-[0.9] tracking-tighter text-neutral-900 [overflow-wrap:anywhere] lg:text-[clamp(4rem,6.8vw,7.5rem)] dark:text-white">
+              Insights That <span className="block"><span className="mr-[0.08em] italic text-[#6324FC] dark:text-[#A889FF]">Drive</span>{" "}<span className="stroke-text">Growth.</span></span>
+            </h1>
+            <p className="max-w-md border-l-2 border-[#6324FC]/50 pl-4 text-sm leading-relaxed sm:text-base text-neutral-700 lg:pl-8 lg:text-lg dark:text-neutral-300">
+              Explorations into the intersection of full-service digital strategy, engineering excellence, and global market dominance.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* 2. Featured Post */}
-      {featuredPost && (
-        <section className="px-6 lg:px-12 max-w-[1400px] mx-auto ">
-          <Link href={`/insights/${featuredPost.slug}`}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 1, delay: 0.2 }}
-              className="group relative w-full aspect-[21/9] md:aspect-[3/1] bg-white/[0.02] border border-white/5 overflow-hidden rounded-none cursor-pointer"
-            >
-              <Image
-                src={featuredPost.image}
-                alt={featuredPost.title}
-                fill
-                className="object-cover opacity-80 group-hover:opacity-100 transition-all duration-1000"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/80 to-transparent" />
+      <section aria-label="Insights toolbar" className="relative z-20 border-b border-black/10 bg-[#F5F5F0]/90 px-6 py-4 backdrop-blur-xl sm:py-5 lg:px-12 dark:border-white/10 dark:bg-[#060608]/90">
+        <div className="mx-auto max-w-[1400px]">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center lg:justify-between lg:gap-6">
+          <div className="relative min-w-0 w-full sm:flex-1 xl:max-w-[17rem] xl:shrink-0" role="search" aria-label="Search Insights">
+            <label htmlFor="insights-search" className="sr-only">Search articles</label>
+            <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-600 dark:text-neutral-300" />
+            <input
+              ref={searchInput}
+              id="insights-search"
+              type="search"
+              value={searchQuery}
+              onChange={(event) => updateFilters({ q: event.target.value })}
+              placeholder="Search articles"
+              className="min-h-12 w-full rounded-full border border-black/10 bg-white py-2 pl-12 pr-14 text-base text-neutral-900 placeholder:text-neutral-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] [&::-webkit-search-cancel-button]:appearance-none dark:border-white/10 dark:bg-[#111118] dark:text-neutral-50 dark:placeholder:text-neutral-300 dark:focus-visible:outline-[#00E5FF]"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => { updateFilters({ q: "" }); searchInput.current?.focus(); }}
+                className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-[#6324FC] dark:text-neutral-300 dark:hover:bg-white/10 dark:focus-visible:outline-[#00E5FF]"
+              >
+                <X aria-hidden="true" className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            aria-expanded={categoriesOpen}
+            aria-controls="insight-categories"
+            onClick={() => setCategoriesOpen((open) => !open)}
+            className={`min-w-0 self-start text-left xl:hidden ${insightAction}`}
+          >
+            {activeCategory === "All" ? "Categories" : `Category: ${activeCategory}`}
+            <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 motion-safe:transition-transform ${categoriesOpen ? "rotate-180" : ""}`} />
+          </button>
+          <div id="insight-categories" role="group" aria-label="Filter articles by category" className={`min-w-0 flex-wrap gap-2 sm:basis-full xl:flex xl:basis-auto ${categoriesOpen ? "flex" : "hidden"}`}>
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                aria-pressed={activeCategory === cat}
+                onClick={() => updateFilters({ category: cat === "All" ? "" : categoryValue(cat) })}
+                className={activeCategory === cat ? insightPrimary : insightAction}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+          </div>
+          <div role="status">
+            {isFiltered && <p className="mt-3 font-mono text-sm text-neutral-700 dark:text-neutral-300">{matchingPosts.length} {matchingPosts.length === 1 ? "article" : "articles"} found</p>}
+          </div>
+        </div>
+      </section>
 
-              <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full flex flex-col md:flex-row md:items-end justify-between gap-8">
-                <div className="max-w-3xl">
-                  <div className="flex items-center gap-4 mb-4">
-                    <span className="bg-[#6324FC] text-white px-3 py-1 font-heading text-[12px] tracking-widest capitalize">
-                      FEATURED
+      {featuredPost && (
+        <section aria-label="Featured article" className="relative z-10 border-b border-black/5 px-5 py-6 sm:px-6 sm:py-8 lg:px-12 lg:py-10 dark:border-white/5">
+          <div className="mx-auto max-w-[1400px]">
+            <Link href={articleHref(featuredPost.slug)} aria-labelledby="featured-insight-title" className={`group block rounded-3xl ${insightFocus}`}>
+              <CardSpotlight elevation="subtle" className={`isolate grid items-center gap-4 p-4 sm:gap-6 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:gap-10 lg:p-10 xl:grid-cols-2 xl:p-12 ${insightCard}`}>
+                <div className="relative z-20 min-w-0">
+                  <div className="mb-4 flex flex-wrap items-center gap-3">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#6324FC]/35 bg-[#6324FC]/10 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-wider text-[#6324FC] dark:text-[#00E5FF]">
+                      <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
+                      Featured
                     </span>
-                    <span className="font-heading text-[12px] tracking-widest capitalize text-white/60">
-                      {featuredPost.category.toUpperCase()}
-                    </span>
+                    <span className={`font-mono text-xs uppercase tracking-wider ${insightText}`}>{featuredPost.category}</span>
                   </div>
-                  <h2 className="font-heading text-4xl md:text-6xl text-white tracking-tight leading-none group-hover:text-[#6324FC] transition-colors duration-500 mb-4">
+                  <h2 id="featured-insight-title" className={`mb-3 font-heading text-2xl leading-tight tracking-tight [overflow-wrap:anywhere] lg:text-3xl xl:text-5xl ${insightTitle}`}>
                     {featuredPost.title}
                   </h2>
-                  <p className="font-sans font-light text-white/50 max-w-2xl hidden md:block">
-                    {featuredPost.excerpt}
-                  </p>
+                  <p className={`max-w-xl text-sm leading-relaxed lg:text-base ${insightText}`}>{featuredPost.excerpt}</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-5">
+                    <span className={insightPrimary}>Read Article <ArrowRight aria-hidden="true" className={insightArrowMotion} /></span>
+                    <span className={`inline-flex items-center gap-2 font-mono text-xs ${insightText}`}>
+                      <Clock aria-hidden="true" className="h-4 w-4" />
+                      {featuredPost.readTime}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4 text-white/60 font-heading text-[12px] tracking-widest capitalize whitespace-nowrap">
-                  <span className="flex items-center gap-2">
-                    <Clock className="w-3 h-3" /> {featuredPost.readTime}
-                  </span>
-                  <ArrowUpRight className="w-6 h-6 text-[#6324FC] group-hover:translate-x-2 group-hover:-translate-y-2 transition-transform duration-500" />
+                <div className="relative z-10 aspect-[16/9] min-w-0 overflow-hidden rounded-2xl md:aspect-[16/10] border border-black/10 bg-neutral-100 dark:border-white/10 dark:bg-[#111118]">
+                  <Image
+                    src={featuredPost.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1496px) 632px, (min-width: 768px) 46vw, calc(100vw - 72px)"
+                    className="object-cover object-center motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105 motion-safe:group-focus-within:scale-105"
+                  />
                 </div>
-              </div>
-            </motion.div>
-          </Link>
+              </CardSpotlight>
+            </Link>
+          </div>
         </section>
       )}
 
       {/* 3. Post Grid */}
       {gridPosts.length > 0 && (
-        <section className="px-6 lg:px-12 max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-20 py-16 md:py-24">
-          {gridPosts.map((post, index) => (
-            <motion.div
+        <section className="mx-auto grid max-w-[1496px] grid-cols-1 gap-5 px-5 py-8 sm:grid-cols-2 sm:px-6 sm:py-12 md:gap-8 lg:px-12 xl:grid-cols-3 xl:py-20" aria-label="Insight articles">
+          {gridPosts.map((post) => (
+            <Link
               key={post.slug}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              className="group flex flex-col"
+              href={articleHref(post.slug)}
+              aria-labelledby={`insight-title-${post.slug}`}
+              className={`block min-w-0 rounded-3xl ${insightFocus}`}
             >
-              <Link
-                href={`/insights/${post.slug}`}
-                className="relative aspect-[4/3] bg-white/[0.02] border border-white/5 overflow-hidden mb-8 block"
-              >
-                <Image
-                  src={post.image}
-                  alt={post.title}
-                  fill
-                  className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700"
-                />
-                <div className="absolute top-4 right-4 bg-[#060608]/80 backdrop-blur-md px-3 py-1 font-heading text-[12px] tracking-widest capitalize text-white border border-white/10">
-                  {post.category}
-                </div>
-              </Link>
-
-              <div className="flex items-center gap-4 mb-4 font-heading text-[12px] tracking-widest capitalize text-white/40">
-                <span>{post.date}</span>
-                <span className="w-1 h-1 rounded-full bg-[#6324FC]" />
-                <span>{post.readTime}</span>
-              </div>
-
-              <Link href={`/insights/${post.slug}`}>
-                <h3 className="font-heading text-3xl text-white tracking-tight leading-tight mb-4 group-hover:text-[#6324FC] transition-colors duration-300">
-                  {post.title}
-                </h3>
-              </Link>
-
-              <p className="font-sans font-light text-white/50 mb-8 flex-1">
-                {post.excerpt}
-              </p>
-
-              <Link
-                href={`/insights/${post.slug}`}
-                className="group/btn relative p-[1px] rounded-xl overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 hover:shadow-[0_0_20px_rgba(99,36,252,0.2)] isolate"
-              >
-                {/* Centered square spinning infinitely to produce a perfect 360-degree rotating border */}
-                <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-xl">
-                  <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-                </div>
-
-                <div className="relative w-full h-full py-3.5 rounded-[11px] bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
-                  {/* Flowing background gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500 rounded-[11px]" />
-
-                  <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-[12px] tracking-[0.2em] text-white/60 group-hover/btn:text-white transition-colors duration-500 uppercase text-center">
-                    READ ARTICLE
-                    <ArrowRight className="w-4 h-4 text-[#6324FC] group-hover/btn:translate-x-1 transition-transform" />
+              <CardSpotlight elevation="subtle" className={`flex h-full flex-col ${insightCard}`}>
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={post.image}
+                    alt=""
+                    fill
+                    sizes="(min-width: 1496px) 446px, (min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-transparent dark:from-[#0A0A0E]/90" />
+                  <span className="absolute left-4 top-4 rounded-full border border-black/10 bg-white px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-wider text-neutral-800 dark:border-white/10 dark:bg-[#111118] dark:text-neutral-100">
+                    {post.category}
                   </span>
                 </div>
-              </Link>
-            </motion.div>
+
+                <div className="relative z-10 flex flex-1 flex-col p-5 sm:p-7">
+                  <div className={`mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs ${insightText}`}>
+                    <span className="inline-flex items-center gap-2"><Calendar aria-hidden="true" className="h-4 w-4 text-[#6324FC] dark:text-[#C7B5FF]" />{post.date}</span>
+                    <span className="inline-flex items-center gap-2"><Clock aria-hidden="true" className="h-4 w-4 text-[#08788B] dark:text-[#00E5FF]" />{post.readTime}</span>
+                  </div>
+                  <h3 id={`insight-title-${post.slug}`} className={`mb-3 font-heading text-2xl leading-snug tracking-tight transition-colors group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] ${insightTitle}`}>
+                    {post.title}
+                  </h3>
+                  <p className={`mb-6 flex-1 text-sm leading-relaxed ${insightText}`}>
+                    {post.excerpt}
+                  </p>
+                  <div aria-hidden="true" className="flex items-center justify-between gap-3 border-t border-black/10 pt-4 font-mono text-sm font-semibold uppercase tracking-wider text-neutral-800 dark:border-white/10 dark:text-neutral-200">
+                    Read Article
+                    <span className={insightArrow}>
+                      <ArrowRight className={insightArrowMotion} />
+                    </span>
+                  </div>
+                </div>
+              </CardSpotlight>
+            </Link>
           ))}
         </section>
       )}
@@ -261,15 +302,19 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
       {/* Clean Non-Broken Empty State */}
       {!featuredPost && gridPosts.length === 0 && (
         <section className="px-6 lg:px-12 max-w-[1400px] mx-auto py-24 text-center">
-          <div className="max-w-md mx-auto p-12 rounded-3xl bg-white/[0.02] border border-white/10 backdrop-blur-xl">
-            <p className="font-heading text-lg tracking-widest uppercase text-white/50 mb-6">
-              No briefings available in this category
+          <div className="mx-auto max-w-md rounded-[2rem] border border-black/10 bg-white p-8 shadow-lg dark:border-white/10 dark:bg-[#0A0A0E]">
+            <p className="font-heading text-lg tracking-widest uppercase text-neutral-700 dark:text-white/50 mb-6">
+              No articles match your search and category
             </p>
             <button
-              onClick={() => setActiveCategory("All")}
-              className="px-8 py-3 rounded-full font-heading text-xs tracking-widest uppercase bg-[#6324FC] text-white hover:bg-[#6324FC]/80 transition-all cursor-pointer"
+              type="button"
+              onClick={() => {
+                updateFilters({ q: "", category: "" });
+                searchInput.current?.focus();
+              }}
+              className={insightPrimary}
             >
-              View All Briefings
+              Clear filters
             </button>
           </div>
         </section>
@@ -281,26 +326,27 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
           initial={{ opacity: 0, y: 50 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative w-full min-h-[600px] rounded-[4rem] overflow-hidden border border-white/10 bg-white/[0.02] backdrop-blur-3xl flex flex-col lg:flex-row items-stretch group"
+          className={`group relative flex w-full flex-col items-stretch overflow-hidden lg:flex-row ${insightCard}`}
         >
           {/* Card Shine Effect */}
           <div className="absolute inset-0 bg-gradient-to-br from-white/[0.05] via-transparent to-transparent pointer-events-none" />
 
           {/* Left: Cinematic Image Side */}
-          <div className="lg:w-2/5 relative min-h-[300px] lg:min-h-full overflow-hidden border-r border-white/10">
+          <div className="relative min-h-[240px] overflow-hidden border-b border-black/10 sm:min-h-[300px] lg:w-2/5 lg:border-b-0 lg:border-r dark:border-white/10">
             <Image
               src="/assets/nexus_esports.png"
-              alt="Intelligence Hub"
+              alt=""
               fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover grayscale brightness-50 group-hover:scale-110 transition-transform duration-[4000ms]"
             />
             <div className="absolute inset-0 bg-gradient-to-r from-transparent to-[#060608]/80" />
 
-            <div className="absolute inset-0 flex flex-col justify-end p-12">
-              <div className="font-heading text-[12px] tracking-[0.5em] text-[#6324FC] capitalize mb-4">
+            <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-neutral-950/90 to-transparent p-6 sm:p-12">
+              <div className="font-heading text-[12px] tracking-[0.5em] text-[#D9C8FF] capitalize mb-4">
                 Core Signal
               </div>
-              <h3 className="font-heading text-4xl capitalize tracking-tighter italic">
+              <h3 className="font-heading text-4xl capitalize tracking-tighter italic text-neutral-50">
                 Join the Elite <br />
                 Intelligence Squad.
               </h3>
@@ -308,16 +354,16 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
           </div>
 
           {/* Right: Content & Form Side */}
-          <div className="lg:w-3/5 p-12 lg:p-24 flex flex-col justify-center space-y-12 relative z-10">
+          <div className="relative z-10 flex flex-col justify-center space-y-8 p-6 sm:p-10 lg:w-3/5 lg:p-14">
             <div className="space-y-6">
               <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize ">
                 NEVER MISS <br />
                 <span className="text-[#6324FC] italic">A SIGNAL.</span>
               </h2>
-              <p className="font-sans font-light text-xl text-white/40 max-w-lg leading-relaxed">
+              <p className="font-sans font-light text-xl text-neutral-700 dark:text-white/40 max-w-lg leading-relaxed">
                 Weekly deep-dives into the technologies and strategies that
                 drive{" "}
-                <span className="text-white">global market dominance.</span> No
+                <span className="font-medium text-neutral-900 dark:text-white">global market dominance.</span> No
                 fluff, just intelligence.
               </p>
             </div>
@@ -358,18 +404,18 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                       ? "insights-newsletter-success"
                       : undefined
                   }
-                  className="w-full bg-white/[0.03] border border-white/10 rounded-2xl px-8 py-8 pr-20 font-heading text-2xl focus:outline-none focus:border-[#6324FC] focus:bg-white/[0.05] transition-all placeholder:text-white/10 capitalize text-white backdrop-blur-xl disabled:opacity-50"
+                  className="w-full rounded-2xl border border-neutral-300 bg-neutral-50 py-6 pl-4 pr-20 font-heading text-base text-neutral-900 placeholder:text-neutral-600 focus:border-[#6324FC] focus:outline-none focus:ring-1 focus:ring-[#6324FC] disabled:opacity-50 sm:py-8 sm:pl-8 sm:text-2xl dark:border-white/10 dark:bg-white/[0.03] dark:text-white dark:placeholder:text-neutral-400"
                 />
                 <button
                   type="submit"
                   disabled={newsletterStatus === "submitting"}
                   aria-label={newsletterStatus === "submitting" ? "Subscribing..." : "Subscribe to intelligence newsletter"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-14 h-14 rounded-xl bg-[#6324FC] flex items-center justify-center group-hover/input:scale-105 transition-transform duration-500 shadow-[0_0_30px_rgba(99,36,252,0.3)] cursor-pointer disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed"
+                  className={`absolute right-3 top-1/2 h-12 w-12 -translate-y-1/2 !p-0 sm:h-14 sm:w-14 ${insightPrimary}`}
                 >
                   {newsletterStatus === "submitting" ? (
-                    <Loader2 className="w-6 h-6 text-white animate-spin" />
+                    <Loader2 className="w-6 h-6 text-neutral-50 animate-spin" />
                   ) : (
-                    <ArrowRight className="w-6 h-6 text-white" />
+                    <ArrowRight className="w-6 h-6 text-neutral-50" />
                   )}
                 </button>
               </div>
@@ -389,12 +435,12 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                 />
                 <label
                   htmlFor="insights-newsletter-consent"
-                  className="text-xs md:text-sm font-sans text-white/50 leading-relaxed cursor-pointer select-none"
+                  className="text-xs md:text-sm font-sans text-neutral-700 dark:text-white/50 leading-relaxed cursor-pointer select-none"
                 >
                   I consent to receive weekly editorial intelligence and agree to the{" "}
                   <Link
                     href="/privacy-policy"
-                    className="underline text-white/80 hover:text-[#6324FC] transition-colors"
+                    className="underline text-neutral-900 dark:text-white/80 hover:text-[#6324FC] transition-colors"
                   >
                     Privacy Policy
                   </Link>
@@ -407,7 +453,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                 <div
                   id="insights-newsletter-error"
                   role="alert"
-                  className="mt-3 flex items-center gap-2 text-sm text-rose-400"
+                  className="mt-3 flex items-center gap-2 text-sm text-rose-700 dark:text-rose-400"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{newsletterError}</span>
@@ -418,7 +464,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                 <div
                   id="insights-newsletter-success"
                   role="status"
-                  className="mt-3 flex items-center gap-2 text-sm text-emerald-400 font-medium"
+                  className="mt-3 flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 font-medium"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Welcome to the Collective. Subscription confirmed.</span>
@@ -441,14 +487,15 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                             ? "/assets/team_ismail.webp"
                             : "/assets/team_shanto.webp"
                       }
-                      alt="Subscriber"
+                      alt=""
                       fill
+                      sizes="40px"
                       className="object-cover"
                     />
                   </div>
                 ))}
               </div>
-              <p className="font-heading text-[12px] tracking-widest text-white/20 capitalize ">
+              <p className="font-heading text-[12px] tracking-widest text-neutral-700 dark:text-white/40 capitalize ">
                 Join a global network of digital architects
               </p>
             </div>
@@ -458,41 +505,6 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
           <div className="absolute top-0 right-0 w-64 h-64 bg-[#6324FC]/5 blur-[80px] -z-10" />
           <div className="absolute bottom-0 left-0 w-64 h-64 bg-[#00E5FF]/5 blur-[80px] -z-10" />
         </motion.div>
-      </section>
-
-      {/* 5. Bottom CTA Section */}
-      <section className="px-6 lg:px-12 max-w-[1400px] mx-auto text-center py-16 md:py-24 border-t border-white/5">
-        <div className="font-heading text-sm tracking-[0.5em] text-[#6324FC] capitalize mb-8">
-          COLLABORATE WITH US
-        </div>
-        <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize mb-12">
-          <span className="text-white">LET&apos;S SCALE</span> <br />
-          <span className="stroke-white italic opacity-80">WORLDWIDE.</span>
-        </h2>
-        <div className="flex justify-center">
-          <button
-            onClick={() => openModal()}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] isolate"
-          >
-            {/* Centered square spinning infinitely to produce a perfect 360-degree rotating border */}
-            <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-              <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-            </div>
-
-            <div className="relative w-full h-full px-12 py-5 rounded-full bg-[#F5F5F0] dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
-              {/* Flowing background gradient */}
-              <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-
-              {/* Bouncing/pulsating dot */}
-              <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
-
-              <span className="relative z-10 flex items-center justify-center gap-4 font-heading text-xl tracking-widest text-primary uppercase text-center">
-                START A PROJECT
-                <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
-              </span>
-            </div>
-          </button>
-        </div>
       </section>
 
     </main>

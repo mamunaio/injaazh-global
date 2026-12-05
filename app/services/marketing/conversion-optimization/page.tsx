@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import ServiceFaq from "@/components/services/ServiceFaq";
+
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  ChevronDown,
   Check,
   X,
   Sparkles,
@@ -19,11 +19,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function ConversionOptimizationPage() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  const toggleFaq = (index: number) => {
-    setActiveIndex(activeIndex === index ? null : index);
-  };
 
   const features = [
     {
@@ -194,8 +189,8 @@ export default function ConversionOptimizationPage() {
             className="relative aspect-square rounded-[3rem] overflow-hidden border border-white/10 group flex items-center justify-center"
           >
             <Image
-              src="/assets/scalia_app_final.webp"
-              alt="Conversion Lab Visual"
+              src="/assets/work-preview-placeholder.webp"
+              alt=""
               fill
               className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000"
             />
@@ -498,48 +493,12 @@ export default function ConversionOptimizationPage() {
 
         {/* SECTION C — CRO FAQ */}
         <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="text-center mb-20">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize">
-              CRO <span className="italic text-[#6324FC]">FAQ.</span>
-            </h2>
-          </div>
-
-          <div className="max-w-4xl mx-auto space-y-6">
-            {faqs.map((faq, i) => {
-              const isOpen = activeIndex === i;
-              return (
-                <div
-                  key={i}
-                  className="p-8 rounded-3xl bg-white/[0.01] border border-white/5 hover:border-white/10 transition-colors cursor-pointer"
-                  onClick={() => toggleFaq(i)}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="font-heading text-xl text-white">{faq.q}</h3>
-                    <motion.div
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <ChevronDown className="w-5 h-5 text-white/50" />
-                    </motion.div>
-                  </div>
-                  <motion.div
-                    initial={false}
-                    animate={{
-                      height: isOpen ? "auto" : 0,
-                      opacity: isOpen ? 1 : 0,
-                      marginTop: isOpen ? 16 : 0,
-                    }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <p className="font-sans font-light text-white/40 text-base leading-relaxed">
-                      {faq.a}
-                    </p>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
+          <ServiceFaq
+            idPrefix="co-faq"
+            title="CRO"
+            accent="FAQ."
+            items={faqs}
+          />
         </div>
 
         {/* 05. Bottom CTA */}

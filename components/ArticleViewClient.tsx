@@ -1,12 +1,14 @@
 "use client";
 
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { useRef, useState, ReactNode } from "react";
+import { motion, useScroll, useSpring } from "framer-motion";
+import { Suspense, useRef, useState, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Clock,
+  ChevronDown,
   Share2,
   Calendar,
   User,
@@ -14,10 +16,75 @@ import {
   Link2,
   Quote,
   MoveRight,
-  Check,
   Sparkles
 } from "lucide-react";
 import type { InsightArticle } from "@/lib/insightsData";
+import { CardSpotlight } from "@/components/ui/CardSpotlight";
+import { insightArrow, insightArrowMotion, insightCard, insightFocus, insightText, insightTitle } from "@/components/ui/insightStyles";
+
+const articleAction = `group/control inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full border border-black/10 bg-white px-4 py-2 font-mono text-sm text-neutral-700 shadow-sm backdrop-blur-xl transition-colors duration-300 hover:border-black/30 hover:bg-neutral-50 hover:text-neutral-950 motion-reduce:transition-none dark:border-white/10 dark:bg-[#0E0E14]/90 dark:text-neutral-200 dark:shadow-md dark:hover:border-white/30 dark:hover:bg-white/10 dark:hover:text-white ${insightFocus}`;
+const articleActionIcon = "h-4 w-4 shrink-0 text-[#6324FC] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/control:translate-x-0.5 motion-safe:group-focus-visible/control:translate-x-0.5 dark:text-[#00E5FF]";
+
+function InsightsBackLink({ href }: { href: string }) {
+  return (
+    <Link
+      href={href}
+      className={articleAction}
+    >
+      <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0 text-[#6324FC] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover/control:-translate-x-1 motion-safe:group-focus-visible/control:-translate-x-1 dark:text-[#00E5FF]" />
+      BACK TO INSIGHTS
+    </Link>
+  );
+}
+
+function getArchiveFilters(value: string | null) {
+  const from = new URLSearchParams(value ?? "");
+  const filters = new URLSearchParams();
+  for (const key of ["q", "category"]) {
+    const filter = from.get(key);
+    if (filter) filters.set(key, filter);
+  }
+  return filters.toString();
+}
+
+function InsightsReturnLink() {
+  const query = getArchiveFilters(useSearchParams().get("from"));
+  return <InsightsBackLink href={query ? `/insights?${query}` : "/insights"} />;
+}
+
+function NextArticleCard({ article, href }: { article: InsightArticle; href: string }) {
+  return (
+    <Link
+      href={href}
+      aria-label={`Next article: ${article.title}`}
+      className={`block rounded-3xl ${insightFocus}`}
+    >
+      <CardSpotlight showBrackets={false} elevation="subtle" className={`grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] ${insightCard}`}>
+        <div className="relative aspect-[16/8] overflow-hidden md:aspect-auto md:min-h-48">
+          <Image src={article.heroImage.url} alt="" fill sizes="(min-width: 768px) 34vw, 100vw" className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
+        </div>
+        <div className="relative z-10 flex min-w-0 flex-col justify-center gap-3 p-4 sm:p-8">
+          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#6324FC] dark:text-[#C7B5FF]">Next Article</span>
+          <h2 className={`font-heading text-xl leading-tight tracking-tight [overflow-wrap:anywhere] transition-colors group-hover:text-[#6324FC] sm:text-3xl dark:group-hover:text-[#00E5FF] ${insightTitle}`}>{article.title}</h2>
+          <div className="mt-2 flex items-center justify-between gap-4 border-t border-black/10 pt-4 text-sm text-neutral-700 dark:border-white/10 dark:text-neutral-300">
+            <span className="inline-flex items-center gap-2"><Clock aria-hidden="true" className="h-4 w-4" />{article.readTime}</span>
+            <span className={insightArrow}>
+              <MoveRight aria-hidden="true" className={insightArrowMotion} />
+            </span>
+          </div>
+        </div>
+      </CardSpotlight>
+    </Link>
+  );
+}
+
+function NextArticleReturnLink({ article }: { article: InsightArticle }) {
+  const query = getArchiveFilters(useSearchParams().get("from"));
+  const href = `/insights/${article.slug}${query ? `?from=${encodeURIComponent(query)}` : ""}`;
+  return <NextArticleCard article={article} href={href} />;
+}
+
+const articlePanel = `p-4 sm:p-5 ${insightCard}`;
 
 interface ArticleViewClientProps {
   article: InsightArticle;
@@ -196,7 +263,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="px-1.5 py-0.5 rounded bg-white/[0.08] text-[#00E5FF] font-mono text-[0.88em] border border-white/10"
+          className="rounded border border-black/10 bg-white px-1.5 py-0.5 font-mono text-[0.88em] text-[#075869] dark:border-white/10 dark:bg-white/[0.08] dark:text-[#00E5FF]"
         >
           {code}
         </code>
@@ -206,7 +273,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       nodes.push(
         <code
           key={key}
-          className="px-1.5 py-0.5 mx-0.5 rounded bg-[#6324FC]/10 text-[#00E5FF] font-mono text-[0.9em] border border-[#6324FC]/30 whitespace-nowrap"
+          className="mx-0.5 rounded border border-[#6324FC]/30 bg-[#6324FC]/10 px-1.5 py-0.5 font-mono text-[0.9em] text-[#4515B0] [overflow-wrap:anywhere] dark:text-[#C7B5FF]"
         >
           {math}
         </code>
@@ -214,21 +281,21 @@ function renderInlineMarkdown(text: string): ReactNode[] {
     } else if (matchedStr.startsWith("***") && matchedStr.endsWith("***")) {
       const inner = matchedStr.slice(3, -3);
       nodes.push(
-        <strong key={key} className="font-semibold text-white">
+        <strong key={key} className={`font-semibold ${insightTitle}`}>
           <em className="italic">{renderInlineMarkdown(inner)}</em>
         </strong>
       );
     } else if (matchedStr.startsWith("**") && matchedStr.endsWith("**")) {
       const inner = matchedStr.slice(2, -2);
       nodes.push(
-        <strong key={key} className="font-semibold text-white">
+        <strong key={key} className={`font-semibold ${insightTitle}`}>
           {renderInlineMarkdown(inner)}
         </strong>
       );
     } else if (matchedStr.startsWith("*") && matchedStr.endsWith("*")) {
       const inner = matchedStr.slice(1, -1);
       nodes.push(
-        <em key={key} className="italic text-white/90">
+        <em key={key} className={`italic ${insightText}`}>
           {renderInlineMarkdown(inner)}
         </em>
       );
@@ -245,7 +312,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
               href={linkUrl}
               target={linkUrl.startsWith("http") ? "_blank" : undefined}
               rel={linkUrl.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="text-[#6324FC] underline hover:text-[#00E5FF] transition-colors"
+              className={`rounded-sm text-[#5320CA] underline underline-offset-2 transition-colors hover:text-[#361181] dark:text-[#C7B5FF] dark:hover:text-[#00E5FF] ${insightFocus}`}
             >
               {linkText}
             </a>
@@ -273,13 +340,13 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
     case "code":
       return (
         <div key={index} className="my-8 rounded-2xl overflow-hidden border border-white/10 bg-[#0c0c12] shadow-2xl">
-          <div className="flex items-center justify-between px-5 py-2.5 bg-white/[0.03] border-b border-white/10 text-xs font-mono text-white/40">
-            <span className="uppercase tracking-widest text-[11px] text-[#6324FC] font-heading font-semibold">
+          <div className="flex items-center justify-between px-5 py-2.5 bg-[#15151D] border-b border-white/10 text-xs font-mono text-neutral-300">
+            <span className="uppercase tracking-widest text-[11px] text-[#C7B5FF] font-heading font-semibold">
               {block.lang || "code"}
             </span>
-            <span className="text-[10px] tracking-wider text-white/30">READ-ONLY</span>
+            <span className="text-[10px] tracking-wider text-neutral-300">READ-ONLY</span>
           </div>
-          <pre className="p-5 md:p-6 text-sm md:text-base font-mono leading-relaxed text-white/90 overflow-x-auto selection:bg-[#6324FC]">
+          <pre tabIndex={0} aria-label="Code example" className="overflow-x-auto p-4 font-mono text-sm leading-relaxed text-neutral-100 selection:bg-[#6324FC] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#00E5FF] md:p-6 md:text-base">
             <code>{block.code}</code>
           </pre>
         </div>
@@ -289,9 +356,9 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
       return (
         <div
           key={index}
-          className="my-8 p-6 md:p-8 bg-white/[0.02] border border-[#6324FC]/30 rounded-2xl overflow-x-auto text-center font-mono text-[#00E5FF] text-lg md:text-xl tracking-wide shadow-inner"
+          className="my-8 p-4 md:p-8 bg-white border border-[#6324FC]/30 rounded-2xl text-center [overflow-wrap:anywhere] font-mono text-neutral-800 dark:bg-[#0A0A0E] dark:text-[#00E5FF] text-lg md:text-xl tracking-wide shadow-inner"
         >
-          <div className="text-[10px] uppercase font-heading tracking-[0.2em] text-[#6324FC] mb-2 select-none">
+          <div className="text-[10px] uppercase font-heading tracking-[0.2em] text-[#5320CA] mb-2 dark:text-[#C7B5FF] select-none">
             Mathematical Specification
           </div>
           <div className="py-2">{block.formula}</div>
@@ -302,7 +369,7 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
       return (
         <blockquote
           key={index}
-          className="relative p-8 md:p-10 bg-white/[0.02] border-l-4 border-[#6324FC] rounded-r-2xl my-8 text-white/90 italic space-y-2"
+          className="relative p-4 md:p-8 bg-white dark:bg-[#0A0A0E] border-l-4 border-[#6324FC] rounded-r-2xl my-8 text-neutral-800 dark:text-neutral-100 italic space-y-2"
         >
           {block.lines.map((line, lIdx) => (
             <p key={lIdx} className="leading-relaxed">
@@ -314,7 +381,7 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
 
     case "ol":
       return (
-        <ol key={index} className="list-decimal pl-6 space-y-3 my-6 text-white/80 marker:text-[#6324FC] marker:font-heading">
+        <ol key={index} className="list-decimal pl-6 space-y-3 my-6 text-neutral-800 dark:text-neutral-200 marker:text-[#6324FC] marker:font-heading">
           {block.items.map((item, iIdx) => (
             <li key={iIdx} className="pl-2 leading-relaxed">
               {renderInlineMarkdown(item)}
@@ -325,7 +392,7 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
 
     case "ul":
       return (
-        <ul key={index} className="list-disc pl-6 space-y-3 my-6 text-white/80 marker:text-[#6324FC]">
+        <ul key={index} className="list-disc pl-6 space-y-3 my-6 text-neutral-800 dark:text-neutral-200 marker:text-[#6324FC]">
           {block.items.map((item, iIdx) => (
             <li key={iIdx} className="pl-2 leading-relaxed">
               {renderInlineMarkdown(item)}
@@ -337,7 +404,7 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
     case "p":
     default:
       return (
-        <p key={index} className="text-white/70 leading-relaxed">
+        <p key={index} className={`leading-relaxed ${insightText}`}>
           {renderInlineMarkdown(block.text)}
         </p>
       );
@@ -345,7 +412,7 @@ function renderMarkdownBlock(block: MarkdownBlock, index: number): ReactNode {
 }
 
 export default function ArticleViewClient({ article, nextArticle }: ArticleViewClientProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end end"]
@@ -357,62 +424,28 @@ export default function ArticleViewClient({ article, nextArticle }: ArticleViewC
     restDelta: 0.001
   });
 
-  const heroRef = useRef(null);
-  const { scrollYProgress: heroScroll } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"]
-  });
-  const heroY = useTransform(heroScroll, [0, 1], ["0%", "40%"]);
-  const heroScale = useTransform(heroScroll, [0, 1], [1, 1.1]);
-  const heroOpacity = useTransform(heroScroll, [0, 0.8], [1, 0]);
+  const titleBreak = article.title.indexOf(": ");
+  const titleLead = titleBreak < 0 ? article.title : article.title.slice(0, titleBreak + 1);
+  const titleDetail = titleBreak < 0 ? "" : article.title.slice(titleBreak + 2);
+  const [tocOpen, setTocOpen] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "manual">("idle");
+  const canonicalUrl = article.canonicalUrl;
+  const linkedIn = `https://www.linkedin.com/sharing/share-offsite/?${new URLSearchParams({ url: canonicalUrl })}`;
+  const twitter = `https://twitter.com/intent/tweet?${new URLSearchParams({ url: canonicalUrl, text: article.title })}`;
 
-  const [copied, setCopied] = useState(false);
-
-  const handleShare = (platform: "linkedin" | "twitter" | "facebook" | "copy") => {
-    const url = article.canonicalUrl;
-    const title = article.title;
-
-    if (platform === "linkedin") {
-      window.open(
-        `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    } else if (platform === "twitter") {
-      window.open(
-        `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    } else if (platform === "facebook") {
-      window.open(
-        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-        "_blank",
-        "noopener,noreferrer"
-      );
-    } else if (platform === "copy") {
-      if (typeof navigator !== "undefined" && navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => {
-          setCopied(true);
-          setTimeout(() => setCopied(false), 2500);
-        });
-      }
+  async function copyArticleLink() {
+    try {
+      await navigator.clipboard.writeText(canonicalUrl);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("manual");
     }
-  };
-
-  // Helper to split title into primary + secondary stylized text
-  const words = article.title.split(" ");
-  const firstPart = words.slice(0, 3).join(" ");
-  const secondPart = words.slice(3).join(" ");
-
-  const nextWords = nextArticle.title.split(" ");
-  const nextFirst = nextWords.slice(0, 3).join(" ");
-  const nextSecond = nextWords.slice(3).join(" ");
+  }
 
   return (
     <main
       ref={containerRef}
-      className="w-full bg-[#060608] min-h-screen text-white selection:bg-[#6324FC] selection:text-white"
+      className="relative min-h-screen w-full bg-[#F5F5F0] text-neutral-900 selection:bg-[#6324FC] selection:text-neutral-50 dark:bg-[#060608] dark:text-white"
     >
       {/* 0. Reading Progress Bar */}
       <motion.div
@@ -420,279 +453,188 @@ export default function ArticleViewClient({ article, nextArticle }: ArticleViewC
         style={{ scaleX }}
       />
 
-      {/* 1. Cinematic Editorial Hero */}
-      <section ref={heroRef} className="relative h-screen w-full flex items-center justify-center overflow-hidden">
-        <motion.div style={{ y: heroY, scale: heroScale, opacity: heroOpacity }} className="absolute inset-0 z-0">
-          <Image
-            src={article.heroImage.url}
-            alt={article.heroImage.alt}
-            fill
-            className="object-cover grayscale brightness-[0.25]"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/80 via-transparent to-[#060608]" />
-        </motion.div>
-
-        {/* Floating Grain Overlay */}
-        <div className="absolute inset-0 bg-[url('/assets/noise.svg')] opacity-[0.05] pointer-events-none mix-blend-overlay z-10" />
-
-        <div className="relative z-20 w-full max-w-[1400px] px-6 lg:px-12">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-4xl"
-          >
-            {/* Back Button */}
-            <Link
-              href="/insights"
-              className="inline-flex items-center gap-3 text-white/50 hover:text-[#6324FC] transition-colors mb-8 font-heading text-[12px] tracking-widest capitalize group"
-            >
-              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-              BACK TO INSIGHTS
-            </Link>
-
-            {/* Meta Category & Timing */}
-            <div className="flex flex-wrap items-center gap-4 text-xs tracking-widest capitalize mb-6">
-              <span className="bg-[#6324FC] text-white px-3 py-1 font-heading text-[11px] tracking-widest">
+      <section aria-labelledby="article-heading" className="relative isolate overflow-hidden border-b border-black/5 px-5 pb-6 pt-24 sm:px-6 sm:pb-12 sm:pt-32 md:pt-40 lg:px-12 dark:border-white/5">
+        <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[500px] w-[1100px] -translate-x-1/2 rounded-full bg-gradient-to-tr from-[#6324FC]/15 via-[#00E5FF]/10 to-transparent blur-[140px]" />
+        <div className="mx-auto max-w-[1400px]">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 sm:mb-8">
+            <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+              <Suspense fallback={<InsightsBackLink href="/insights" />}>
+                <InsightsReturnLink />
+              </Suspense>
+              <span className={`inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 font-mono text-xs uppercase tracking-wider dark:border-white/10 dark:bg-[#0D0D14] ${insightText}`}>
+                <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#6324FC] shadow-[0_0_10px_#6324FC]" />
                 {article.category}
               </span>
-              <span className="font-heading text-[12px] tracking-widest text-[#00FFA3] flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3] animate-pulse" />
-                {article.badge} {"//"} 2026
+            </div>
+            <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs sm:text-sm ${insightText}`}>
+              <span className="inline-flex items-center gap-2">
+                <Calendar aria-hidden="true" className="h-4 w-4 text-[#6324FC] dark:text-[#C7B5FF]" />
+                <time dateTime={article.publishedAt}>{article.formattedDate}</time>
               </span>
-              <span className="text-white/40 font-heading text-[12px] tracking-widest flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-2">
+                <Clock aria-hidden="true" className="h-4 w-4 text-[#08788B] dark:text-[#00E5FF]" />
                 {article.readTime}
               </span>
             </div>
+          </div>
 
-            {/* Split Title */}
-            <h1 className="font-heading text-4xl sm:text-6xl md:text-7xl lg:text-8xl text-white tracking-tighter leading-[0.9] capitalize mb-8">
-              <span>{firstPart}</span> <br className="hidden sm:block" />
-              <span className="italic text-[#6324FC]">{secondPart}</span>
-            </h1>
-
-            {/* Sub-bar / Excerpt */}
-            <p className="font-sans font-light text-lg md:text-2xl text-white/60 max-w-2xl leading-relaxed">
+          <h1 id="article-heading" className={`mb-4 max-w-6xl font-heading sm:mb-5 text-[clamp(2rem,7.5vw,4rem)] leading-[0.98] tracking-tighter [overflow-wrap:anywhere] lg:text-[clamp(4rem,5.2vw,5.5rem)] ${insightTitle}`}>
+            {titleLead}
+            {titleDetail && <>{" "}<span className="block italic text-[#6324FC] dark:text-[#A889FF]">{titleDetail}</span></>}
+          </h1>
+          <div className="mb-4 border-b border-black/10 pb-4 sm:mb-8 sm:pb-8 dark:border-white/10">
+            <p className={`max-w-3xl border-l-2 border-[#6324FC]/50 pl-4 text-sm leading-relaxed sm:pl-6 sm:text-lg lg:text-xl ${insightText}`}>
               {article.cardExcerpt}
             </p>
-          </motion.div>
+          </div>
+
+          <CardSpotlight showBrackets={false} className="rounded-2xl border border-black/10 bg-white p-2 shadow-xl backdrop-blur-2xl md:rounded-3xl md:p-3 dark:border-white/10 dark:bg-[#12121A]/80 dark:shadow-[0_10px_10px_rgba(0,0,0,0.2)]">
+            <figure className="relative z-20 overflow-hidden rounded-xl">
+              <div className="relative aspect-[16/10] overflow-hidden bg-neutral-100 sm:aspect-[16/8] lg:aspect-[16/7] dark:bg-[#111118]">
+                <Image src={article.heroImage.url} alt={article.heroImage.alt} fill sizes="(min-width: 1496px) 1376px, (min-width: 1024px) calc(100vw - 120px), calc(100vw - 64px)" className="object-cover" priority />
+              </div>
+              {article.heroImage.caption && (
+                <figcaption className={`border-t border-black/10 px-3 py-3 text-sm sm:px-4 dark:border-white/10 ${insightText}`}>
+                  {article.heroImage.caption}
+                </figcaption>
+              )}
+            </figure>
+          </CardSpotlight>
         </div>
       </section>
 
       {/* 2. Editorial Content Layout */}
-      <section className="relative z-20 max-w-[1400px] mx-auto px-6 lg:px-12 py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-          {/* Left Column: Author, Dates, Share, TOC */}
-          <div className="lg:col-span-4 order-2 lg:order-1 space-y-12 lg:sticky lg:top-32 h-fit">
-            {/* Meta Metadata Grid */}
-            <div className="p-8 bg-white/[0.02] border border-white/5 space-y-6">
-              <div className="space-y-1">
-                <div className="font-heading text-[12px] text-white/30 tracking-[0.4em] capitalize">Published</div>
-                <div className="font-heading text-base tracking-widest text-white flex items-center gap-2 capitalize">
-                  <Calendar className="w-4 h-4 text-[#6324FC]" />
-                  {article.formattedDate}
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <div className="font-heading text-[12px] text-white/30 tracking-[0.4em] capitalize">Standard</div>
-                <div className="font-heading text-base tracking-widest text-white capitalize">
-                  Full Strategic Briefing
-                </div>
-              </div>
-
-              <div className="space-y-1">
-                <div className="font-heading text-[12px] text-white/30 tracking-[0.4em] capitalize">Access Mode</div>
-                <div className="font-heading text-base tracking-widest text-[#00FFA3] flex items-center gap-2 capitalize">
-                  <span className="w-2 h-2 rounded-full bg-[#00FFA3]" />
-                  Unrestricted Research
-                </div>
-              </div>
-            </div>
-
-            {/* Social Share Suite */}
-            <div className="space-y-4">
-              <div className="font-heading text-[12px] text-white/30 tracking-[0.5em] capitalize">Disseminate</div>
-              <div className="grid grid-cols-1 gap-2">
-                <button
-                  onClick={() => handleShare("linkedin")}
-                  className="flex items-center justify-between group cursor-pointer text-left"
-                >
-                  <span className="font-heading text-[12px] tracking-widest text-white/40 group-hover:text-white transition-colors capitalize">
-                    LinkedIn
-                  </span>
-                  <Link2 className="w-4 h-4 text-white/20 group-hover:text-[#6324FC] transition-colors" />
-                </button>
-                <button
-                  onClick={() => handleShare("twitter")}
-                  className="flex items-center justify-between group cursor-pointer text-left"
-                >
-                  <span className="font-heading text-[12px] tracking-widest text-white/40 group-hover:text-white transition-colors capitalize">
-                    Twitter / X
-                  </span>
-                  <Globe className="w-4 h-4 text-white/20 group-hover:text-[#6324FC] transition-colors" />
-                </button>
-                <button
-                  onClick={() => handleShare("copy")}
-                  className="flex items-center justify-between group cursor-pointer text-left"
-                >
-                  <span className="font-heading text-[12px] tracking-widest text-white/40 group-hover:text-white transition-colors capitalize">
-                    {copied ? "Link Copied!" : "Copy Route"}
-                  </span>
-                  {copied ? (
-                    <Check className="w-4 h-4 text-[#00FFA3] transition-colors" />
-                  ) : (
-                    <Share2 className="w-4 h-4 text-white/20 group-hover:text-[#6324FC] transition-colors" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Contributor Card */}
-            <div className="space-y-6">
-              <div className="font-heading text-[12px] text-white/30 tracking-[0.5em] capitalize">Contributor</div>
-              <div className="flex items-center gap-6">
-                <div className="w-16 h-16 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/20 flex items-center justify-center shrink-0 overflow-hidden relative">
+      <section className="relative z-20 max-w-[1400px] mx-auto px-4 py-8 sm:px-6 sm:py-12 lg:px-12 lg:py-16">
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-12">
+          <aside className="grid min-w-0 gap-4 md:grid-cols-2 xl:sticky xl:top-28 xl:col-span-4 xl:max-h-[calc(100svh-8rem)] xl:grid-cols-1 xl:self-start xl:overflow-y-auto xl:p-1">
+            <CardSpotlight showBrackets={false} elevation="subtle" className={articlePanel}>
+              <div className="flex items-center gap-3">
+                <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-100 dark:bg-white/10">
                   {article.author.avatarUrl ? (
-                    <Image
-                      src={article.author.avatarUrl}
-                      alt={article.author.name}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <User className="w-6 h-6 text-[#6324FC]" />
-                  )}
+                    <Image src={article.author.avatarUrl} alt="" fill sizes="44px" className="object-cover" />
+                  ) : <User aria-hidden="true" className="h-5 w-5 text-[#6324FC]" />}
                 </div>
-                <div>
-                  <div className="font-heading text-xl capitalize text-white">{article.author.name}</div>
-                  <div className="font-heading text-[12px] tracking-widest text-white/40 capitalize">
-                    {article.author.role}
-                  </div>
-                  <div className="font-heading text-[10px] tracking-widest text-[#6324FC] uppercase mt-1">
-                    {article.author.type}
-                  </div>
+                <div className="min-w-0">
+                  <p className="font-heading text-base text-neutral-900 dark:text-white">{article.author.name}</p>
+                  <p className="text-sm text-neutral-700 dark:text-neutral-300">{article.author.role}</p>
                 </div>
               </div>
-            </div>
-          </div>
+              <p className="mt-3 flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+                <Calendar aria-hidden="true" className="h-4 w-4" />
+                <time dateTime={article.publishedAt}>{article.formattedDate}</time>
+              </p>
+            </CardSpotlight>
+
+            <CardSpotlight showBrackets={false} elevation="subtle" className={`md:order-first md:col-span-2 xl:order-none xl:col-auto ${articlePanel}`}>
+              <nav aria-label="On this page" className="relative z-20">
+                <h2 className="mb-2 hidden font-heading text-lg xl:block">On this page</h2>
+                <button
+                  type="button"
+                  aria-expanded={tocOpen}
+                  aria-controls="article-contents"
+                  onClick={() => setTocOpen(!tocOpen)}
+                  className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-2 text-left font-heading text-lg xl:hidden ${insightFocus}`}
+                >
+                  On this page
+                  <ChevronDown aria-hidden="true" className={`h-5 w-5 shrink-0 text-[#6324FC] motion-safe:transition-transform dark:text-[#C7B5FF] ${tocOpen ? "rotate-180" : ""}`} />
+                </button>
+                <ol id="article-contents" className={`space-y-1 xl:mt-0 xl:block ${tocOpen ? "mt-2 block" : "hidden"}`}>
+                  {article.sections.map((section, index) => section.heading && (
+                    <li key={index}>
+                      <a href={`#section-${index + 1}`} className="flex min-h-11 items-center gap-2 rounded-lg px-2 py-2 text-sm leading-snug text-neutral-700 hover:bg-neutral-100 hover:text-[#6324FC] focus-visible:outline-2 focus-visible:outline-[#6324FC] [overflow-wrap:anywhere] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-[#00E5FF] dark:focus-visible:outline-[#00E5FF]">
+                        {section.heading}
+                      </a>
+                    </li>
+                  ))}
+                  {article.keyTakeaways.length > 0 && (
+                    <li><a href="#key-takeaways" className="flex min-h-11 items-center rounded-lg px-2 py-2 text-sm text-neutral-700 hover:bg-neutral-100 hover:text-[#6324FC] focus-visible:outline-2 focus-visible:outline-[#6324FC] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-[#00E5FF] dark:focus-visible:outline-[#00E5FF]">Key Takeaways</a></li>
+                  )}
+                </ol>
+              </nav>
+            </CardSpotlight>
+
+            <CardSpotlight showBrackets={false} elevation="subtle" className={articlePanel}>
+              <h2 className="mb-3 font-heading text-lg">Share this article</h2>
+              <div className="flex flex-wrap gap-2">
+                <a href={linkedIn} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn (opens in a new tab)" className={articleAction}><Link2 aria-hidden="true" className={articleActionIcon} />LinkedIn</a>
+                <a href={twitter} target="_blank" rel="noopener noreferrer" aria-label="Share on X (opens in a new tab)" className={articleAction}><Globe aria-hidden="true" className={articleActionIcon} />X</a>
+                <button type="button" onClick={copyArticleLink} className={articleAction}><Share2 aria-hidden="true" className={articleActionIcon} />Copy link</button>
+              </div>
+              <div role="status" className="mt-2 text-sm text-neutral-700 dark:text-neutral-300">
+                {copyStatus === "copied" && "Article link copied."}
+                {copyStatus === "manual" && "Copy the article link below."}
+              </div>
+              {copyStatus === "manual" && (
+                <input aria-label="Article link" readOnly value={canonicalUrl} onFocus={(event) => event.currentTarget.select()} className="mt-2 w-full rounded-lg border border-black/15 bg-neutral-50 p-2 text-base text-neutral-900 focus-visible:outline-2 focus-visible:outline-[#6324FC] dark:border-white/15 dark:bg-[#111118] dark:text-white" />
+              )}
+            </CardSpotlight>
+          </aside>
 
           {/* Right Column: Editorial Body & Narrative */}
-          <div className="lg:col-span-8 order-1 lg:order-2 space-y-16">
+          <div className="mx-auto w-full min-w-0 max-w-3xl space-y-8 sm:space-y-12 xl:col-span-8 xl:max-w-none">
             {/* Overview Pull-Quote */}
-            <div className="relative pl-8 md:pl-12 border-l-2 border-[#6324FC]/40">
+            <div className="relative pl-4 sm:pl-8 md:pl-12 border-l-2 border-[#6324FC]/40">
               <Quote className="absolute -top-6 -left-4 w-12 h-12 text-[#6324FC] opacity-20 pointer-events-none" />
-              <p className="font-sans font-light text-2xl md:text-4xl leading-[1.3] text-white/90 italic tracking-tight">
+              <p className="font-sans font-light text-xl leading-snug text-neutral-900 italic tracking-tight sm:text-2xl dark:text-neutral-100">
                 &quot;{renderInlineMarkdown(article.overview)}&quot;
               </p>
             </div>
 
             {/* Article Sections */}
-            <article className="prose prose-invert prose-xl max-w-none font-sans font-light leading-[1.8] text-white/70 space-y-16">
+            <article className="min-w-0 max-w-none space-y-10 font-sans leading-relaxed text-neutral-800 [overflow-wrap:anywhere] sm:space-y-14 dark:text-neutral-200">
               {article.sections.map((sec, secIdx) => (
-                <div key={secIdx} className="space-y-8">
+                <section key={secIdx} className="min-w-0 space-y-5">
                   {sec.heading && (
-                    <h2 className="font-heading text-3xl md:text-5xl text-white tracking-tighter capitalize pt-8 mb-6 italic">
+                    <h2 id={`section-${secIdx + 1}`} tabIndex={-1} className="scroll-mt-28 font-heading text-2xl leading-tight tracking-tight text-neutral-900 sm:text-3xl dark:text-white">
                       {sec.heading}
                     </h2>
                   )}
 
                   {/* Render markdown blocks cleanly */}
-                  <div className="space-y-6 text-lg md:text-xl leading-relaxed text-white/60 font-light">
+                  <div className="space-y-5 text-base leading-relaxed sm:text-lg">
                     {parseMarkdownBlocks(sec.content).map((block, bIdx) =>
                       renderMarkdownBlock(block, bIdx)
                     )}
                   </div>
 
-                  {/* Visual card between section 2 and 3 */}
                   {secIdx === 2 && (
-                    <div className="relative w-full aspect-video rounded-[2.5rem] overflow-hidden my-16 border border-white/10 group">
-                      <Image
-                        src={article.heroImage.url}
-                        alt={article.heroImage.alt}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-[3s]"
-                      />
-                      <div className="absolute inset-0 bg-black/50 mix-blend-overlay" />
-                      <div className="absolute bottom-6 left-6 right-6 p-6 bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl">
-                        <div className="font-heading text-[12px] tracking-widest capitalize text-white/50">
-                          {article.heroImage.caption}
-                        </div>
+                    <figure className="overflow-hidden rounded-2xl border border-black/10 bg-white dark:border-white/10 dark:bg-[#0A0A0E]">
+                      <div className="relative aspect-video">
+                        <Image src={article.heroImage.url} alt={article.heroImage.alt} fill sizes="(min-width: 1024px) 65vw, 100vw" className="object-cover" />
                       </div>
-                    </div>
+                      <figcaption className="px-4 py-3 text-sm text-neutral-700 dark:text-neutral-300">{article.heroImage.caption}</figcaption>
+                    </figure>
                   )}
-                </div>
+                </section>
               ))}
 
               {/* Key Takeaways Section */}
               {article.keyTakeaways && article.keyTakeaways.length > 0 && (
-                <div className="mt-20 p-10 md:p-14 bg-white/[0.02] border border-[#6324FC]/30 rounded-[2.5rem] backdrop-blur-xl relative overflow-hidden">
+                <CardSpotlight showBrackets={false} elevation="subtle" className={`p-5 sm:p-8 ${insightCard}`}>
                   <div className="flex items-center gap-3 mb-8">
                     <Sparkles className="w-5 h-5 text-[#6324FC]" />
-                    <span className="font-heading text-sm tracking-[0.4em] uppercase text-[#6324FC] font-semibold">
-                      Key Strategic Takeaways
-                    </span>
+                    <h2 id="key-takeaways" tabIndex={-1} className="scroll-mt-28 font-heading text-xl text-neutral-900 dark:text-white">Key Takeaways</h2>
                   </div>
 
                   <div className="space-y-6">
                     {article.keyTakeaways.map((takeaway, tIdx) => (
-                      <div key={tIdx} className="flex items-start gap-4 text-white/80 text-base md:text-lg leading-relaxed">
+                      <div key={tIdx} className="flex items-start gap-3 text-base leading-relaxed text-neutral-800 dark:text-neutral-200">
                         <span className="w-2 h-2 rounded-full bg-[#6324FC] mt-2.5 shrink-0" />
                         <span className="flex-1 font-light">{renderInlineMarkdown(takeaway)}</span>
                       </div>
                     ))}
                   </div>
-                </div>
+                </CardSpotlight>
               )}
             </article>
           </div>
         </div>
       </section>
 
-      {/* 3. Next Article Takeover Banner */}
-      <section className="relative h-screen w-full flex items-center justify-center bg-[#060608] border-t border-white/5 group">
-        <Link
-          href={`/insights/${nextArticle.slug}`}
-          className="relative z-10 w-full h-full flex flex-col items-center justify-center cursor-pointer"
-        >
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="absolute inset-0 z-0 overflow-hidden opacity-20 group-hover:opacity-40 transition-opacity duration-1000"
-          >
-            <Image
-              src={nextArticle.heroImage.url}
-              alt={nextArticle.title}
-              fill
-              className="object-cover grayscale"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-transparent to-[#060608]" />
-          </motion.div>
-
-          <div className="relative z-10 text-center space-y-8 px-6">
-            <div className="font-heading text-[12px] tracking-[0.8em] text-white/30 capitalize">
-              Continue Reading // Up Next
-            </div>
-            <h2 className="font-heading text-5xl md:text-7xl lg:text-[7vw] leading-tight tracking-tighter capitalize text-white group-hover:text-[#6324FC] transition-colors duration-700 italic max-w-4xl mx-auto">
-              {nextFirst} <br className="hidden md:block" />
-              <span>{nextSecond}</span>
-            </h2>
-            <div className="flex items-center justify-center gap-6 pt-4">
-              <div className="w-16 h-[1px] bg-white/20" />
-              <div className="relative w-20 h-20 p-[1.5px] rounded-full overflow-hidden flex items-center justify-center transition-all duration-700 group-hover:scale-110 shadow-xl isolate">
-                <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                  <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-                </div>
-                <div className="relative w-full h-full rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center z-10">
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                  <MoveRight className="relative z-10 w-8 h-8 text-[#6324FC] group-hover:text-white transition-all duration-500" />
-                </div>
-              </div>
-              <div className="w-16 h-[1px] bg-white/20" />
-            </div>
-          </div>
-        </Link>
+      <section className="mx-auto max-w-[1400px] px-4 pb-12 sm:px-6 lg:px-12">
+        <Suspense fallback={<NextArticleCard article={nextArticle} href={`/insights/${nextArticle.slug}`} />}>
+          <NextArticleReturnLink article={nextArticle} />
+        </Suspense>
       </section>
     </main>
   );

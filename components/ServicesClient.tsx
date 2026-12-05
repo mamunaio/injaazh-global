@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Code2,
@@ -12,18 +12,15 @@ import {
   ArrowRight,
   ArrowUpRight,
   CheckCircle2,
-  Sparkles,
   ShieldCheck,
   Zap,
-  Globe,
   Cpu,
-  Layers,
-  BarChart3,
   ExternalLink,
-  ChevronRight
+  Globe,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { CardSpotlight } from "./ui/CardSpotlight";
 
 interface ServicePillar {
   id: string;
@@ -39,6 +36,7 @@ interface ServicePillar {
   metricLabel: string;
   image: string;
   accentColor: string;
+  lightMetricColor?: string;
   icon: typeof Code2;
 }
 
@@ -87,6 +85,7 @@ const servicesData: ServicePillar[] = [
     metricLabel: "C-Level Engagement Velocity",
     image: "/assets/b2b_saas_dashboard_1780213845016.png",
     accentColor: "#00E5FF",
+    lightMetricColor: "#087889",
     icon: Layout,
   },
   {
@@ -110,6 +109,7 @@ const servicesData: ServicePillar[] = [
     metricLabel: "Average Organic Revenue Scaling",
     image: "/assets/nexus_esports.png",
     accentColor: "#00FFA3",
+    lightMetricColor: "#087C59",
     icon: Search,
   },
   {
@@ -133,6 +133,7 @@ const servicesData: ServicePillar[] = [
     metricLabel: "Average Client ROAS Across Campaigns",
     image: "/assets/themes_jet_final.webp",
     accentColor: "#F59E0B",
+    lightMetricColor: "#985600",
     icon: TrendingUp,
   },
   {
@@ -148,36 +149,36 @@ const servicesData: ServicePillar[] = [
       "Topical Cluster & Silo Engineering",
       "Executive Technical Whitepapers",
       "Programmatic Content Pipelines",
-      "B2B Product Messaging Playbooks",
-      "Editorial Brand Narrative",
-      "Tier-1 Digital PR & Outreach"
+      "B2B Conversion Copywriting",
+      "Editorial Brand Narratives",
+      "Search-Optimized Case Studies"
     ],
-    metricValue: "Top 3",
-    metricLabel: "Google SERP Dominance in 90 Days",
-    image: "/assets/novacore.png",
-    accentColor: "#FF2D55",
+    metricValue: "12,000+",
+    metricLabel: "Average Words of Bespoke Pillar Copy",
+    image: "/assets/aka_moving_final.webp",
+    accentColor: "#EC4899",
     icon: PenTool,
   },
   {
     id: "strategy",
     number: "06",
-    title: "Enterprise Digital Strategy & Tech Audits",
-    subtitle: "Architecture Modernization & Strategic Roadmaps",
+    title: "Digital Transformation & Architectural Audits",
+    subtitle: "Full-Stack Due Diligence & C-Suite Technology Consulting",
     slug: "strategy",
-    category: "SYSTEM ARCHITECTURE & ROADMAPS",
+    category: "SYSTEMS CONSULTING",
     filterCategory: "strategy",
-    desc: "Aligning cutting-edge technology with aggressive commercial expansion. We audit legacy infrastructure, eliminate technical debt, consolidate modern tech stacks, and blueprint digital moats that outperform competitors.",
+    desc: "Comprehensive technology due diligence, legacy codebase refactoring plans, and enterprise scalability roadmaps. We identify invisible bottlenecks that bleed revenue and design hardened migration strategies.",
     capabilities: [
-      "Tech Stack Consolidation Audits",
-      "Digital Transformation Roadmaps",
-      "Commercial Growth Modeling",
-      "Global Expansion Strategy",
-      "Vendor & Architecture Vetting",
-      "Enterprise SLA & Governance"
+      "Full-Stack Technical Due Diligence",
+      "Legacy Codebase Modernization",
+      "Headless Migration Blueprints",
+      "Security & Performance Audits",
+      "C-Suite Technology Advisory",
+      "Vendor & Architecture Selection"
     ],
-    metricValue: "99.98%",
-    metricLabel: "Enterprise Production SLA Standard",
-    image: "/assets/aka_moving_final.webp",
+    metricValue: "100%",
+    metricLabel: "Confidentiality & NDA Security",
+    image: "/assets/novacore.png",
     accentColor: "#8B5CF6",
     icon: Compass,
   },
@@ -186,12 +187,12 @@ const servicesData: ServicePillar[] = [
 const deliveryPhases = [
   {
     phase: "PHASE 01",
-    title: "Forensic Discovery & Systems Audit",
+    title: "Forensic Discovery & System Audit",
     duration: "Week 01 - 02",
-    desc: "We perform deep-dive technical profiling, Core Web Vitals forensics, competitor keyword gap analysis, and conversion funnel audits to uncover hidden revenue bottlenecks.",
+    desc: "We perform deep-tissue code reviews, semantic SEO gap analyses, and conversion funnel telemetry. We identify every point of technical drag before writing a single line of code.",
     deliverables: [
-      "Forensic Architecture Audit",
-      "Competitor Keyword Gap Telemetry",
+      "Technical Debt Audit Report",
+      "Competitive Intelligence Matrix",
       "Strategic Roadmap & SLA Spec"
     ],
     accent: "#6324FC",
@@ -257,7 +258,7 @@ export default function ServicesClient() {
     : servicesData.filter((svc) => svc.filterCategory === activeFilter);
 
   return (
-    <main className="w-full min-h-screen bg-[#060608] text-white relative overflow-hidden font-sans selection:bg-[#6324FC] selection:text-white">
+    <main className="w-full min-h-screen bg-[#F5F5F0] dark:bg-[#060608] text-neutral-900 dark:text-white relative overflow-hidden font-sans selection:bg-[#6324FC] selection:text-white">
 
       {/* Background Ambient Aurora Glows - GPU-Accelerated Zero-Overhead Gradients */}
       <div className="absolute top-0 left-1/4 w-[750px] h-[750px] bg-[radial-gradient(circle,rgba(99,36,252,0.12)_0%,transparent_70%)] pointer-events-none" />
@@ -268,78 +269,47 @@ export default function ServicesClient() {
       {/* ========================================================
           1. HERO SECTION: Signature Triad & Telemetry Strip
           ======================================================== */}
-      <section className="relative w-full pt-36 md:pt-48 pb-16 md:pb-24 border-b border-white/5">
+      <section className="relative w-full pt-36 md:pt-48 pb-16 md:pb-24 border-b border-black/5 dark:border-white/5">
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
 
-          {/* Eyebrow Kicker */}
-          <div className="flex items-center gap-4 mb-6">
-            <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: 48 }}
-              transition={{ duration: 0.8 }}
-              className="h-[1px] bg-gradient-to-r from-[#6324FC] to-[#00E5FF]"
-            />
-            <span className="font-mono text-[14px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              FULL-SPECTRUM DIGITAL ARCHITECTURE // GLOBAL EXCELLENCE
-            </span>
+          {/* Top Badge (Kicker aligned with /work) */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50 mb-6">
+            <span className="w-2 h-2 shrink-0 rounded-full bg-[#6324FC] shadow-[0_0_10px_#6324FC] motion-safe:animate-pulse" />
+            <span>FULL-SPECTRUM DIGITAL ARCHITECTURE</span>
+            <span aria-hidden="true" className="hidden sm:inline text-neutral-300 dark:text-white/20">•</span>
+            <span className="text-[#6324FC] dark:text-[#00E5FF] font-semibold">{servicesData.length} CORE CAPABILITY PILLARS</span>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 lg:gap-16 mb-12">
-            {/* Signature Triad Heading */}
-            <div className="max-w-3xl">
-              <h1 className="sr-only">
-                Enterprise Digital Services: Web Engineering, UI/UX Systems, Technical SEO, and Growth Marketing
-              </h1>
-              <div
-                aria-hidden="true"
-                className="font-heading text-5xl md:text-7xl  leading-[0.88] tracking-tighter text-white"
-              >
-                <span className="text-white mr-3 md:mr-4">ENGINEERING</span>
-                <br className="hidden sm:inline" />
-                <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)]">
-                  DIGITAL
-                </span>
-                <br />
-                <span className="stroke-text opacity-95">SUPREMACY.</span>
-              </div>
-            </div>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
+            {/* Monumental Heading (Exact scale & formula from /work) */}
+            <h1 className="font-heading text-5xl sm:text-6xl md:text-8xl lg:text-9xl leading-[0.85] tracking-tighter uppercase text-neutral-900 dark:text-white">
+              ENGINEERED FOR <br />
+              <span className="text-[#6324FC] italic">DIGITAL.</span>{" "}
+              <span className="stroke-text text-transparent">SUPREMACY.</span>
+            </h1>
 
-            {/* Authority Paragraph */}
-            <div className="max-w-lg">
-              <p className="font-sans font-light text-white/75 text-base sm:text-lg leading-relaxed border-l-2 border-[#6324FC]/60 pl-5 sm:pl-6 py-1 mb-4">
-                We don't build generic brochure websites. We architect high-concurrency digital platforms, dominate Google search through technical SEO forensics, and engineer revenue infrastructure across North America, Europe, and Australia.
+            {/* Narrative Sub-block (Aligned with /work) */}
+            <div className="max-w-md lg:border-l-2 lg:border-[#6324FC]/30 lg:pl-8 space-y-4">
+              <p className="font-sans font-light text-neutral-600 dark:text-white/60 text-base md:text-lg leading-relaxed">
+                We don&apos;t build generic brochure websites. We architect high-concurrency digital platforms, dominate Google search through technical SEO forensics, and engineer revenue infrastructure across North America, Europe, and Australia.
               </p>
-              <div className="flex items-center gap-2 text-[14px] font-mono text-white/40 pl-5 sm:pl-6">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#00E5FF]" />
-                <span>100% IN-HOUSE SENIOR SQUADS · ZERO JUNIOR DELEGATION</span>
+              <div className="flex items-center gap-6 font-mono text-[14px] text-neutral-500 dark:text-white/40">
+                <span className="flex items-center gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#00E5FF]" /> Senior Squads
+                </span>
+                <span className="flex items-center gap-2">
+                  <Zap className="w-3.5 h-3.5 text-[#6324FC]" /> Sub-Second TTFB
+                </span>
+                <span className="flex items-center gap-2">
+                  <Globe className="w-3.5 h-3.5 text-[#00FFA3]" /> Global SLA
+                </span>
               </div>
-            </div>
-          </div>
-
-          {/* Telemetry Counter Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 md:p-6 rounded-3xl bg-[#0B0B10] border border-white/[0.08]">
-            <div className="flex flex-col">
-              <span className="font-heading text-2xl sm:text-3xl text-white font-bold tracking-tight">99.98%</span>
-              <span className="font-mono text-[12px] sm:text-[11px] text-white/50 uppercase tracking-wider mt-1">PRODUCTION SLA GUARANTEE</span>
-            </div>
-            <div className="flex flex-col border-l border-white/[0.06] pl-4 sm:pl-6">
-              <span className="font-heading text-2xl sm:text-3xl text-[#00E5FF] font-bold tracking-tight">0.8s</span>
-              <span className="font-mono text-[12px] sm:text-[11px] text-white/50 uppercase tracking-wider mt-1">AVG EDGE TTFB VELOCITY</span>
-            </div>
-            <div className="flex flex-col border-l border-white/[0.06] pl-4 sm:pl-6">
-              <span className="font-heading text-2xl sm:text-3xl text-[#00FFA3] font-bold tracking-tight">+240%</span>
-              <span className="font-mono text-[12px] sm:text-[11px] text-white/50 uppercase tracking-wider mt-1">AVG ORGANIC REVENUE LIFT</span>
-            </div>
-            <div className="flex flex-col border-l border-white/[0.06] pl-4 sm:pl-6">
-              <span className="font-heading text-2xl sm:text-3xl text-[#F59E0B] font-bold tracking-tight">TOP 1%</span>
-              <span className="font-mono text-[12px] sm:text-[11px] text-white/50 uppercase tracking-wider mt-1">GLOBAL AGENCY PERFORMANCE</span>
             </div>
           </div>
 
           {/* Quick Capability Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2 mt-8 pt-6 border-t border-white/[0.05]">
-            <span className="font-mono text-[12px] text-white/40 uppercase tracking-wider mr-2 hidden sm:inline">
+          <div className="flex flex-wrap items-center gap-2 pt-8 border-t border-black/5 dark:border-white/5">
+            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 uppercase tracking-wider mr-2 hidden sm:inline">
               CAPABILITY MATRIX:
             </span>
             {[
@@ -352,11 +322,14 @@ export default function ServicesClient() {
             ].map((tab) => (
               <button
                 key={tab.id}
+                type="button"
+                aria-pressed={activeFilter === tab.id}
                 onClick={() => setActiveFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full font-mono text-[14px] uppercase tracking-wider transition-all duration-300 cursor-pointer ${activeFilter === tab.id
-                  ? "bg-[#6324FC] text-white shadow-[0_0_20px_rgba(99,36,252,0.4)] border border-[#6324FC]"
-                  : "bg-white/[0.03] text-white/60 hover:text-white border border-white/[0.08] hover:border-white/20"
-                  }`}
+                className={`px-3.5 py-1.5 min-h-11 rounded-full font-mono text-[14px] uppercase tracking-wider transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF] ${
+                  activeFilter === tab.id
+                    ? "bg-[#6324FC] text-white shadow-[0_0_20px_rgba(99,36,252,0.4)] border border-[#6324FC]"
+                    : "bg-black/[0.03] dark:bg-white/[0.03] text-neutral-600 dark:text-white/60 hover:text-neutral-900 dark:hover:text-white border border-black/10 dark:border-white/[0.08] hover:border-black/20 dark:hover:border-white/20"
+                }`}
               >
                 {tab.label}
               </button>
@@ -383,172 +356,167 @@ export default function ServicesClient() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.5, delay: idx * 0.05 }}
-                    className="group relative rounded-3xl bg-[#09090E] border border-white/[0.08] hover:border-white/20 p-7 sm:p-9 lg:p-12 transition-all duration-300 overflow-hidden shadow-2xl"
                   >
-                    {/* Spotlight Radial Hover Glow */}
-                    <div
-                      className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"
-                      style={{
-                        background: `radial-gradient(circle at 20% 30%, ${svc.accentColor}15 0%, transparent 60%)`
-                      }}
-                    />
+                    <CardSpotlight
+                      color={svc.accentColor}
+                      elevation="subtle"
+                      className="rounded-3xl border border-black/10 bg-white p-7 shadow-lg focus-within:ring-2 focus-within:ring-[#6324FC]/50 motion-safe:focus-within:-translate-y-1.5 sm:p-9 lg:p-12 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:shadow-xl"
+                    >
+                      {/* Card Content Layout: 2 Columns */}
+                      <div className="relative z-10 flex flex-col lg:flex-row items-stretch justify-between gap-10 lg:gap-14">
 
-                    {/* Top Shimmer Light Beam Effect */}
-                    <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+                        {/* Left Column: Details & Capabilities */}
+                        <div className="w-full lg:w-[58%] flex flex-col justify-between">
+                          <div>
+                            {/* Top Meta Line: Number + Category Badge + Active Status */}
+                            <div className="flex flex-wrap items-center gap-3 mb-4">
+                              <span
+                                className="font-mono text-sm font-bold tracking-widest"
+                                style={{ color: svc.accentColor }}
+                              >
+                                {"// "}{svc.number}
+                              </span>
+                              <span className="text-neutral-300 dark:text-white/20 text-xs">•</span>
+                              <span
+                                className="font-mono text-[12px] uppercase tracking-widest px-2.5 py-1 rounded-full border"
+                                style={{
+                                  backgroundColor: `${svc.accentColor}12`,
+                                  borderColor: `${svc.accentColor}30`,
+                                  color: svc.accentColor,
+                                }}
+                              >
+                                {svc.category}
+                              </span>
+                              <span className="text-neutral-300 dark:text-white/20 text-xs">•</span>
+                              <span className="inline-flex items-center gap-1.5 text-[12px] font-mono text-neutral-500 dark:text-white/50">
+                                <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#00FFA3] motion-safe:animate-pulse" />
+                                VERIFIED CAPABILITY
+                              </span>
+                            </div>
 
-                    {/* Card Content Layout: 2 Columns */}
-                    <div className="relative z-10 flex flex-col lg:flex-row items-stretch justify-between gap-10 lg:gap-14">
+                            {/* Service Title */}
+                            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl text-neutral-900 dark:text-white font-medium tracking-tight mb-2 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
+                              {svc.title}
+                            </h2>
 
-                      {/* Left Column: Details & Capabilities */}
-                      <div className="w-full lg:w-[58%] flex flex-col justify-between">
-                        <div>
-                          {/* Top Meta Line: Number + Category Badge + Active Status */}
-                          <div className="flex flex-wrap items-center gap-3 mb-4">
-                            <span
-                              className="font-mono text-sm font-bold tracking-widest"
+                            {/* Subtitle */}
+                            <div
+                              className="font-mono text-[14px] uppercase tracking-wider mb-4 font-semibold"
                               style={{ color: svc.accentColor }}
                             >
-                              // {svc.number}
-                            </span>
-                            <span className="text-white/20 text-xs">•</span>
-                            <span
-                              className="font-mono text-[12px] uppercase tracking-widest px-2.5 py-1 rounded-full border"
-                              style={{
-                                backgroundColor: `${svc.accentColor}12`,
-                                borderColor: `${svc.accentColor}30`,
-                                color: svc.accentColor,
-                              }}
-                            >
-                              {svc.category}
-                            </span>
-                            <span className="text-white/20 text-xs">•</span>
-                            <span className="inline-flex items-center gap-1.5 text-[12px] font-mono text-white/50">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3] animate-pulse" />
-                              VERIFIED CAPABILITY
-                            </span>
-                          </div>
-
-                          {/* Service Title */}
-                          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl text-white font-medium tracking-tight mb-2 group-hover:text-white transition-colors">
-                            {svc.title}
-                          </h2>
-
-                          {/* Subtitle */}
-                          <div
-                            className="font-mono text-[14px] uppercase tracking-wider mb-4 font-semibold"
-                            style={{ color: svc.accentColor }}
-                          >
-                            {svc.subtitle}
-                          </div>
-
-                          {/* Editorial Description */}
-                          <p className="font-sans font-light text-sm sm:text-base text-white/75 leading-relaxed mb-6">
-                            {svc.desc}
-                          </p>
-
-                          {/* Capabilities Grid Chips */}
-                          <div className="mb-8">
-                            <div className="text-[10px] font-mono uppercase tracking-widest text-white/40 mb-2.5">
-                              ARCHITECTURAL DELIVERABLES:
+                              {svc.subtitle}
                             </div>
-                            <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                              {svc.capabilities.map((cap, cIdx) => (
-                                <span
-                                  key={cIdx}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/[0.03] border border-white/[0.07] text-[12px] font-mono text-white/80 group-hover:border-white/15 transition-colors"
-                                >
+
+                            {/* Editorial Description */}
+                            <p className="font-sans font-normal dark:font-light text-sm sm:text-base text-neutral-600 dark:text-white/75 leading-relaxed mb-6">
+                              {svc.desc}
+                            </p>
+
+                            {/* Capabilities Grid Chips */}
+                            <div className="mb-8">
+                              <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 dark:text-white/40 mb-2.5">
+                                ARCHITECTURAL DELIVERABLES:
+                              </div>
+                              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                                {svc.capabilities.map((cap, cIdx) => (
                                   <span
-                                    className="w-1 h-1 rounded-full"
-                                    style={{ backgroundColor: svc.accentColor }}
-                                  />
-                                  {cap}
-                                </span>
-                              ))}
+                                    key={cIdx}
+                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-black/[0.03] dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.07] text-[12px] font-mono text-neutral-700 dark:text-white/80 group-hover:border-black/20 dark:group-hover:border-white/15 transition-colors"
+                                  >
+                                    <span
+                                      className="w-1 h-1 rounded-full"
+                                      style={{ backgroundColor: svc.accentColor }}
+                                    />
+                                    {cap}
+                                  </span>
+                                ))}
+                              </div>
                             </div>
+                          </div>
+
+                          {/* Bottom Row: Performance Metric + Action Link */}
+                          <div className="pt-6 border-t border-black/5 dark:border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+                            {/* Metric Pill */}
+                            <div className="flex items-center gap-3">
+                              <div
+                                className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[color:var(--metric-light)] dark:text-[color:var(--metric-dark)]"
+                                style={{ "--metric-light": svc.lightMetricColor ?? svc.accentColor, "--metric-dark": svc.accentColor } as CSSProperties}
+                              >
+                                {svc.metricValue}
+                              </div>
+                              <div className="text-[11px] font-mono text-neutral-500 dark:text-white/50 leading-tight">
+                                {svc.metricLabel}
+                              </div>
+                            </div>
+
+                            {/* Direct Service Navigation CTA */}
+                            <Link
+                              href={`/services/${svc.slug}`}
+                              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-[14px] font-semibold uppercase tracking-wider text-neutral-800 dark:text-white bg-black/5 dark:bg-white/[0.05] border border-black/10 dark:border-white/10 hover:bg-[#6324FC] hover:text-white hover:border-[#6324FC] transition-all duration-300 group/btn shadow-sm dark:shadow-lg"
+                            >
+                              <span>EXPLORE ARCHITECTURE SPEC</span>
+                              <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-300" />
+                            </Link>
                           </div>
                         </div>
 
-                        {/* Bottom Row: Performance Metric + Action Link */}
-                        <div className="pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-                          {/* Metric Pill */}
-                          <div className="flex items-center gap-3">
-                            <div
-                              className="font-heading text-2xl sm:text-3xl font-bold tracking-tight"
-                              style={{ color: svc.accentColor }}
-                            >
-                              {svc.metricValue}
-                            </div>
-                            <div className="text-[11px] font-mono text-white/50 leading-tight">
-                              {svc.metricLabel}
-                            </div>
-                          </div>
-
-                          {/* Direct Service Navigation CTA */}
+                        {/* Right Column: Interactive Device Mockup Chrome Preview */}
+                        <div className="w-full lg:w-[42%] flex flex-col justify-center">
                           <Link
                             href={`/services/${svc.slug}`}
-                            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-mono text-[14px] font-semibold uppercase tracking-wider text-white bg-white/[0.05] border border-white/10 hover:bg-[#6324FC] hover:border-[#6324FC] transition-all duration-300 group/btn shadow-lg"
+                            aria-label={`View architecture for ${svc.title}`}
+                            className="block relative focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary rounded-2xl bg-neutral-100 dark:bg-[#0A0A0E] border border-black/10 dark:border-white/10 overflow-hidden shadow-md dark:shadow-2xl group/preview"
                           >
-                            <span>EXPLORE ARCHITECTURE SPEC</span>
-                            <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-300" />
+                            {/* Safari Window Chrome Header */}
+                            <div className="px-4 py-3 bg-neutral-100 dark:bg-white/[0.03] border-b border-black/10 dark:border-white/[0.08] flex items-center justify-between gap-3">
+                              <div className="flex items-center gap-1.5">
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/80" />
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/80" />
+                                <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]/80" />
+                              </div>
+                              <div className="px-3 py-0.5 rounded-full bg-white/80 dark:bg-black/40 border border-black/10 dark:border-white/5 font-mono text-[12px] text-neutral-600 dark:text-white/40 min-w-0 max-w-[280px] flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
+                                <span className="min-w-0 break-all">https://injaazh.com/services/{svc.slug}</span>
+                              </div>
+                              <ArrowUpRight className="w-3.5 h-3.5 text-neutral-400 dark:text-white/30 group-hover/preview:text-neutral-900 dark:group-hover/preview:text-white transition-colors" />
+                            </div>
+
+                            {/* Image Container with Hover Zoom */}
+                            <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 dark:bg-[#0A0A0E]">
+                              <Image
+                                src={svc.image}
+                                alt={svc.title}
+                                fill
+                                sizes="(max-width: 1024px) 100vw, 42vw"
+                                className="object-cover object-top filter grayscale group-hover/preview:grayscale-0 group-focus-visible/preview:grayscale-0 motion-safe:group-hover:scale-105 motion-safe:group-focus-within:scale-105 transition-all duration-700 opacity-85 group-hover/preview:opacity-100 group-focus-visible/preview:opacity-100"
+                              />
+                              {/* Accent Gradient Overlay */}
+                              <div
+                                className="absolute inset-0 opacity-20 group-hover/preview:opacity-0 transition-opacity duration-500 pointer-events-none"
+                                style={{
+                                  background: `linear-gradient(to top, ${svc.accentColor}40, transparent)`
+                                }}
+                              />
+                              {/* Preview Action */}
+                              <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[12px] text-white font-semibold flex items-center gap-1.5">
+                                <span>VIEW CASE ARCHITECTURE</span>
+                                <ArrowRight className="w-3 h-3 text-[#00E5FF]" />
+                              </div>
+                            </div>
                           </Link>
                         </div>
+
                       </div>
 
-                      {/* Right Column: Interactive Device Mockup Chrome Preview */}
-                      <div className="w-full lg:w-[42%] flex flex-col justify-center">
-                        <Link
-                          href={`/services/${svc.slug}`}
-                          className="block relative rounded-2xl bg-[#0A0A0E] border border-white/10 overflow-hidden shadow-2xl group/preview"
-                        >
-                          {/* Safari Window Chrome Header */}
-                          <div className="px-4 py-3 bg-white/[0.03] border-b border-white/[0.08] flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-1.5">
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/80" />
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/80" />
-                              <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]/80" />
-                            </div>
-                            <div className="px-3 py-0.5 rounded-full bg-black/40 border border-white/5 font-mono text-[12px] text-white/40 truncate max-w-[200px] flex items-center gap-1">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                              <span>https://injaazh.com/services/{svc.slug}</span>
-                            </div>
-                            <ArrowUpRight className="w-3.5 h-3.5 text-white/30 group-hover/preview:text-white transition-colors" />
-                          </div>
-
-                          {/* Image Container with Hover Zoom */}
-                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0A0A0E]">
-                            <Image
-                              src={svc.image}
-                              alt={svc.title}
-                              fill
-                              sizes="(max-width: 1024px) 100vw, 42vw"
-                              className="object-cover object-top filter grayscale group-hover/preview:grayscale-0 group-hover/preview:scale-105 transition-all duration-700 opacity-80 group-hover/preview:opacity-100"
-                            />
-                            {/* Accent Gradient Overlay */}
-                            <div
-                              className="absolute inset-0 opacity-20 group-hover/preview:opacity-0 transition-opacity duration-500 pointer-events-none"
-                              style={{
-                                background: `linear-gradient(to top, ${svc.accentColor}40, transparent)`
-                              }}
-                            />
-                            {/* Hover Badge */}
-                            <div className="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-white/20 font-mono text-[12px] text-white font-semibold flex items-center gap-1.5 opacity-0 group-hover/preview:opacity-100 transition-opacity duration-300">
-                              <span>VIEW CASE ARCHITECTURE</span>
-                              <ArrowRight className="w-3 h-3 text-[#00E5FF]" />
-                            </div>
-                          </div>
-                        </Link>
+                      {/* Watermark platform icon in background */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute -right-8 -bottom-8 w-44 h-44 text-black/[0.03] dark:text-white/[0.015] group-hover:text-black/[0.05] dark:group-hover:text-white/[0.03] motion-safe:group-hover:scale-110 transition-all duration-700 pointer-events-none"
+                      >
+                        <Icon className="w-full h-full" />
                       </div>
 
-                    </div>
-
-                    {/* Watermark platform icon in background */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute -right-8 -bottom-8 w-44 h-44 text-white/[0.015] group-hover:text-white/[0.03] group-hover:scale-110 transition-all duration-700 pointer-events-none"
-                    >
-                      <Icon className="w-full h-full" />
-                    </div>
-
+                    </CardSpotlight>
                   </motion.div>
                 );
               })}
@@ -561,7 +529,7 @@ export default function ServicesClient() {
       {/* ========================================================
           3. 4-STAGE ENTERPRISE DELIVERY PROTOCOL
           ======================================================== */}
-      <section className="w-full py-20 md:py-28 border-t border-white/5 relative overflow-hidden bg-black/40">
+      <section className="w-full py-20 md:py-28 border-t border-black/5 dark:border-white/5 relative overflow-hidden bg-black/[0.02] dark:bg-black/40">
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
 
           {/* Eyebrow */}
@@ -577,9 +545,9 @@ export default function ServicesClient() {
             <div className="max-w-2xl">
               <div
                 aria-hidden="true"
-                className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.88] tracking-tighter text-white"
+                className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.88] tracking-tighter text-neutral-900 dark:text-white"
               >
-                <span className="text-white mr-3 md:mr-4">THE</span>
+                <span className="text-neutral-900 dark:text-white mr-3 md:mr-4">THE</span>
                 <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)]">
                   ARCHITECTURE
                 </span>
@@ -587,7 +555,7 @@ export default function ServicesClient() {
                 <span className="stroke-text opacity-95">OF SUCCESS.</span>
               </div>
             </div>
-            <p className="font-sans font-light text-white/70 text-sm sm:text-base max-w-md leading-relaxed border-l-2 border-[#6324FC]/60 pl-5">
+            <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/70 text-sm sm:text-base max-w-md leading-relaxed border-l-2 border-[#6324FC]/60 pl-5">
               We do not guess. We operate on a rigorous, data-driven framework of forensic systems audit, headless engineering, and aggressive algorithmic scale.
             </p>
           </div>
@@ -601,7 +569,7 @@ export default function ServicesClient() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: pIdx * 0.1 }}
-                className="group relative rounded-3xl bg-[#09090E] border border-white/[0.07] hover:border-white/20 p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 shadow-xl overflow-hidden"
+                className="group relative rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/[0.07] hover:border-black/20 dark:hover:border-white/20 p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 shadow-md dark:shadow-xl overflow-hidden"
               >
                 {/* Top Phase Accent Glow */}
                 <div
@@ -617,26 +585,26 @@ export default function ServicesClient() {
                     >
                       {phase.phase}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06] font-mono text-[12px] text-white/50">
+                    <span className="px-2 py-0.5 rounded-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.06] font-mono text-[12px] text-neutral-600 dark:text-white/50">
                       {phase.duration}
                     </span>
                   </div>
 
-                  <h3 className="font-heading text-xl text-white font-medium mb-3 group-hover:text-white transition-colors">
+                  <h3 className="font-heading text-xl text-neutral-900 dark:text-white font-medium mb-3 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
                     {phase.title}
                   </h3>
 
-                  <p className="font-sans text-[14px] text-white/60 leading-relaxed mb-6">
+                  <p className="font-sans text-[14px] text-neutral-600 dark:text-white/60 leading-relaxed mb-6">
                     {phase.desc}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-white/[0.06] space-y-2">
-                  <div className="font-mono text-[12px] uppercase tracking-widest text-white/40 mb-1">
+                <div className="pt-4 border-t border-black/5 dark:border-white/[0.06] space-y-2">
+                  <div className="font-mono text-[12px] uppercase tracking-widest text-neutral-500 dark:text-white/40 mb-1">
                     KEY MILESTONES:
                   </div>
                   {phase.deliverables.map((del, dIdx) => (
-                    <div key={dIdx} className="flex items-start gap-2 text-[14px] font-mono text-white/75">
+                    <div key={dIdx} className="flex items-start gap-2 text-[14px] font-mono text-neutral-700 dark:text-white/75">
                       <CheckCircle2
                         className="w-3.5 h-3.5 mt-0.5 shrink-0"
                         style={{ color: phase.accent }}
@@ -655,7 +623,7 @@ export default function ServicesClient() {
       {/* ========================================================
           4. ENTERPRISE TECHNOLOGY MATRIX
           ======================================================== */}
-      <section className="w-full py-20 md:py-28 border-t border-white/5 relative">
+      <section className="w-full py-20 md:py-28 border-t border-black/5 dark:border-white/5 relative">
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 relative z-10">
 
           <div className="text-center max-w-2xl mx-auto mb-16">
@@ -663,7 +631,7 @@ export default function ServicesClient() {
               <Cpu className="w-3.5 h-3.5 text-[#00E5FF]" />
               ENTERPRISE STACK // ZERO COMPROMISE INFRASTRUCTURE
             </div>
-            <h2 className="font-heading text-3xl sm:text-5xl text-white font-medium tracking-tight">
+            <h2 className="font-heading text-3xl sm:text-5xl text-neutral-900 dark:text-white font-medium tracking-tight">
               Battle-Tested Technologies <br />
               <span className="italic text-[#6324FC]">For Global Dominance.</span>
             </h2>
@@ -677,13 +645,13 @@ export default function ServicesClient() {
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.4, delay: tIdx * 0.03 }}
-                className="group relative rounded-2xl bg-[#09090E] border border-white/[0.06] hover:border-white/20 p-5 flex items-center justify-between transition-all duration-300"
+                className="group relative rounded-2xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/[0.06] hover:border-black/20 dark:hover:border-white/20 p-5 flex items-center justify-between transition-all duration-300 shadow-sm dark:shadow-none"
               >
                 <div>
-                  <div className="font-heading text-base text-white font-medium group-hover:text-white transition-colors">
+                  <div className="font-heading text-base text-neutral-900 dark:text-white font-medium group-hover:text-neutral-900 dark:group-hover:text-white transition-colors">
                     {tech.name}
                   </div>
-                  <div className="font-mono text-[12px] text-white/40 uppercase tracking-wider mt-0.5">
+                  <div className="font-mono text-[12px] text-neutral-500 dark:text-white/40 uppercase tracking-wider mt-0.5">
                     {tech.category}
                   </div>
                 </div>
@@ -701,22 +669,22 @@ export default function ServicesClient() {
       {/* ========================================================
           5. CLOSING EXECUTIVE CONVERSION CTA
           ======================================================== */}
-      <section className="w-full py-20 md:py-32 border-t border-white/5 relative overflow-hidden bg-gradient-to-b from-[#060608] via-[#0A0A10] to-[#060608]">
+      <section className="w-full py-20 md:py-32 border-t border-black/5 dark:border-white/5 relative overflow-hidden bg-gradient-to-b from-[#F5F5F0] via-[#EAEAE5] to-[#F5F5F0] dark:from-[#060608] dark:via-[#0A0A10] dark:to-[#060608]">
         {/* Ambient Center Glow */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[500px] bg-[radial-gradient(circle,rgba(99,36,252,0.12)_0%,transparent_70%)] pointer-events-none" />
 
         <div className="max-w-[1200px] mx-auto px-6 md:px-12 relative z-10 text-center">
 
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-[14px] font-mono text-white/70 mb-8">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[14px] font-mono text-neutral-700 dark:text-white/70 mb-8 shadow-sm dark:shadow-none">
             <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3] animate-pulse" />
             COMMERCIAL IMPACT // DIRECT PRINCIPAL ACCESS
           </div>
 
           <div
             aria-hidden="true"
-            className="font-heading text-5xl md:text-7xl  leading-[0.88] tracking-tighter text-white mb-8"
+            className="font-heading text-5xl md:text-7xl leading-[0.88] tracking-tighter text-neutral-900 dark:text-white mb-8"
           >
-            <span className="text-white mr-3 md:mr-4">READY TO ENGINEER</span>
+            <span className="text-neutral-900 dark:text-white mr-3 md:mr-4">READY TO ENGINEER</span>
             <br className="hidden sm:inline" />
             <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)]">
               DIGITAL
@@ -725,7 +693,7 @@ export default function ServicesClient() {
             <span className="stroke-text opacity-95">SUPREMACY?</span>
           </div>
 
-          <p className="font-sans font-light text-base sm:text-xl text-white/70 max-w-2xl mx-auto leading-relaxed mb-12">
+          <p className="font-sans font-normal dark:font-light text-base sm:text-xl text-neutral-600 dark:text-white/70 max-w-2xl mx-auto leading-relaxed mb-12">
             Schedule a confidential technical discovery session with our founding architects. We analyze your current digital bottlenecks, review your infrastructure, and deliver an actionable execution blueprint.
           </p>
 
@@ -740,15 +708,15 @@ export default function ServicesClient() {
 
             <Link
               href="/work"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-mono text-sm font-semibold uppercase tracking-wider text-white/80 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 transition-all duration-300"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-mono text-sm font-semibold uppercase tracking-wider text-neutral-800 dark:text-white/80 hover:text-black dark:hover:text-white bg-black/5 dark:bg-white/[0.04] hover:bg-black/10 dark:hover:bg-white/[0.08] border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 transition-all duration-300"
             >
               <span>EXPLORE CASE STUDIES</span>
-              <ExternalLink className="w-4 h-4 text-white/40" />
+              <ExternalLink className="w-4 h-4 text-neutral-400 dark:text-white/40" />
             </Link>
           </div>
 
           {/* Trust Guarantees */}
-          <div className="flex flex-wrap items-center justify-center gap-6 text-[14px] font-mono text-white/40 pt-8 border-t border-white/[0.06]">
+          <div className="flex flex-wrap items-center justify-center gap-6 text-[14px] font-mono text-neutral-500 dark:text-white/40 pt-8 border-t border-black/5 dark:border-white/[0.06]">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#00FFA3]" />
               <span>Signed NDA Guaranteed</span>

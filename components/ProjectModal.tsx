@@ -1,8 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Code, Paintbrush, Search, TrendingUp, PenTool, LayoutDashboard, CheckCircle2 } from "lucide-react";
+
+import { seoAuditServices } from "@/lib/seoAuditServices";
 
 const servicesList = [
   { id: "Web Dev", icon: Code },
@@ -23,6 +25,8 @@ const budgetsList = [
 
 export default function ProjectModal({ isOpen, onClose, defaultService }: { isOpen: boolean, onClose: () => void, defaultService: string }) {
   const [step, setStep] = useState(1);
+  const auditService = seoAuditServices.find((service) => service === defaultService);
+  const availableServices = auditService ? [{ id: auditService, icon: Search }, ...servicesList] : servicesList;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,13 +58,14 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
           email: contact.email,
           services: selectedServices,
           budget,
-          details
+          details,
+          source: "project"
         })
       });
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok && data.received === true) {
         setStep(5);
       } else {
         setError(data.error || "Neural link failed. Please try again.");
@@ -91,10 +96,26 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
 
   // Sync default service
   useEffect(() => {
-    if (isOpen && defaultService && !selectedServices.includes(defaultService)) {
-      setSelectedServices([defaultService]);
-    }
+    if (!isOpen) return;
+    setSelectedServices((previous) => {
+      const retained = previous.filter((service) =>
+        !seoAuditServices.some((audit) => audit === service && audit !== defaultService)
+      );
+      return defaultService && !retained.includes(defaultService) ? [defaultService] : retained;
+    });
   }, [isOpen, defaultService]);
+
+  // Handle Escape key modal dismiss
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -107,9 +128,17 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
         className="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 overflow-hidden overscroll-contain"
       >
         {/* Cinematic Backdrop */}
-        <div className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-[12px] overscroll-contain" onClick={onClose} />
+        <div
+          className="absolute inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-[12px] overscroll-contain"
+          onClick={onClose}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
 
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Project brief request dialog"
           initial={{ scale: 0.98, opacity: 0, y: 10 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.98, opacity: 0, y: 10 }}
@@ -125,10 +154,12 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
               </div>
             </div>
             <button
+              type="button"
               onClick={onClose}
+              aria-label="Close project brief modal"
               className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-500 hover:text-black dark:text-white/40 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -162,11 +193,13 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   </div>
 
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-                    {servicesList.map((svc) => {
+                    {availableServices.map((svc) => {
                       const isSelected = selectedServices.includes(svc.id);
                       return (
                         <button
                           key={svc.id}
+                          type="button"
+                          aria-pressed={isSelected}
                           onClick={() => toggleService(svc.id)}
                           className={`group relative flex items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl border transition-all duration-300 text-left cursor-pointer ${isSelected
                             ? 'bg-[#6324FC]/10 border-[#6324FC] text-[#6324FC] dark:text-white shadow-[0_0_20px_rgba(99,36,252,0.15)]'
@@ -243,7 +276,11 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                     of this objective.
                   </h2>
                   <div className="space-y-2">
+                    <label htmlFor="project-vision-details" className="sr-only">
+                      Detail the vision of this objective
+                    </label>
                     <textarea
+                      id="project-vision-details"
                       autoFocus
                       value={details}
                       onChange={(e) => setDetails(e.target.value)}
@@ -274,6 +311,8 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
 
                   {error && (
                     <motion.div
+                      role="alert"
+                      aria-live="assertive"
                       initial={{ opacity: 0, y: -10 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="bg-red-500/10 border border-red-500/20 text-red-500 font-heading text-[14px] py-3 px-6 rounded-xl text-center"
@@ -283,8 +322,9 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                     <div className="space-y-2 sm:space-y-3">
-                      <label className="font-heading text-[12px] tracking-widest uppercase font-semibold text-neutral-500 dark:text-white/40">Full Name</label>
+                      <label htmlFor="project-contact-name" className="font-heading text-[12px] tracking-widest uppercase font-semibold text-neutral-500 dark:text-white/40 cursor-pointer">Full Name</label>
                       <input
+                        id="project-contact-name"
                         type="text"
                         value={contact.name}
                         onChange={(e) => setContact({ ...contact, name: e.target.value })}
@@ -293,8 +333,9 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                       />
                     </div>
                     <div className="space-y-2 sm:space-y-3">
-                      <label className="font-heading text-[12px] tracking-widest uppercase font-semibold text-neutral-500 dark:text-white/40">Email Address</label>
+                      <label htmlFor="project-contact-email" className="font-heading text-[12px] tracking-widest uppercase font-semibold text-neutral-500 dark:text-white/40 cursor-pointer">Email Address</label>
                       <input
+                        id="project-contact-email"
                         type="email"
                         value={contact.email}
                         onChange={(e) => setContact({ ...contact, email: e.target.value })}
@@ -319,10 +360,10 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   </div>
                   <div className="space-y-4">
                     <h2 className="font-heading text-4xl sm:text-5xl capitalize tracking-tight text-neutral-900 dark:text-white">
-                      Transmission <br /><span className="text-[#6324FC] italic">Confirmed.</span>
+                      Inquiry <br /><span className="text-[#6324FC] italic">Confirmed.</span>
                     </h2>
                     <p className="font-sans font-light text-neutral-600 dark:text-white/40 max-w-sm mx-auto text-sm sm:text-base">
-                      Our strategists will review your brief. Expect a response within 12 business hours.
+                      We saved your brief for our strategists to review. Expect a response within 12 business hours.
                     </p>
                   </div>
                   <button

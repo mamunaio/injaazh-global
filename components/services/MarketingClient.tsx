@@ -1,5 +1,7 @@
 "use client";
 
+import ServiceFaq from "@/components/services/ServiceFaq";
+
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import Link from "next/link";
@@ -7,7 +9,6 @@ import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   Sparkles,
   TrendingUp,
   Target,
@@ -123,7 +124,7 @@ function ChannelSpotlightCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default"
+      className="group relative rounded-3xl p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default"
       style={{
         borderColor: isHovered ? colorBorder : undefined,
         boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
@@ -152,7 +153,7 @@ function ChannelSpotlightCard({
       <div className="relative z-20 space-y-4">
         <div className="flex items-center justify-between">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-sm"
+            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
             style={{
               backgroundColor: isHovered ? chan.color : `${chan.color}15`,
               border: `1px solid ${isHovered ? chan.color : `${chan.color}35`}`,
@@ -255,7 +256,7 @@ function MetricSpotlightCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
+      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
       style={{
         borderColor: isHovered ? colorBorder : undefined,
         boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
@@ -284,7 +285,7 @@ function MetricSpotlightCard({
       {/* Card Header: Icon & Badge */}
       <div className="relative z-20 flex items-center justify-between mb-4">
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-sm"
+          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
           style={{
             backgroundColor: isHovered ? stat.color : `${stat.color}15`,
             border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
@@ -312,7 +313,7 @@ function MetricSpotlightCard({
       {/* Numeric Metric */}
       <div className="relative z-20 space-y-1 my-2">
         <div
-          className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight transition-all duration-300 group-hover:scale-105"
+          className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight transition-all duration-300 motion-safe:group-hover:scale-105"
           style={{ color: stat.color }}
         >
           <Counter value={stat.value} />
@@ -343,7 +344,6 @@ function MetricSpotlightCard({
 // -------------------------------------------------------------
 export default function MarketingClient() {
   const { openModal } = useProjectModal();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Growth Simulator State
   const [monthlyBudget, setMonthlyBudget] = useState<number>(15000);
@@ -647,7 +647,7 @@ export default function MarketingClient() {
                     <span className="relative z-10 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
                       LAUNCH MARKETING AUDIT
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#6324FC] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="w-4 h-4 text-[#6324FC] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </button>
 
@@ -748,21 +748,27 @@ export default function MarketingClient() {
                 {/* Monthly Ad Budget Slider */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-heading uppercase tracking-widest text-primary/60 font-semibold">
+                    <label htmlFor="marketing-budget-slider" className="text-xs font-heading uppercase tracking-widest text-primary/60 font-semibold cursor-pointer">
                       Monthly Media Budget:
                     </label>
-                    <span className="font-heading text-2xl font-black text-[#6324FC]">
+                    <span className="font-heading text-2xl font-bold text-[#6324FC]">
                       ${monthlyBudget.toLocaleString()}/mo
                     </span>
                   </div>
 
                   <input
+                    id="marketing-budget-slider"
                     type="range"
                     min={3000}
                     max={100000}
                     step={1000}
                     value={monthlyBudget}
                     onChange={(e) => setMonthlyBudget(Number(e.target.value))}
+                    aria-label="Monthly media budget"
+                    aria-valuenow={monthlyBudget}
+                    aria-valuemin={3000}
+                    aria-valuemax={100000}
+                    aria-valuetext={`$${monthlyBudget.toLocaleString()} per month`}
                     className="w-full h-2 bg-black/10 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#6324FC]"
                   />
 
@@ -797,7 +803,7 @@ export default function MarketingClient() {
                   <span className="text-[10px] font-heading uppercase tracking-widest text-[#6324FC] font-bold block mb-1">
                     PROJECTED 30-DAY PIPELINE RETURN
                   </span>
-                  <div className="font-heading text-4xl sm:text-6xl font-black text-primary tracking-tight">
+                  <div className="font-heading text-4xl sm:text-6xl font-bold text-primary tracking-tight">
                     ${simulation.revenue}
                   </div>
                   <p className="text-xs text-primary/60 mt-1 font-sans">
@@ -852,7 +858,7 @@ export default function MarketingClient() {
             {subArchitectures.map((sub, idx) => (
               <div
                 key={sub.slug}
-                className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(99,36,252,0.18)] flex flex-col justify-between overflow-hidden"
+                className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 transition-all duration-500 motion-safe:hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(99,36,252,0.18)] flex flex-col justify-between overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"
               >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
@@ -868,7 +874,7 @@ export default function MarketingClient() {
                     <Link href={sub.href} className="group-hover:text-[#6324FC] transition-colors">
                       <h3 className="font-heading text-2xl font-bold tracking-tight text-primary flex items-center justify-between">
                         <span>{sub.title}</span>
-                        <ChevronRight className="w-5 h-5 text-primary/30 group-hover:text-[#6324FC] group-hover:translate-x-1 transition-transform" />
+                        <ChevronRight className="w-5 h-5 text-primary/30 group-hover:text-[#6324FC] motion-safe:group-hover:translate-x-1 transition-transform" />
                       </h3>
                     </Link>
                     <p className="text-xs text-[#6324FC] font-heading font-medium tracking-wide mt-1">
@@ -902,7 +908,7 @@ export default function MarketingClient() {
                     className="w-full py-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] hover:bg-[#6324FC] hover:text-white border border-black/10 dark:border-white/10 hover:border-[#6324FC] font-heading text-[14px] uppercase tracking-wider font-semibold transition-all flex items-center justify-center gap-2 group/btn"
                   >
                     <span>Inspect Deep Architecture</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5 motion-safe:group-hover/btn:translate-x-1 transition-transform" />
                   </Link>
                 </div>
 
@@ -1176,55 +1182,14 @@ export default function MarketingClient() {
             8. FREQUENTLY ASKED QUESTIONS
             ======================================================== */}
         <section className="py-20 border-b border-black/10 dark:border-white/10">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-            <span className="font-heading text-[14px] uppercase tracking-[0.25em] text-[#6324FC] font-semibold">
-              TRANSPARENCY FIRST
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl capitalize tracking-tight">
-              Frequently Asked <br />
-              <span className="text-[#6324FC] italic">Questions.</span>
-            </h2>
-          </div>
-
-          <div className="max-w-3xl mx-auto space-y-4">
-            {faqs.map((faq, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <div
-                  key={i}
-                  className="rounded-2xl bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 overflow-hidden transition-colors"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
-                    className="w-full p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
-                  >
-                    <span className="font-heading text-base sm:text-lg font-bold text-primary">
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-[#6324FC] shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180" : ""
-                        }`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <div className="px-6 pb-6 pt-1 text-[14px] sm:text-sm text-primary/70 leading-relaxed font-sans border-t border-black/5 dark:border-white/5">
-                          {faq.a}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
+          <ServiceFaq
+            idPrefix="marketing-faq"
+            title="Frequently Asked"
+            accent="Questions."
+            eyebrow="TRANSPARENCY FIRST"
+            defaultOpen={0}
+            items={faqs}
+          />
         </section>
 
         {/* ========================================================
@@ -1255,7 +1220,7 @@ export default function MarketingClient() {
                   <span className="relative z-10 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
                     REQUEST GROWTH AUDIT
                   </span>
-                  <ArrowUpRight className="w-4 h-4 text-[#6324FC] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="w-4 h-4 text-[#6324FC] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </button>
 

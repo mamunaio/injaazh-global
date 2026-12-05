@@ -21,10 +21,10 @@ export default function AgencyPage() {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
     "name": "Injaazh Global Digital Agency",
-    "image": "https://injaazh.com/logo.png",
+    "image": "https://injaazh.com/og-image.png",
     "description": "An elite global digital agency engineering custom web applications, advanced technical SEO strategies, and high-converting UI/UX architectures for enterprise clients.",
     "url": "https://injaazh.com/agency",
-    "telephone": "+971-000-0000",
+
     "priceRange": "$$$",
     "address": {
       "@type": "PostalAddress",

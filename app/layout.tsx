@@ -56,11 +56,6 @@ const webSiteSchema = {
   "name": "Injaazh",
   "publisher": {
     "@id": "https://injaazh.com/#organization"
-  },
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://injaazh.com/search?q={search_term_string}",
-    "query-input": "required name=search_term_string"
   }
 };
 
@@ -72,9 +67,9 @@ const organizationSchema = {
   "url": "https://injaazh.com",
   "logo": {
     "@type": "ImageObject",
-    "url": "https://injaazh.com/logo.png",
-    "width": 512,
-    "height": 512
+    "url": "https://injaazh.com/assets/logo.webp",
+    "width": 809,
+    "height": 240
   },
   "description": "Premium full-service digital agency specializing in high-performance web development, technical SEO, and conversion-focused content marketing for global enterprise clients.",
   "foundingDate": "2023",
@@ -96,8 +91,7 @@ const organizationSchema = {
     "@type": "ContactPoint",
     "contactType": "customer service",
     "availableLanguage": ["English"],
-    "email": "info@injaazh.com",
-    "contactOption": "TollFree"
+    "email": "info@injaazh.com"
   },
   "sameAs": [
     "https://www.linkedin.com/company/injaazh",
@@ -172,6 +166,12 @@ export default function RootLayout({
   return (
     <html lang="en" className={`dark ${dmSans.variable} ${cabin.variable}`} suppressHydrationWarning>
       <head>
+        {/* Pre-paint theme initialization to prevent flash of incorrect theme (FOUC) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("theme");var d=t==="dark"||((!t||t==="system")&&window.matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dark")}else{document.documentElement.classList.remove("dark")}}catch(e){}})();`,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteSchema) }}
@@ -185,7 +185,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(professionalServiceSchema) }}
         />
       </head>
-      <body suppressHydrationWarning className="font-sans antialiased relative min-h-screen overflow-x-hidden w-full max-w-[100vw]">
+      <body suppressHydrationWarning className="font-sans antialiased relative min-h-screen overflow-x-clip w-full max-w-[100vw]">
         {/* Hero Ambient Glow (Top Only) */}
         <div className="absolute top-[-10%] left-[50%] translate-x-[-50%] w-[80vw] h-[50vw] max-w-[1000px] bg-[#6324FC] opacity-[0.05] dark:opacity-[0.08] pointer-events-none blur-[150px] rounded-full z-[50]" />
 

@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
 import Image from "next/image";
+import RotatingEarth from "./RotatingEarth";
 
 export default function Footer() {
   const [now, setNow] = useState(new Date());
-  const [userRegion, setUserRegion] = useState("US");
+  const [, setUserRegion] = useState("US");
   const [mounted, setMounted] = useState(false);
   const { openModal } = useProjectModal();
+  const shouldReduceMotion = useReducedMotion() ?? false;
 
   // Newsletter Form State
   const [newsletterEmail, setNewsletterEmail] = useState("");
@@ -122,29 +124,27 @@ export default function Footer() {
         { label: "E-Commerce", href: "/services/web-dev/headless-commerce" },
         { label: "Performance SEO", href: "/services/seo" },
         { label: "Growth Strategy", href: "/services/marketing" },
-        { label: "Brand Identity", href: "/services/content" },
+        { label: "Brand Identity", href: "/services/ui-ux-design/brand-identity" },
       ],
     },
     {
       title: "Connect",
       links: [
-        { label: "Instagram", href: "https://instagram.com" },
-        { label: "LinkedIn", href: "https://linkedin.com" },
-        { label: "Twitter / X", href: "https://twitter.com" },
-        { label: "Awwwards", href: "https://awwwards.com" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/company/injaazh" },
+        { label: "Twitter / X", href: "https://x.com/injaazh" },
       ],
     },
   ];
 
   return (
-    <footer className="w-full bg-[#F5F5F0] dark:bg-[#060608] transition-colors duration-700 text-primary pt-16 md:pt-24 relative overflow-hidden flex flex-col justify-between min-h-screen">
+    <footer className="w-full bg-[#F5F5F0] dark:bg-[#060608] transition-colors duration-700 text-primary relative overflow-hidden flex flex-col justify-between min-h-screen">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#6324FC]/5 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-[#00E5FF]/5 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute inset-0 bg-[url('/assets/noise.svg')] opacity-[0.03] pointer-events-none mix-blend-overlay" />
 
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 w-full relative z-10 flex-grow">
-        {/* 1. Massive Cinematic CTA */}
+      <div className="max-w-[1400px] mx-auto px-6 md:px-12 w-full relative z-10 flex-grow pt-16 md:pt-24">
+        {/* 2. Existing Footer Content: Massive Cinematic CTA */}
         <div className="mb-16 md:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -195,7 +195,7 @@ export default function Footer() {
 
                   <span className="relative z-10 flex items-center justify-center gap-4 font-heading md:text-xl tracking-[0.2em] text-primary uppercase text-center">
                     START A PROJECT
-                    <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
+                    <ArrowRight aria-hidden="true" className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
                   </span>
                 </div>
               </button>
@@ -213,14 +213,18 @@ export default function Footer() {
                 JOIN THE COLLECTIVE
               </span>
             </div>
-            <div className="relative h-12 w-36 mb-6">
+            <Link
+              href="/"
+              aria-label="INJAAZH — Return to homepage"
+              className="relative block h-12 w-36 mb-6 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6324FC] rounded-lg"
+            >
               <Image
                 src="/assets/logo.webp"
                 alt="INJAAZH"
                 fill
-                className="object-contain dark:brightness-0 dark:invert transition-all duration-300"
+                className="object-contain dark:brightness-0 dark:invert transition-all duration-300 group-hover:opacity-80"
               />
-            </div>
+            </Link>
             <p className="font-sans font-light text-primary/70 text-base leading-relaxed mb-8 max-w-md">
               Receive our exclusive weekly breakdown of the engineering
               strategies and digital technologies shaping the future of global
@@ -273,7 +277,7 @@ export default function Footer() {
                   {newsletterStatus === "submitting" ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
-                    <ArrowRight className="w-5 h-5" />
+                    <ArrowRight aria-hidden="true" className="w-5 h-5" />
                   )}
                 </button>
               </div>
@@ -335,7 +339,7 @@ export default function Footer() {
           <div className="col-span-1 lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-y-12 gap-x-6 lg:gap-8 lg:mt-0">
             {footerLinks.map((column, idx) => (
               <div key={idx} className="flex flex-col gap-6">
-                <div className="font-sans  font-bold text-primary/95 dark:text-primary/90 tracking-wider capitalize ">
+                <div className="font-sans font-bold text-primary/95 dark:text-primary/90 tracking-wider capitalize">
                   {column.title}
                 </div>
                 <ul className="flex flex-col gap-3.5">
@@ -347,6 +351,7 @@ export default function Footer() {
                           href={link.href}
                           target={isExternal ? "_blank" : undefined}
                           rel={isExternal ? "noopener noreferrer" : undefined}
+                          aria-label={isExternal ? `${link.label} (opens in a new tab)` : undefined}
                           className="group relative inline-flex items-center gap-1.5 font-sans text-base font-light text-primary/90 dark:text-primary/60 hover:text-[#6324FC] dark:hover:text-[#6324FC] transition-all duration-300 pl-0 hover:pl-4"
                         >
                           {/* Circle dot appearing on hover */}
@@ -355,7 +360,10 @@ export default function Footer() {
                           <span className="relative transition-all duration-300">
                             {link.label}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 text-primary/60 group-hover:text-[#6324FC]" />
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100 group-hover:translate-x-1 transition-all duration-300 text-primary/60 group-hover:text-[#6324FC]"
+                          />
                         </Link>
                       </li>
                     );
@@ -366,8 +374,8 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* 3. Bottom Bar */}
-        <div className="pb-6 py-8 flex flex-col lg:flex-row justify-between items-center gap-12">
+        {/* 3. Existing Bottom Utility Row */}
+        <div className="py-8 pb-14 md:pb-20 flex flex-col lg:flex-row justify-between items-center gap-12">
           {/* World Clocks */}
           <div className="flex flex-wrap justify-center gap-10 lg:gap-16">
             {[
@@ -381,7 +389,7 @@ export default function Footer() {
                   <div className="relative w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-heading  text-[12px] tracking-[0.3em] capitalize text-primary/60 group-hover:text-[#6324FC] transition-colors">
+                  <span className="font-heading text-[12px] tracking-[0.3em] capitalize text-primary/60 group-hover:text-[#6324FC] transition-colors">
                     {loc.city}
                   </span>
                   <span className="font-heading text-xl tracking-tight text-primary">
@@ -401,7 +409,7 @@ export default function Footer() {
 
           {/* Legal & Copyright */}
           <div className="flex flex-col lg:items-end gap-6">
-            <div className="flex gap-8 font-heading  text-[12px] tracking-widest text-primary/60 capitalize ">
+            <div className="flex gap-8 font-heading text-[12px] tracking-widest text-primary/60 capitalize">
               <Link
                 href="/privacy-policy"
                 className="hover:text-[#6324FC] transition-colors"
@@ -429,163 +437,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* 4. Infinite Cinematic Marquee replaced with Futuristic Cybernetic Global Hub Grid Visual */}
-      <div className="w-full relative h-[100px] lg:h-[250px] overflow-hidden border-t border-primary/5 flex items-center justify-center bg-black/5 dark:bg-white/[0.01]">
-        {/* Grid lines */}
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(99,36,252,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(99,36,252,0.05)_1px,transparent_1px)] bg-[size:40px_40px]" />
-
-        {/* Animated network nodes */}
-        <svg
-          className="w-full max-w-[1200px] h-full opacity-70 dark:opacity-90 z-10"
-          viewBox="0 0 1200 250"
-        >
-          {/* Connection paths */}
-          <motion.path
-            d="M 200 130 Q 600 40 1000 130"
-            fill="none"
-            stroke="url(#neon-grad)"
-            strokeWidth="2"
-            strokeDasharray="8 6"
-            animate={{ strokeDashoffset: [-100, 0] }}
-            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-          />
-          <motion.path
-            d="M 200 130 Q 400 90 600 90 T 1000 130"
-            fill="none"
-            stroke="url(#cyan-grad)"
-            strokeWidth="1.5"
-            strokeDasharray="6 4"
-            animate={{ strokeDashoffset: [0, 100] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-          />
-
-          {/* Gradient Definitions */}
-          <defs>
-            <linearGradient id="neon-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#6324FC" stopOpacity="0.8" />
-              <stop offset="50%" stopColor="#A855F7" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#00E5FF" stopOpacity="0.8" />
-            </linearGradient>
-            <linearGradient id="cyan-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.8" />
-              <stop offset="100%" stopColor="#6324FC" stopOpacity="0.8" />
-            </linearGradient>
-          </defs>
-
-          {/* Pulse rings and dots for Hubs */}
-          {/* Hub 1 (New York - approx 200, 130) */}
-          <g transform="translate(200, 130)">
-            <circle r="3" fill="#6324FC" />
-            <motion.circle
-              r="12"
-              fill="none"
-              stroke="#6324FC"
-              strokeWidth="1"
-              animate={{ scale: [1, 2.5], opacity: [0.8, 0] }}
-              transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut" }}
-            />
-            <text
-              y="-14"
-              textAnchor="middle"
-              className="font-heading  text-[12px] font-bold fill-primary tracking-[0.2em] capitalize "
-            >
-              NYC HUB
-            </text>
-            <text
-              y="18"
-              textAnchor="middle"
-              className="font-heading  text-[7px] fill-primary/30 tracking-widest"
-            >
-              40.7128° N / 74.0060° W
-            </text>
-          </g>
-
-          {/* Hub 2 (London - approx 600, 90) */}
-          <g transform="translate(600, 90)">
-            <circle r="3" fill="#A855F7" />
-            <motion.circle
-              r="12"
-              fill="none"
-              stroke="#A855F7"
-              strokeWidth="1"
-              animate={{ scale: [1, 2.5], opacity: [0.8, 0] }}
-              transition={{
-                duration: 2.5,
-                repeat: Infinity,
-                ease: "easeOut",
-                delay: 0.8,
-              }}
-            />
-            <text
-              y="-14"
-              textAnchor="middle"
-              className="font-heading  text-[12px] font-bold fill-primary tracking-[0.2em] capitalize "
-            >
-              LDN HUB
-            </text>
-            <text
-              y="18"
-              textAnchor="middle"
-              className="font-heading  text-[7px] fill-primary/30 tracking-widest"
-            >
-              51.5074° N / 0.1278° W
-            </text>
-          </g>
-
-          {/* Hub 3 (Dubai - approx 1000, 130) */}
-          <g transform="translate(1000, 130)">
-            <circle r="3" fill="#00E5FF" />
-            <motion.circle
-              r="12"
-              fill="none"
-              stroke="#00E5FF"
-              strokeWidth="1"
-              animate={{ scale: [1, 2.5], opacity: [0.8, 0] }}
-              transition={{
-                duration: 2.5,
-                repeat: Infinity,
-                ease: "easeOut",
-                delay: 1.6,
-              }}
-            />
-            <text
-              y="-14"
-              textAnchor="middle"
-              className="font-heading  text-[12px] font-bold fill-primary tracking-[0.2em] capitalize "
-            >
-              DXB HUB
-            </text>
-            <text
-              y="18"
-              textAnchor="middle"
-              className="font-heading  text-[7px] fill-primary/30 tracking-widest"
-            >
-              25.2048° N / 55.2708° E
-            </text>
-          </g>
-        </svg>
-
-        {/* Center brand watermark behind nodes with letter wave float & infinite gradient shifts */}
-        <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0">
-          <h2 className="font-heading text-[14vw] tracking-[0.05em] leading-none capitalize font-bold flex">
-            {["I", "N", "J", "A", "A", "Z", "H"].map((char, index) => (
-              <motion.span
-                key={index}
-                animate={{ y: [-5, 5, -5] }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                  delay: index * 0.25,
-                }}
-                className="bg-gradient-to-r from-[#6324FC] via-[#00E5FF] to-[#6324FC] bg-[length:200%_auto] animate-gradient-shift bg-clip-text text-transparent opacity-[0.18] dark:opacity-[0.06]"
-              >
-                {char}
-              </motion.span>
-            ))}
-          </h2>
-        </div>
-      </div>
+      {/* Cinematic Rotating 3D Earth Signature (At the very bottom of the footer) */}
+      <RotatingEarth />
     </footer>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import ServiceFaq from "@/components/services/ServiceFaq";
+
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  ChevronDown,
   Check,
   Sparkles,
   Brain,
@@ -16,42 +16,41 @@ import {
   Briefcase,
   Layers,
 } from "lucide-react";
-import Image from "next/image";
-import Link from "next/link";
+
+import ArchitectureDiagram from "@/components/services/ArchitectureDiagram";
+import SeoAuditButton from "@/components/services/SeoAuditButton";
+import WebDevDetailHero from "@/components/services/WebDevDetailHero";
+import { CardSpotlight } from "@/components/ui/CardSpotlight";
 
 export default function KeywordStrategyPage() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  const toggleFaq = (index: number) => {
-    setActiveIndex(activeIndex === index ? null : index);
-  };
+  const reduceMotion = useReducedMotion();
 
   const features = [
     {
       title: "Semantic Intelligence",
       description:
-        "Mapping out entire topic clusters and LSI keywords to ensure you own the topical authority in your niche — so Google sees you as the definitive source, not just another result.",
+        "We group related queries by subject and intent to plan content that answers relevant questions.",
       icon: Brain,
       color: "#6324FC",
     },
     {
       title: "Competitor Gaps",
       description:
-        "Identifying the exact keywords your competitors are ranking for — and where they're failing to capture intent. Every gap is an opportunity we move on before they do.",
+        "We compare observed competitor results to identify relevant topics and content gaps.",
       icon: SlidersHorizontal,
       color: "#00E5FF",
     },
     {
       title: "Intent Mapping",
       description:
-        "Categorizing keywords by Informational, Navigational, and Transactional intent to align every piece of content with your sales funnel — so the right page captures the right customer at the right stage.",
+        "We classify queries by intent and match them to appropriate page types.",
       icon: Target,
       color: "#FF2D55",
     },
     {
       title: "High-ROI Targets",
       description:
-        "Focusing on low-competition, high-intent \"hidden gem\" keywords that drive immediate revenue — because ranking #1 for a keyword nobody buys from is a vanity metric, not a business result.",
+        "We prioritize topics by relevance to your audience, the needs behind the query, and the resources needed to compete.",
       icon: TrendingUp,
       color: "#00FFA3",
     },
@@ -64,11 +63,11 @@ export default function KeywordStrategyPage() {
     },
     {
       label: "Long-Tail Logic",
-      desc: "Capturing hyper-specific queries that have lower competition but 4x higher conversion — because a user who searches \"best project management software for remote teams under $50\" is infinitely more valuable than one who searches \"project management software.\"",
+      desc: "We review specific queries and decide whether a focused page or a section of an existing page best answers them.",
     },
     {
       label: "Seasonal Strategy",
-      desc: "Predicting search trends before they happen to give you the first-mover advantage — using 24-month trend data, industry seasonality patterns, and Google Search Console forecasting to publish content before search volume peaks.",
+      desc: "When historical data is available, we review recurring demand and plan content around relevant seasonal windows.",
     },
   ];
 
@@ -81,12 +80,12 @@ export default function KeywordStrategyPage() {
     {
       step: "02",
       title: "Clustering",
-      desc: "Grouping thousands of keywords into logical topic clusters to build massive topical authority — each cluster mapped to a content type, funnel stage, and target page so nothing overlaps and nothing is wasted.",
+      desc: "We group related queries and map each priority group to an existing or proposed page.",
     },
     {
       step: "03",
       title: "Funneling",
-      desc: "Directing the right keywords to the right pages to ensure maximum user relevance and conversion — so your homepage captures brand intent, your service pages capture transactional intent, and your blog captures awareness intent. Every page has a purpose.",
+      desc: "We map queries to relevant pages, such as guides for research questions and product pages for product-specific needs.",
     },
   ];
 
@@ -97,7 +96,7 @@ export default function KeywordStrategyPage() {
     },
     {
       title: "Mistake 02 — Ignoring the Full Funnel",
-      desc: "Most strategies only target bottom-of-funnel transactional keywords — and ignore the 80% of searches that happen before a purchase decision is made. We map the entire journey so your brand appears at every stage.",
+      desc: "We identify topics for discovery, comparison, and action based on your audience and sales process.",
     },
     {
       title: "Mistake 03 — No Competitor Gap Analysis",
@@ -105,7 +104,7 @@ export default function KeywordStrategyPage() {
     },
     {
       title: "Mistake 04 — Static Strategy",
-      desc: "Keyword landscapes shift with algorithm updates, seasonality, and competitor moves. Our strategy is reviewed and updated monthly — so you're always targeting what's working now, not what worked six months ago.",
+      desc: "We agree on review intervals based on seasonality, data availability, and the scope of the engagement.",
     },
   ];
 
@@ -124,13 +123,13 @@ export default function KeywordStrategyPage() {
     },
     {
       title: "Competitor Keyword Gap Report",
-      desc: "A side-by-side analysis of your top 3–5 competitors — showing which keywords they rank for that you don't, which pages drive their organic traffic, and where the highest-value gaps exist for immediate capture.",
+      desc: "A comparison of relevant sites and observed search results to identify content gaps.",
       icon: SlidersHorizontal,
       color: "#FF2D55",
     },
     {
-      title: "Priority Target List (90-Day)",
-      desc: "The 20–30 highest-impact keywords to target first — selected for the best combination of search volume, keyword difficulty, commercial intent, and current ranking proximity. Sequenced for maximum momentum.",
+      title: "Priority Target List",
+      desc: "A prioritized list of queries and pages, with the rationale and next steps for each recommendation.",
       icon: Target,
       color: "#00FFA3",
     },
@@ -145,108 +144,58 @@ export default function KeywordStrategyPage() {
   const faqs = [
     {
       q: "How many keywords will the strategy cover?",
-      a: "It depends on your industry and site size, but a typical strategy covers 500–2,000 researched and scored keywords, filtered down to a priority list of 20–50 immediate targets. We don't hand you volume — we hand you a ranked, actionable plan.",
+      a: "The scope depends on your market, site, and goals. We agree on the topics and deliver a prioritized list with page recommendations.",
     },
     {
       q: "How do you decide which keywords to prioritize?",
-      a: "We score every keyword across four dimensions: search volume, keyword difficulty, commercial intent, and your current ranking position. Keywords where you already rank on page 2 or 3 get priority — they deliver the fastest ranking gains for the least effort. New keywords are selected based on intent value and competitive gap.",
+      a: "We look at relevance, intent, the existing page, and competition. Search volume and difficulty estimates help inform decisions alongside those factors.",
     },
     {
       q: "Do you do keyword research for e-commerce, SaaS, and service businesses?",
-      a: "Yes — and the approach is different for each. E-commerce keyword strategy centers on product, category, and comparison intent. SaaS strategy focuses on problem-aware, solution-aware, and alternative-search intent. Service businesses need a mix of local, service-specific, and trust-building content keywords. We build the right strategy for your specific model.",
+      a: "Yes. We adapt the research and page mapping to the products, services, and content your audience needs.",
     },
     {
       q: "How often should keyword strategy be updated?",
-      a: "At minimum, quarterly. Algorithm updates, competitor moves, and seasonal trends shift keyword landscapes continuously. Clients on our ongoing SEO retainer receive a monthly keyword review as part of the engagement — so the strategy always reflects current conditions.",
+      a: "The review schedule depends on your market, seasonality, and reporting scope. We agree when to revisit priorities.",
     },
     {
       q: "Can I use this keyword strategy with my existing content team?",
-      a: "Yes. The content brief templates we deliver are written to be handed directly to your writers or content team. No SEO knowledge required — each brief tells them exactly what to write, what to include, and what intent to satisfy.",
+      a: "We can prepare briefs for your writers with a recommended page purpose, relevant questions, and internal linking notes.",
     },
   ];
 
   return (
-    <main className="bg-[#060608] min-h-screen relative overflow-hidden">
+    <main className="relative min-h-screen overflow-x-clip bg-background text-neutral-900 selection:bg-[#6324FC] selection:text-white dark:text-white">
       {/* Cinematic Background */}
       <div className="absolute top-0 right-0 w-[1000px] h-[1000px] bg-[#6324FC]/5 blur-[180px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[800px] h-[800px] bg-[#00E5FF]/5 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute inset-0 bg-[url('/assets/noise.svg')] opacity-[0.03] pointer-events-none mix-blend-overlay" />
 
+      <WebDevDetailHero
+        division="SEARCH OPTIMIZATION"
+        title="KEYWORD"
+        accentTitle="STRATEGY."
+        action={<SeoAuditButton service="Keyword Strategy Audit" />}
+        visual={
+          <ArchitectureDiagram
+            description="Search intent informs topic groups, which are mapped to pages and content briefs."
+            entry="Search Intent"
+            service="Topic Groups"
+            primary="Page Map"
+            secondary="Briefs"
+          />
+        }
+      >
+        We research how your audience searches, group related topics, and map them to pages or content briefs. Priorities depend on relevance, competition, and the pages you can realistically build or improve.
+      </WebDevDetailHero>
+
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-        {/* 01. Hero Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-20 items-center pt-32 pb-16 md:pt-40 md:pb-24 border-b border-white/5">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex items-center gap-4 mb-12"
-            >
-              <div className="w-12 h-[1px] bg-[#6324FC]" />
-              <span className="font-heading text-[#6324FC] text-[12px] tracking-[0.5em] capitalize">
-                SEARCH INTELLIGENCE
-              </span>
-            </motion.div>
-
-            <h1 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-16">
-              Keyword <br />
-              <span className="stroke-text text-transparent italic opacity-40">
-                Strategy.
-              </span>
-            </h1>
-
-            <p className="font-sans font-light text-lg text-white/40 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-8 mb-16">
-              We don't just chase volume — we chase conversion. Our keyword
-              strategies are engineered to capture the exact intent of your most
-              valuable customers, at the exact moment they're ready to act.
-            </p>
-
-            <Link
-              href="/contact"
-              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 inline-block isolate"
-            >
-              <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-              </div>
-              <div className="relative w-full h-full px-12 py-6 rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
-                <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                <span className="relative z-10 font-heading text-xl tracking-widest text-white transition-colors duration-500 uppercase">
-                  Build Your Strategy
-                </span>
-                <ArrowRight className="relative z-10 w-5 h-5 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
-              </div>
-            </Link>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1 }}
-            className="relative aspect-square rounded-[3rem] overflow-hidden border border-white/10 group"
-          >
-            <Image
-              src="/assets/scalia_app_final.webp"
-              alt="Keyword Strategy Visual"
-              fill
-              className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000"
-            />
-            <div className="absolute inset-0 bg-[#6324FC]/10 mix-blend-overlay group-hover:opacity-0 transition-opacity" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-center p-12">
-              <div className="font-heading text-6xl text-white tracking-tighter opacity-10 group-hover:opacity-100 transition-all duration-700">
-                User Intent
-              </div>
-              <div className="font-heading text-[12px] tracking-[0.8em] text-[#6324FC] capitalize mt-4">
-                Semantic Mapping
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
         {/* 02. Targeting With Surgical Intent */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-24">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize max-w-xl">
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
+            <h2 className="font-heading [overflow-wrap:anywhere] text-3xl leading-[0.95] tracking-tighter sm:text-5xl md:text-7xl max-w-xl">
               Targeting With <br />
-              <span className="italic text-[#6324FC]">Surgical Intent.</span>
+              <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Surgical Intent.</span>
             </h2>
             <p className="font-sans font-light text-xl text-white/50 max-w-md leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
               Finding the right keywords is about understanding the human
@@ -258,19 +207,18 @@ export default function KeywordStrategyPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {features.map((f, i) => (
               <motion.div
-                key={i}
-                initial={{ opacity: 0, y: 20 }}
+                key={f.title}
+                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="group p-10 rounded-[2.5rem] bg-white/[0.02] border border-white/5 hover:border-white/20 transition-all duration-700 backdrop-blur-xl relative flex flex-col justify-between"
+                transition={{ delay: reduceMotion ? 0 : i * 0.1 }}
               >
-                <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-10 transition-opacity">
-                  <f.icon className="w-24 h-24 text-white" />
-                </div>
-                <div>
+                <CardSpotlight color={f.color} elevation="subtle" className="h-full min-w-0 rounded-3xl border border-black/10 bg-white p-6 text-neutral-900 shadow-lg sm:p-8 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white dark:shadow-xl">
+                  <div aria-hidden="true" className="pointer-events-none absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-10 transition-opacity">
+                    <f.icon className="w-24 h-24 text-white" />
+                  </div>
                   <div
-                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-10 transition-all duration-500 group-hover:scale-110"
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-10 transition-all duration-500 motion-safe:group-hover:scale-110"
                     style={{
                       backgroundColor: `${f.color}15`,
                       border: `1px solid ${f.color}30`,
@@ -278,93 +226,43 @@ export default function KeywordStrategyPage() {
                   >
                     <f.icon className="w-8 h-8" style={{ color: f.color }} />
                   </div>
-                  <h3 className="font-heading text-2xl text-white mb-4 capitalize">
+                  <h3 className="font-heading text-2xl mb-4 capitalize ">
                     {f.title}
                   </h3>
-                  <p className="font-sans font-light text-white/40 text-base leading-relaxed">
+                  <p className="font-sans text-neutral-600 dark:text-white/65 text-base leading-relaxed">
                     {f.description}
                   </p>
-                </div>
+                </CardSpotlight>
               </motion.div>
             ))}
           </div>
         </div>
 
         {/* 03. Mapping The Journey */}
-        <div className="py-16 md:py-24 bg-white/[0.01] border border-white/5 rounded-[3.5rem] p-12 lg:p-24 overflow-hidden relative border-b border-white/5">
-          <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-l from-transparent via-[#6324FC] to-transparent animate-scan opacity-30" />
+        <div className="py-16 md:py-24 bg-white/[0.01] border border-white/5 rounded-3xl p-5 sm:p-10 lg:p-14 overflow-hidden relative border-b border-black/5 dark:border-white/10">
+          <div className="absolute top-0 right-0 w-full h-[1px] bg-gradient-to-l from-transparent via-[#6324FC] to-transparent motion-safe:animate-scan opacity-30" />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
-            <div className="relative aspect-square bg-[#0A0A0C] border border-white/10 rounded-3xl p-10 shadow-2xl shadow-black overflow-hidden flex flex-col justify-between">
-              <div className="flex justify-between items-start">
-                <SlidersHorizontal className="w-8 h-8 text-[#6324FC]" />
-                <div className="font-heading text-[12px] text-white/20 capitalize tracking-[0.3em]">
-                  Intent Funnel // V2.0
-                </div>
-              </div>
-
-              <div className="flex-1 flex flex-col justify-center space-y-4">
-                {[
-                  {
-                    label: "Informational",
-                    val: "Awareness",
-                    width: "100%",
-                    opacity: 0.1,
-                  },
-                  {
-                    label: "Navigational",
-                    val: "Consideration",
-                    width: "80%",
-                    opacity: 0.3,
-                  },
-                  {
-                    label: "Transactional",
-                    val: "Action",
-                    width: "60%",
-                    opacity: 0.6,
-                  },
-                  {
-                    label: "High-Intent",
-                    val: "Revenue",
-                    width: "40%",
-                    opacity: 1,
-                  },
-                ].map((step, i) => (
-                  <div key={i} className="space-y-2">
-                    <div className="flex justify-between items-end">
-                      <span className="font-heading text-xl text-white capitalize">
-                        {step.label}
-                      </span>
-                      <span className="font-heading text-[12px] text-white/30 capitalize tracking-widest">
-                        {step.val}
-                      </span>
-                    </div>
-                    <div className="h-4 bg-white/5 rounded-full overflow-hidden">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        whileInView={{ width: step.width }}
-                        transition={{ duration: 1.5, delay: i * 0.2 }}
-                        className="h-full bg-[#6324FC]"
-                        style={{ opacity: step.opacity }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex justify-between font-heading text-[12px] text-[#6324FC] capitalize tracking-widest">
-                <span>Conversion Mapping</span>
-                <span>ROI Protocol Active</span>
-              </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            <div className="grid min-w-0 gap-4">
+              {[
+                ["Informational","What is inventory forecasting? Map to a practical guide."],
+                ["Comparison","Inventory forecasting tools. Map to a comparison resource."],
+                ["Action","Inventory forecasting software demo. Map to a relevant product or demo page."],
+              ].map(([label, detail]) => (
+                <CardSpotlight key={label} elevation="subtle" className="min-w-0 rounded-3xl border border-black/10 bg-white p-5 text-neutral-900 shadow-sm sm:p-7 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white">
+                  <h3 className="mb-2 font-heading text-xl">{label}</h3>
+                  <p className="text-sm leading-relaxed text-neutral-600 dark:text-white/70">{detail}</p>
+                </CardSpotlight>
+              ))}
             </div>
 
             <div>
-              <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-12">
+              <h2 className="font-heading [overflow-wrap:anywhere] text-3xl leading-[0.95] tracking-tighter sm:text-5xl md:text-7xl mb-12">
                 Mapping The <br />
-                <span className="italic text-[#6324FC]">Journey.</span>
+                <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Journey.</span>
               </h2>
 
-              <p className="font-sans font-light text-xl text-white/40 mb-12 leading-relaxed">
+              <p className="font-sans font-light text-xl text-neutral-600 dark:text-white/70 mb-12 leading-relaxed">
                 Keywords are the breadcrumbs of user intent. We analyze how your
                 customers talk, search, and behave to build a comprehensive
                 search universe for your brand — from first awareness to final
@@ -374,12 +272,12 @@ export default function KeywordStrategyPage() {
               <div className="space-y-8">
                 {bullets.map((item, i) => (
                   <div key={i} className="flex gap-6 group">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#6324FC] mt-2 group-hover:scale-150 transition-transform" />
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#6324FC] mt-2 motion-safe:group-hover:scale-150 transition-transform" />
                     <div className="space-y-1">
                       <div className="font-heading text-2xl text-white capitalize">
                         Bullet 0{i + 1} — {item.label}
                       </div>
-                      <p className="font-sans font-light text-sm text-white/30">
+                      <p className="font-sans font-light text-sm text-neutral-600 dark:text-white/65">
                         {item.desc}
                       </p>
                     </div>
@@ -391,32 +289,32 @@ export default function KeywordStrategyPage() {
         </div>
 
         {/* 04. The Keyword Evolution */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-24 text-center">
-            The Keyword <span className="italic text-[#6324FC]">Evolution.</span>
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
+          <h2 className="font-heading [overflow-wrap:anywhere] text-3xl leading-[0.95] tracking-tighter sm:text-5xl md:text-7xl mb-10 text-center sm:mb-14">
+            The Keyword <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Evolution.</span>
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-            {steps.map((s, i) => (
-              <div key={i} className="relative group">
-                <div className="font-heading text-[8rem] text-white/[0.02] absolute -top-12 -left-4 group-hover:text-[#6324FC]/5 transition-colors">
+            {steps.map((s) => (
+              <CardSpotlight key={s.step} elevation="subtle" className="h-full min-w-0 rounded-3xl border border-black/10 bg-white text-neutral-900 shadow-lg dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white dark:shadow-xl p-6 sm:p-8">
+                <div aria-hidden="true" className="pointer-events-none absolute right-5 top-0 font-heading text-7xl text-[#6324FC]/10 dark:text-[#A78BFA]/15">
                   {s.step}
                 </div>
-                <div className="relative z-10 pt-12 space-y-6">
-                  <h3 className="font-heading text-3xl text-white capitalize">
-                    Step {s.step} — {s.title}
+                <div className="relative z-10 pt-8 space-y-4">
+                  <h3 className="font-heading text-2xl uppercase [overflow-wrap:anywhere]">
+                    {s.title}
                   </h3>
-                  <p className="font-sans font-light text-lg text-white/40 leading-relaxed border-l border-white/10 pl-8 group-hover:border-[#6324FC] transition-colors">
+                  <p className="font-sans text-base text-neutral-600 dark:text-white/65 leading-relaxed border-l border-black/10 dark:border-white/15 pl-4 group-hover:border-[#6324FC] transition-colors">
                     {s.desc}
                   </p>
                 </div>
-              </div>
+              </CardSpotlight>
             ))}
           </div>
         </div>
 
         {/* SECTION A — THE PROBLEM WITH MOST KEYWORD RESEARCH */}
-        <div className="py-16 md:py-24 border-b border-white/5">
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
           <div className="flex items-center gap-4 mb-12">
             <div className="w-12 h-[1px] bg-[#6324FC]" />
             <span className="font-heading text-[#6324FC] text-[12px] tracking-[0.5em] capitalize">
@@ -426,9 +324,9 @@ export default function KeywordStrategyPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-16 items-start mb-20">
             <div>
-              <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-8">
+              <h2 className="font-heading [overflow-wrap:anywhere] text-3xl leading-[0.95] tracking-tighter sm:text-5xl md:text-7xl mb-8">
                 High Volume. <br />
-                <span className="italic text-[#6324FC]">Zero Revenue.</span>
+                <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Zero Revenue.</span>
               </h2>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
                 Most keyword strategies are built around search volume — the
@@ -441,9 +339,9 @@ export default function KeywordStrategyPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {mistakes.map((item, i) => (
-                <div
+                <CardSpotlight elevation="subtle"
                   key={i}
-                  className="p-8 rounded-3xl bg-white/[0.01] border border-white/5 hover:border-[#6324FC]/30 transition-all duration-500 group flex gap-4"
+                  className="min-w-0 rounded-3xl border border-black/10 bg-white p-5 text-neutral-900 shadow-sm sm:p-7 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white flex gap-4"
                 >
                   <AlertCircle className="w-5 h-5 text-[#6324FC] shrink-0 mt-0.5" />
                   <div className="space-y-2">
@@ -454,14 +352,14 @@ export default function KeywordStrategyPage() {
                       {item.desc}
                     </p>
                   </div>
-                </div>
+                </CardSpotlight>
               ))}
             </div>
           </div>
         </div>
 
         {/* SECTION B — WHAT YOU RECEIVE */}
-        <div className="py-16 md:py-24 border-b border-white/5">
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
           <div className="flex items-center gap-4 mb-12">
             <div className="w-12 h-[1px] bg-[#6324FC]" />
             <span className="font-heading text-[#6324FC] text-[12px] tracking-[0.5em] capitalize">
@@ -469,10 +367,10 @@ export default function KeywordStrategyPage() {
             </span>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-24">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize max-w-xl">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 sm:mb-14">
+            <h2 className="font-heading [overflow-wrap:anywhere] text-3xl leading-[0.95] tracking-tighter sm:text-5xl md:text-7xl max-w-xl">
               A Strategy. <br />
-              <span className="italic text-[#6324FC]">
+              <span className="italic text-[#5220C6] dark:text-[#A78BFA]">
                 Not Just A Spreadsheet.
               </span>
             </h2>
@@ -485,16 +383,16 @@ export default function KeywordStrategyPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {deliverables.map((item, i) => (
-              <div
+              <CardSpotlight elevation="subtle"
                 key={i}
-                className="group p-10 rounded-[2.5rem] bg-white/[0.02] border border-white/5 hover:border-white/20 transition-all duration-700 backdrop-blur-xl relative flex flex-col justify-between"
+                className="min-w-0 rounded-3xl border border-black/10 bg-white p-5 text-neutral-900 shadow-sm sm:p-7 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white flex flex-col justify-between"
               >
                 <div className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-10 transition-opacity">
                   <item.icon className="w-24 h-24 text-white" />
                 </div>
                 <div>
                   <div
-                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-10 transition-all duration-500 group-hover:scale-110"
+                    className="w-16 h-16 rounded-2xl flex items-center justify-center mb-10 transition-all duration-500 motion-safe:group-hover:scale-110"
                     style={{
                       backgroundColor: `${item.color}15`,
                       border: `1px solid ${item.color}30`,
@@ -508,86 +406,33 @@ export default function KeywordStrategyPage() {
                   <h3 className="font-heading text-2xl text-white mb-4 capitalize">
                     Deliverable 0{i + 1} — {item.title}
                   </h3>
-                  <p className="font-sans font-light text-white/40 text-base leading-relaxed">
+                  <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-base leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
-              </div>
+              </CardSpotlight>
             ))}
           </div>
         </div>
 
         {/* SECTION C — KEYWORD STRATEGY FAQ */}
-        <div className="py-16 md:py-24 border-b border-white/5">
-          <div className="text-center mb-20">
-            <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize">
-              Keyword Strategy <span className="italic text-[#6324FC]">FAQ.</span>
-            </h2>
-          </div>
-
-          <div className="max-w-4xl mx-auto space-y-6">
-            {faqs.map((faq, i) => {
-              const isOpen = activeIndex === i;
-              return (
-                <div
-                  key={i}
-                  className="p-8 rounded-3xl bg-white/[0.01] border border-white/5 hover:border-white/10 transition-colors cursor-pointer"
-                  onClick={() => toggleFaq(i)}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <h3 className="font-heading text-xl text-white">{faq.q}</h3>
-                    <motion.div
-                      animate={{ rotate: isOpen ? 180 : 0 }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      <ChevronDown className="w-5 h-5 text-white/50" />
-                    </motion.div>
-                  </div>
-                  <motion.div
-                    initial={false}
-                    animate={{
-                      height: isOpen ? "auto" : 0,
-                      opacity: isOpen ? 1 : 0,
-                      marginTop: isOpen ? 16 : 0,
-                    }}
-                    transition={{ duration: 0.3, ease: "easeInOut" }}
-                    className="overflow-hidden"
-                  >
-                    <p className="font-sans font-light text-white/40 text-base leading-relaxed">
-                      {faq.a}
-                    </p>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
+        <div className="py-16 md:py-24 border-b border-black/5 dark:border-white/10">
+          <ServiceFaq
+            idPrefix="ks-faq"
+            title="Keyword Strategy"
+            accent="FAQ."
+            items={faqs}
+          />
         </div>
 
         {/* 05. Bottom CTA */}
-        <div className="text-center py-16 md:py-24 border-t border-white/5">
-          <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-12">
-            Own The <span className="italic text-[#6324FC]">Search.</span>
+        <div className="text-center py-16 md:py-24 border-t border-black/5 dark:border-white/10">
+          <h2 className="font-heading [overflow-wrap:anywhere] text-3xl leading-[0.95] tracking-tighter sm:text-5xl md:text-7xl mb-12">
+            Own The <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Search.</span>
           </h2>
-          <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to stop guessing and start dominating? Let's build a keyword
-            strategy that puts your brand in front of the right audience at the
-            right time.
-          </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
-          >
-            <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-              <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-            </div>
-            <div className="relative w-full h-full md:px-16 px-8 py-4 md:py-8 text-xl md:text-2xl rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-6 z-10">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-              <span className="relative z-10 font-heading text-lg md:text-2xl tracking-widest text-white uppercase text-center flex items-center gap-6">
-                START STRATEGY SESSION
-              </span>
-              <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
-            </div>
-          </button>
+          <p className="font-sans text-neutral-600 dark:text-white/70 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
+            Share your website, audience, and priority services. We can identify where keyword research and page planning would help.</p>
+          <SeoAuditButton service="Keyword Strategy Audit" />
         </div>
       </div>
     </main>

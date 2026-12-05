@@ -88,44 +88,49 @@ export default function ProfileClient({ member }: { member: TeamMember }) {
                   <Link
                     href={member.socials.linkedin}
                     target="_blank"
+                    aria-label={`${member.name} on LinkedIn`}
                     className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[var(--member-color)] hover:border-[var(--member-color)] transition-all shadow-sm group"
                   >
-                    <Briefcase className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Briefcase className="w-5 h-5 group-hover:scale-110 transition-transform" aria-hidden="true" />
                   </Link>
                 )}
                 {member.socials?.twitter && (
                   <Link
                     href={member.socials.twitter}
                     target="_blank"
+                    aria-label={`${member.name} on X`}
                     className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[var(--member-color)] hover:border-[var(--member-color)] transition-all shadow-sm group"
                   >
-                    <AtSign className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <AtSign className="w-5 h-5 group-hover:scale-110 transition-transform" aria-hidden="true" />
                   </Link>
                 )}
                 {member.socials?.github && (
                   <Link
                     href={member.socials.github}
                     target="_blank"
+                    aria-label={`${member.name} on GitHub`}
                     className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[var(--member-color)] hover:border-[var(--member-color)] transition-all shadow-sm group"
                   >
-                    <Code className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Code className="w-5 h-5 group-hover:scale-110 transition-transform" aria-hidden="true" />
                   </Link>
                 )}
                 {member.socials?.website && (
                   <Link
                     href={member.socials.website}
                     target="_blank"
+                    aria-label={`${member.name}'s Website`}
                     className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[var(--member-color)] hover:border-[var(--member-color)] transition-all shadow-sm group"
                   >
-                    <Globe className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Globe className="w-5 h-5 group-hover:scale-110 transition-transform" aria-hidden="true" />
                   </Link>
                 )}
                 {member.socials?.email && (
                   <Link
                     href={member.socials.email}
+                    aria-label={`Email ${member.name}`}
                     className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-[var(--member-color)] hover:border-[var(--member-color)] transition-all shadow-sm group"
                   >
-                    <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" aria-hidden="true" />
                   </Link>
                 )}
               </div>

@@ -79,3 +79,15 @@ We are always looking for digital architects, growth hackers, and visionary desi
   <strong>© 2026 INJAAZH GLOBAL. ALL RIGHTS RESERVED.</strong><br>
   <em>Designed for the Future. Built for Legacies.</em>
 </p>
+
+## Inquiry delivery
+
+Contact and Project Inquiry save submissions before confirming receipt. For production, use Node.js 24 and set the following variables on a Next.js server with a persistent, private disk.
+
+- `PIPELINE_DB_PATH` is the absolute path to the SQLite database. Keep it outside the app's public files. Run the app and retry endpoint against the same disk on a single host.
+- `RESEND_API_KEY`, `PIPELINE_FROM_EMAIL`, and `ADMIN_EMAIL` configure delivery. Set the sender to an address on a verified Resend domain and the recipient to the monitored agency inbox.
+- `PIPELINE_RETRY_SECRET` authenticates the retry endpoint. Schedule a POST to `/api/pipeline/retry` every minute with `Authorization: Bearer <PIPELINE_RETRY_SECRET>`.
+
+Retries are due after 1, 5, 15, and 60 minutes. Leads that exhaust retries or exceed the retry window remain in the database with status `failed` for follow-up. Monitor the scheduler and failed rows. A status of `accepted` records acceptance by Resend. Verify inbox receipt separately when deploying.
+
+Identical normalized submissions within 10 minutes reuse the confirmation without creating another lead. Include this database in the deployment's private backup and retention policy.

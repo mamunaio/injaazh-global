@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import ServiceFaq from "@/components/services/ServiceFaq";
+
+import { useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
-  ChevronDown,
   Sparkles,
   TrendingUp,
   Target,
@@ -87,7 +88,7 @@ function MetricSpotlightCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
+      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
       style={{
         borderColor: isHovered ? colorBorder : undefined,
         boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
@@ -113,7 +114,7 @@ function MetricSpotlightCard({
 
       <div className="relative z-20 flex items-center justify-between mb-4">
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-sm"
+          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
           style={{
             backgroundColor: isHovered ? stat.color : `${stat.color}15`,
             border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
@@ -140,7 +141,7 @@ function MetricSpotlightCard({
 
       <div className="relative z-20 space-y-1 my-2">
         <div
-          className="font-heading text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight transition-all duration-300 group-hover:scale-105"
+          className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight transition-all duration-300 motion-safe:group-hover:scale-105"
           style={{ color: stat.color }}
         >
           <Counter value={stat.value} />
@@ -205,7 +206,7 @@ function ToolSpotlightCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default"
+      className="group relative rounded-3xl p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default"
       style={{
         borderColor: isHovered ? colorBorder : undefined,
         boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
@@ -232,7 +233,7 @@ function ToolSpotlightCard({
       <div className="relative z-20 space-y-4">
         <div className="flex items-center justify-between">
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-sm"
+            className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
             style={{
               backgroundColor: isHovered ? tool.color : `${tool.color}15`,
               border: `1px solid ${isHovered ? tool.color : `${tool.color}35`}`,
@@ -298,12 +299,43 @@ function ToolSpotlightCard({
 // -------------------------------------------------------------
 export default function UiUxDesignClient() {
   const { openModal } = useProjectModal();
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   // Design Token Simulator State
   const [previewTheme, setPreviewTheme] = useState<"dark" | "light" | "cyber">("dark");
   const [cornerRounding, setCornerRounding] = useState<number>(16);
   const [accentColor, setAccentColor] = useState<string>("#6324FC");
+
+  const COLOR_SWATCHES = useMemo(() => [
+    { name: "Purple", hex: "#6324FC" },
+    { name: "Cyan", hex: "#00E5FF" },
+    { name: "Emerald", hex: "#00FFA3" },
+    { name: "Rose", hex: "#FF2D55" },
+    { name: "Amber", hex: "#FACC15" },
+  ], []);
+
+  const swatchRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const handleSwatchKeyDown = (e: React.KeyboardEvent, index: number) => {
+    let nextIndex = index;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      e.preventDefault();
+      nextIndex = (index + 1) % COLOR_SWATCHES.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      e.preventDefault();
+      nextIndex = (index - 1 + COLOR_SWATCHES.length) % COLOR_SWATCHES.length;
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      e.preventDefault();
+      nextIndex = COLOR_SWATCHES.length - 1;
+    } else {
+      return;
+    }
+
+    setAccentColor(COLOR_SWATCHES[nextIndex].hex);
+    swatchRefs.current[nextIndex]?.focus();
+  };
 
   // Protocol Active Stage
   const [activeStage, setActiveStage] = useState<number>(0);
@@ -573,7 +605,7 @@ export default function UiUxDesignClient() {
                     <span className="relative z-10 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
                       REQUEST DESIGN AUDIT
                     </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#6324FC] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    <ArrowUpRight className="w-4 h-4 text-[#6324FC] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" />
                   </div>
                 </button>
 
@@ -673,34 +705,44 @@ export default function UiUxDesignClient() {
 
                 {/* Accent Color Token */}
                 <div>
-                  <label className="text-xs font-heading uppercase tracking-widest text-primary/60 font-semibold block mb-3">
+                  <label id="uiux-accent-token-label" className="text-xs font-heading uppercase tracking-widest text-primary/60 font-semibold block mb-3">
                     Accent Color Token:
                   </label>
-                  <div className="flex items-center gap-3">
-                    {[
-                      { name: "Purple", hex: "#6324FC" },
-                      { name: "Cyan", hex: "#00E5FF" },
-                      { name: "Emerald", hex: "#00FFA3" },
-                      { name: "Rose", hex: "#FF2D55" },
-                      { name: "Amber", hex: "#FACC15" },
-                    ].map((col) => (
-                      <button
-                        key={col.hex}
-                        onClick={() => setAccentColor(col.hex)}
-                        className={`w-9 h-9 rounded-full transition-transform cursor-pointer flex items-center justify-center ${accentColor === col.hex ? "scale-125 ring-2 ring-offset-2 ring-primary" : "hover:scale-110"
-                          }`}
-                        style={{ backgroundColor: col.hex }}
-                      >
-                        {accentColor === col.hex && <Check className="w-4 h-4 text-white" />}
-                      </button>
-                    ))}
+                  <div
+                    role="radiogroup"
+                    aria-labelledby="uiux-accent-token-label"
+                    className="flex items-center gap-3"
+                  >
+                    {COLOR_SWATCHES.map((col, idx) => {
+                      const isSelected = accentColor === col.hex;
+                      return (
+                        <button
+                          key={col.hex}
+                          ref={(el) => {
+                            swatchRefs.current[idx] = el;
+                          }}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          tabIndex={isSelected ? 0 : -1}
+                          aria-label={`${col.name} accent color`}
+                          onClick={() => setAccentColor(col.hex)}
+                          onKeyDown={(e) => handleSwatchKeyDown(e, idx)}
+                          className={`w-9 h-9 rounded-full transition-transform cursor-pointer flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6324FC] ${isSelected ? "scale-125 ring-2 ring-offset-2 ring-primary" : "motion-safe:hover:scale-110"
+                            }`}
+                          style={{ backgroundColor: col.hex }}
+                        >
+                          {isSelected && <Check className="w-4 h-4 text-white" aria-hidden="true" />}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 {/* Border Radius Slider */}
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-heading uppercase tracking-widest text-primary/60 font-semibold">
+                    <label htmlFor="uiux-radius-slider" className="text-xs font-heading uppercase tracking-widest text-primary/60 font-semibold cursor-pointer">
                       Border Radius Token:
                     </label>
                     <span className="font-mono text-[14px] font-bold text-[#6324FC]">
@@ -709,12 +751,18 @@ export default function UiUxDesignClient() {
                   </div>
 
                   <input
+                    id="uiux-radius-slider"
                     type="range"
                     min={4}
                     max={32}
                     step={2}
                     value={cornerRounding}
                     onChange={(e) => setCornerRounding(Number(e.target.value))}
+                    aria-label="Border radius design token"
+                    aria-valuenow={cornerRounding}
+                    aria-valuemin={4}
+                    aria-valuemax={32}
+                    aria-valuetext={`${cornerRounding} pixels`}
                     className="w-full h-2 bg-black/10 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#6324FC]"
                   />
                   <div className="flex justify-between text-[12px] font-mono text-primary/40">
@@ -831,7 +879,7 @@ export default function UiUxDesignClient() {
             {subArchitectures.map((sub, idx) => (
               <div
                 key={sub.slug}
-                className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 transition-all duration-500 hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(99,36,252,0.18)] flex flex-col justify-between overflow-hidden"
+                className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 transition-all duration-500 motion-safe:hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(99,36,252,0.18)] flex flex-col justify-between overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"
               >
                 <div className="space-y-6">
                   <div className="flex items-center justify-between">
@@ -847,7 +895,7 @@ export default function UiUxDesignClient() {
                     <Link href={sub.href} className="group-hover:text-[#6324FC] transition-colors">
                       <h3 className="font-heading text-2xl font-bold tracking-tight text-primary flex items-center justify-between">
                         <span>{sub.title}</span>
-                        <ChevronRight className="w-5 h-5 text-primary/30 group-hover:text-[#6324FC] group-hover:translate-x-1 transition-transform" />
+                        <ChevronRight className="w-5 h-5 text-primary/30 group-hover:text-[#6324FC] motion-safe:group-hover:translate-x-1 transition-transform" />
                       </h3>
                     </Link>
                     <p className="text-xs text-[#6324FC] font-heading font-medium tracking-wide mt-1">
@@ -881,7 +929,7 @@ export default function UiUxDesignClient() {
                     className="w-full py-3 rounded-xl bg-black/[0.03] dark:bg-white/[0.04] hover:bg-[#6324FC] hover:text-white border border-black/10 dark:border-white/10 hover:border-[#6324FC] font-heading text-[14px] uppercase tracking-wider font-semibold transition-all flex items-center justify-center gap-2 group/btn"
                   >
                     <span>Inspect Deep Architecture</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-3.5 h-3.5 motion-safe:group-hover/btn:translate-x-1 transition-transform" />
                   </Link>
                 </div>
 
@@ -1152,55 +1200,14 @@ export default function UiUxDesignClient() {
             8. FREQUENTLY ASKED QUESTIONS
             ======================================================== */}
         <section className="py-20 border-b border-black/10 dark:border-white/10">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
-            <span className="font-heading text-[14px] uppercase tracking-[0.25em] text-[#6324FC] font-semibold">
-              TRANSPARENCY FIRST
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl capitalize tracking-tight">
-              Frequently Asked <br />
-              <span className="text-[#6324FC] italic">Questions.</span>
-            </h2>
-          </div>
-
-          <div className="max-w-3xl mx-auto space-y-4">
-            {faqs.map((faq, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <div
-                  key={i}
-                  className="rounded-2xl bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 overflow-hidden transition-colors"
-                >
-                  <button
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
-                    className="w-full p-6 text-left flex items-center justify-between gap-4 cursor-pointer"
-                  >
-                    <span className="font-heading text-base sm:text-lg font-bold text-primary">
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      className={`w-5 h-5 text-[#6324FC] shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180" : ""
-                        }`}
-                    />
-                  </button>
-
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <div className="px-6 pb-6 pt-1 text-[14px] sm:text-sm text-primary/70 leading-relaxed font-sans border-t border-black/5 dark:border-white/5">
-                          {faq.a}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
+          <ServiceFaq
+            idPrefix="uiux-faq"
+            title="Frequently Asked"
+            accent="Questions."
+            eyebrow="TRANSPARENCY FIRST"
+            defaultOpen={0}
+            items={faqs}
+          />
         </section>
 
         {/* ========================================================
@@ -1231,7 +1238,7 @@ export default function UiUxDesignClient() {
                   <span className="relative z-10 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
                     START YOUR DESIGN AUDIT
                   </span>
-                  <ArrowUpRight className="w-4 h-4 text-[#6324FC] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  <ArrowUpRight className="w-4 h-4 text-[#6324FC] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" />
                 </div>
               </button>
 

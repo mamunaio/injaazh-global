@@ -7,15 +7,13 @@ import {
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
-  Sparkles,
-  ShieldCheck,
-  Building2,
 } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import { useCardSpotlight } from "./ui/CardSpotlight";
 
 const reviews = [
   {
@@ -198,6 +196,169 @@ const reviews = [
   },
 ];
 
+function ExecutiveRatingSeal() {
+  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets } =
+    useCardSpotlight("#6324FC");
+
+  return (
+    <div
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+      className="relative group/seal rounded-3xl bg-white dark:bg-[#0A0A0E] border border-black/10 dark:border-white/10 p-5 sm:p-6 shadow-lg dark:shadow-2xl transition-all duration-300 max-w-sm w-full overflow-hidden"
+      style={hoverStyle}
+    >
+      <SpotlightOverlay />
+      <CornerBrackets />
+
+      <div className="relative z-10 flex items-center justify-between gap-4 mb-3 pb-3 border-b border-black/5 dark:border-white/[0.08]">
+        <div>
+          <div className="font-heading text-3xl font-bold text-neutral-900 dark:text-white flex items-baseline gap-1">
+            4.9<span className="text-neutral-400 dark:text-white/30 text-lg font-normal">/ 5.0</span>
+          </div>
+          <span className="font-mono text-[12px] text-neutral-500 dark:text-white/45 uppercase tracking-widest block mt-0.5">
+            GLOBAL CLIENT SATISFACTION
+          </span>
+        </div>
+        <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 dark:text-emerald-400 font-mono text-[12px] font-bold uppercase tracking-wider flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
+          AUDITED
+        </span>
+      </div>
+
+      <div className="relative z-10 flex items-center gap-1 mb-3">
+        {[...Array(5)].map((_, i) => (
+          <Star
+            key={i}
+            className="w-4 h-4 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
+          />
+        ))}
+      </div>
+
+      <div className="relative z-10 flex items-center justify-between text-[12px] font-mono text-neutral-500 dark:text-white/50 pt-2 border-t border-black/5 dark:border-white/[0.04]">
+        <span>Clutch Verified</span>
+        <span>•</span>
+        <span>Google 5.0 ★</span>
+        <span>•</span>
+        <span className="text-[#0891B2] dark:text-[#00E5FF]">100% SLA</span>
+      </div>
+    </div>
+  );
+}
+
+function TestimonialSlideCard({ rev }: { rev: (typeof reviews)[0] }) {
+  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
+    useCardSpotlight(rev.color);
+
+  return (
+    <div
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+      className="group relative w-full h-full min-h-[360px] md:min-h-[380px] rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/[0.07] transition-all duration-300 overflow-hidden p-6 sm:p-7 flex flex-col justify-between shadow-lg dark:shadow-xl"
+      style={hoverStyle}
+    >
+      <SpotlightOverlay />
+      <AmbientGlow />
+      <CornerBrackets />
+
+      {/* Watermark Quote Icon */}
+      <Quote className="absolute top-5 right-5 w-12 h-12 text-black/[0.04] dark:text-white/[0.025] group-hover:text-[#6324FC]/10 group-hover:scale-105 transition-all duration-500 -rotate-12 pointer-events-none" />
+
+      {/* Top & Middle Content Container */}
+      <div className="relative z-10 flex-1 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between gap-3 mb-3.5">
+            {/* Verified Project Impact Chip */}
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] sm:text-[10px] font-mono font-semibold tracking-wider uppercase border"
+              style={{
+                backgroundColor: `${rev.color}10`,
+                borderColor: `${rev.color}30`,
+                color: rev.color,
+              }}
+            >
+              <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+              {rev.impact}
+            </span>
+
+            {/* Dynamic Star Rating */}
+            <div className="flex items-center gap-0.5">
+              {[...Array(5)].map((_, i) => (
+                <Star
+                  key={i}
+                  className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${
+                    i < rev.stars
+                      ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.35)]"
+                      : "fill-neutral-200 text-neutral-300 dark:fill-white/10 dark:text-white/20"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+
+          {/* Project Title / Spec */}
+          {rev.project && (
+            <div className="font-mono text-[12px] sm:text-[11px] text-neutral-500 dark:text-white/50 mb-3 flex items-center gap-1.5 line-clamp-1">
+              <span className="text-[#6324FC] font-bold">{"//"}</span>
+              <span className="truncate">{rev.project}</span>
+            </div>
+          )}
+        </div>
+
+        {/* Quotation Body - Vertically Centered in Available Space */}
+        <div className="flex-1 flex flex-col justify-center my-1.5">
+          <p className="font-sans font-normal dark:font-light text-[14px] sm:text-sm md:text-[14.5px] text-neutral-800 dark:text-white/85 leading-relaxed">
+            &ldquo;{rev.quote}&rdquo;
+          </p>
+        </div>
+
+        {/* Verified Project Tags */}
+        {rev.tags && (
+          <div className="flex flex-wrap items-center gap-1 mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.04]">
+            {rev.tags.map((tag, tIdx) => (
+              <span
+                key={tIdx}
+                className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06] text-[12px] font-mono text-neutral-600 dark:text-white/45"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Author Attribution Footer */}
+      <div className="relative z-10 pt-4 border-t border-black/[0.06] dark:border-white/[0.06] mt-4">
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center font-heading text-sm font-bold text-white bg-gradient-to-br ${rev.gradient} border border-white/10 shadow-md shrink-0`}
+          >
+            {rev.initials}
+          </div>
+
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-0.5">
+              <span className="font-heading text-sm sm:text-[15px] font-bold text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors truncate">
+                {rev.name}
+              </span>
+              <span className="px-1.5 py-0.2 rounded-full bg-neutral-100 dark:bg-white/[0.05] border border-black/10 dark:border-white/[0.08] font-mono text-[8px] text-neutral-600 dark:text-white/70 font-semibold tracking-wider shrink-0">
+                {rev.countryCode}
+              </span>
+            </div>
+            <div className="font-sans text-[12px] text-neutral-500 dark:text-white/50 truncate">
+              {rev.role} · <span className="text-neutral-700 dark:text-white/70">{rev.location}</span>
+            </div>
+            <div className="font-mono text-[12px] sm:text-[10px] text-[#6324FC] mt-0.5 truncate">
+              {rev.service}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Testimonials() {
   return (
     <section className="w-full bg-[#F5F5F0] dark:bg-[#060608] pt-16 md:pt-24 pb-16 md:pb-24 border-t border-black/5 dark:border-white/5 relative overflow-hidden transition-colors duration-500">
@@ -258,39 +419,7 @@ export default function Testimonials() {
           </div>
 
           {/* Luxury Executive Rating Capsule */}
-          <div className="relative group/seal rounded-3xl bg-white dark:bg-[#0A0A0E] border border-black/10 dark:border-white/10 p-5 sm:p-6 shadow-lg dark:shadow-2xl transition-all duration-300 hover:border-[#6324FC]/40 max-w-sm w-full">
-            <div className="flex items-center justify-between gap-4 mb-3 pb-3 border-b border-black/5 dark:border-white/[0.08]">
-              <div>
-                <div className="font-heading text-3xl font-bold text-neutral-900 dark:text-white flex items-baseline gap-1">
-                  4.9<span className="text-neutral-400 dark:text-white/30 text-lg font-normal">/ 5.0</span>
-                </div>
-                <span className="font-mono text-[12px] text-neutral-500 dark:text-white/45 uppercase tracking-widest block mt-0.5">
-                  GLOBAL CLIENT SATISFACTION
-                </span>
-              </div>
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 dark:text-emerald-400 font-mono text-[12px] font-bold uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                AUDITED
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1 mb-3">
-              {[...Array(5)].map((_, i) => (
-                <Star
-                  key={i}
-                  className="w-4 h-4 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
-                />
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between text-[12px] font-mono text-neutral-500 dark:text-white/50 pt-2 border-t border-black/5 dark:border-white/[0.04]">
-              <span>Clutch Verified</span>
-              <span>•</span>
-              <span>Google 5.0 ★</span>
-              <span>•</span>
-              <span className="text-[#0891B2] dark:text-[#00E5FF]">100% SLA</span>
-            </div>
-          </div>
+          <ExecutiveRatingSeal />
         </div>
 
         {/* Swiper Slider */}
@@ -312,110 +441,10 @@ export default function Testimonials() {
               1024: { slidesPerView: 2.5, spaceBetween: 24 },
               1280: { slidesPerView: 3, spaceBetween: 24 },
             }}
-            className="!overflow-visible"
           >
             {reviews.map((rev) => (
               <SwiperSlide key={rev.id} className="!h-auto flex">
-                <div className="group relative w-full h-full min-h-[360px] md:min-h-[380px] rounded-3xl bg-white dark:bg-[#09090E] border border-black/10 dark:border-white/[0.07] hover:border-[#6324FC]/40 transition-all duration-300 overflow-hidden p-6 sm:p-7 flex flex-col justify-between shadow-lg dark:shadow-xl">
-                  {/* Card Dynamic Glow on Hover */}
-                  <div
-                    className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-0 group-hover:opacity-15 transition-opacity duration-500 pointer-events-none"
-                    style={{ backgroundColor: rev.color }}
-                  />
-
-                  {/* Watermark Quote Icon */}
-                  <Quote className="absolute top-5 right-5 w-12 h-12 text-black/[0.04] dark:text-white/[0.025] group-hover:text-[#6324FC]/10 group-hover:scale-105 transition-all duration-500 -rotate-12 pointer-events-none" />
-
-                  {/* Top & Middle Content Container */}
-                  <div className="relative z-10 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-3 mb-3.5">
-                        {/* Verified Project Impact Chip */}
-                        <span
-                          className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] sm:text-[10px] font-mono font-semibold tracking-wider uppercase border"
-                          style={{
-                            backgroundColor: `${rev.color}10`,
-                            borderColor: `${rev.color}30`,
-                            color: rev.color,
-                          }}
-                        >
-                          <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                          {rev.impact}
-                        </span>
-
-                        {/* Dynamic Star Rating */}
-                        <div className="flex items-center gap-0.5">
-                          {[...Array(5)].map((_, i) => (
-                            <Star
-                              key={i}
-                              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${i < rev.stars
-                                ? "fill-amber-400 text-amber-400 drop-shadow-[0_0_6px_rgba(251,191,36,0.35)]"
-                                : "fill-neutral-200 text-neutral-300 dark:fill-white/10 dark:text-white/20"
-                                }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Project Title / Spec */}
-                      {rev.project && (
-                        <div className="font-mono text-[12px] sm:text-[11px] text-neutral-500 dark:text-white/50 mb-3 flex items-center gap-1.5 line-clamp-1">
-                          <span className="text-[#6324FC] font-bold">//</span>
-                          <span className="truncate">{rev.project}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Quotation Body - Vertically Centered in Available Space */}
-                    <div className="flex-1 flex flex-col justify-center my-1.5">
-                      <p className="font-sans font-normal dark:font-light text-[14px] sm:text-sm md:text-[14.5px] text-neutral-800 dark:text-white/85 leading-relaxed">
-                        "{rev.quote}"
-                      </p>
-                    </div>
-
-                    {/* Verified Project Tags */}
-                    {rev.tags && (
-                      <div className="flex flex-wrap items-center gap-1 mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.04]">
-                        {rev.tags.map((tag, tIdx) => (
-                          <span
-                            key={tIdx}
-                            className="px-2 py-0.5 rounded bg-neutral-100 dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.06] text-[12px] font-mono text-neutral-600 dark:text-white/45"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Author Attribution Footer */}
-                  <div className="relative z-10 pt-4 border-t border-black/[0.06] dark:border-white/[0.06] mt-4">
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center font-heading text-sm font-bold text-white bg-gradient-to-br ${rev.gradient} border border-white/10 shadow-md shrink-0`}
-                      >
-                        {rev.initials}
-                      </div>
-
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span className="font-heading text-sm sm:text-[15px] font-bold text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-[#00E5FF] transition-colors truncate">
-                            {rev.name}
-                          </span>
-                          <span className="px-1.5 py-0.2 rounded-full bg-neutral-100 dark:bg-white/[0.05] border border-black/10 dark:border-white/[0.08] font-mono text-[8px] text-neutral-600 dark:text-white/70 font-semibold tracking-wider shrink-0">
-                            {rev.countryCode}
-                          </span>
-                        </div>
-                        <div className="font-sans text-[12px] text-neutral-500 dark:text-white/50 truncate">
-                          {rev.role} · <span className="text-neutral-700 dark:text-white/70">{rev.location}</span>
-                        </div>
-                        <div className="font-mono text-[12px] sm:text-[10px] text-[#6324FC] mt-0.5 truncate">
-                          {rev.service}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <TestimonialSlideCard rev={rev} />
               </SwiperSlide>
             ))}
           </Swiper>

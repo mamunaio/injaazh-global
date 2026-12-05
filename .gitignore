@@ -43,3 +43,6 @@ next-env.d.ts
 
 # backups
 update.tar.gz
+
+# Local inquiry database
+/.pipeline/

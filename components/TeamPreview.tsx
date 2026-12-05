@@ -1,20 +1,46 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Globe, ExternalLink, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, Globe, Mail, ShieldCheck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useCardSpotlight } from "./ui/CardSpotlight";
+
+function LinkedinIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="24"
+      height="24"
+      stroke="currentColor"
+      strokeWidth="2"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={props.className}
+      aria-hidden="true"
+    >
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+      <rect x="2" y="9" width="4" height="12" />
+      <circle cx="4" cy="4" r="2" />
+    </svg>
+  );
+}
 
 const teamPreviewData = [
   {
     id: "01",
     name: "Md Mamun Hossain",
     role: "Founder & Chief Architect",
-    image: "/assets/mamun.ceo.webp",
+    image: "/assets/mamun-professional-profile.png",
     bio: "Architecting high-scale digital flagships, international technical SEO dominance, and high-velocity engineering squads.",
     specialty: "System Architecture & Growth Strategy",
     badge: "FOUNDER",
     color: "#6324FC",
+    slug: "md-mamun-hossain",
+    website: "/team/md-mamun-hossain",
+    email: "mamun@injaazh.com",
+    linkedin: "https://www.linkedin.com/in/mdmamunhossain-webdev/",
   },
   {
     id: "02",
@@ -25,6 +51,10 @@ const teamPreviewData = [
     specialty: "Global Delivery & SLA Enforcement",
     badge: "OPERATIONS",
     color: "#00E5FF",
+    slug: "imtiaz-ahmed",
+    website: "/team/imtiaz-ahmed",
+    email: "imtiaz@injaazh.com",
+    linkedin: "https://www.linkedin.com/in/imtiaz-cnits/",
   },
   {
     id: "03",
@@ -35,6 +65,10 @@ const teamPreviewData = [
     specialty: "Next.js 15 & UI Architecture",
     badge: "TECH LEAD",
     color: "#00FFA3",
+    slug: "sakib-hasan-ruhin",
+    website: "/team/sakib-hasan-ruhin",
+    email: "sakib@injaazh.com",
+    linkedin: "https://www.linkedin.com/in/sakibhasanruhin/",
   },
   {
     id: "04",
@@ -45,8 +79,149 @@ const teamPreviewData = [
     specialty: "Cloud Infrastructure & APIs",
     badge: "BACKEND ARCHITECT",
     color: "#FF2D55",
+    slug: "ismail-hossain",
+    website: "/team/ismail-hossain",
+    email: "ismail@injaazh.com",
+    linkedin: "https://www.linkedin.com/in/ismail-cnits/",
   },
 ];
+
+function LeadershipCard({
+  member,
+  idx,
+}: {
+  member: (typeof teamPreviewData)[0];
+  idx: number;
+}) {
+  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
+    useCardSpotlight(member.color);
+
+  return (
+    <motion.div
+      tabIndex={0}
+      initial={{ opacity: 0, y: 40 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{
+        duration: 0.8,
+        delay: idx * 0.1,
+        ease: [0.16, 1, 0.3, 1],
+      }}
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+      className="group relative aspect-[3/4.2] rounded-[2.5rem] border border-black/10 dark:border-white/[0.08] transition-all duration-500 overflow-hidden backdrop-blur-xl bg-white dark:bg-[#0A0A0E] shadow-xl dark:shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#6324FC]"
+      style={hoverStyle}
+    >
+      <SpotlightOverlay />
+      <AmbientGlow />
+      <CornerBrackets />
+
+      {/* Member Image with Smooth Grayscale to Color Reveal */}
+      <div className="absolute inset-0 grayscale opacity-85 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-1000 ease-out">
+        <Image
+          src={member.image}
+          alt={member.name}
+          fill
+          className="object-cover"
+        />
+      </div>
+
+      {/* Rich Cinematic Vignette Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent dark:from-[#060608] dark:via-[#060608]/50 dark:to-transparent opacity-95 group-hover:opacity-90 transition-opacity duration-700" />
+      <div
+        className="absolute inset-0 opacity-0 group-hover:opacity-15 transition-opacity duration-700 pointer-events-none"
+        style={{
+          background: `radial-gradient(circle at top right, ${member.color}, transparent 60%)`,
+        }}
+      />
+
+      {/* Top Bar with Member ID and Badge */}
+      <div className="absolute top-6 inset-x-6 flex items-center justify-between z-10">
+        <span className="font-mono text-[14px] font-semibold text-neutral-700 dark:text-white/50 bg-white/80 dark:bg-[#060608]/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-black/10 dark:border-white/[0.08]">
+          {"//"} {member.id}
+        </span>
+        <span
+          className="px-2.5 py-1 rounded-full text-[12px] font-mono font-bold uppercase tracking-wider backdrop-blur-md border"
+          style={{
+            backgroundColor: `${member.color}15`,
+            borderColor: `${member.color}35`,
+            color: member.color,
+          }}
+        >
+          {member.badge}
+        </span>
+      </div>
+
+      {/* Profile Details Container */}
+      <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7 flex flex-col z-10">
+        <div
+          className="w-8 h-[2px] mb-4 group-hover:w-16 transition-all duration-500 ease-out"
+          style={{ backgroundColor: member.color }}
+        />
+
+        {/* Role Pill */}
+        <div
+          className="inline-flex w-fit px-3 py-1 rounded-full text-[12px] font-mono font-semibold tracking-wider uppercase mb-3 border backdrop-blur-md"
+          style={{
+            backgroundColor: `${member.color}15`,
+            borderColor: `${member.color}30`,
+            color: member.color,
+          }}
+        >
+          {member.role}
+        </div>
+
+        {/* Member Name */}
+        <h3 className="font-heading text-2xl sm:text-3xl tracking-tight text-neutral-900 dark:text-white mb-1 leading-tight group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors">
+          {member.name.split(" ")[0]} <br />
+          <span className="opacity-80 group-hover:opacity-100 transition-opacity">
+            {member.name.split(" ").slice(1).join(" ")}
+          </span>
+        </h3>
+
+        {/* Specialty Pill */}
+        <div className="font-mono text-[12px] text-neutral-500 dark:text-white/50 mb-2 truncate">
+          {member.specialty}
+        </div>
+
+        {/* Expandable Bio & Social Links Drawer */}
+        <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-within:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out">
+          <div className="overflow-hidden">
+            <p className="font-sans font-light text-[14px] text-neutral-700 dark:text-white/70 leading-relaxed pt-2 pb-4">
+              {member.bio}
+            </p>
+            <div className="flex items-center gap-2.5 border-t border-black/10 dark:border-white/[0.08] pt-3">
+              <Link
+                href={member.website}
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-600 dark:text-white/60 hover:text-white hover:border-[#6324FC] hover:bg-[#6324FC] dark:hover:bg-[#6324FC]/20 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6324FC]"
+                aria-label={`View ${member.name}'s profile`}
+              >
+                <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+              </Link>
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-600 dark:text-white/60 hover:text-white hover:border-[#00E5FF] hover:bg-[#00E5FF] dark:hover:bg-[#00E5FF]/20 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]"
+                aria-label={`${member.name} on LinkedIn`}
+              >
+                <LinkedinIcon className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href={`mailto:${member.email}`}
+                className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-600 dark:text-white/60 hover:text-white hover:border-[#00FFA3] hover:bg-[#00FFA3] dark:hover:bg-[#00FFA3]/20 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00FFA3]"
+                aria-label={`Email ${member.name} (${member.email})`}
+              >
+                <Mail className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 export default function TeamPreview() {
   return (
@@ -124,125 +299,7 @@ export default function TeamPreview() {
         {/* Cinematic Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 mb-16 md:mb-20">
           {teamPreviewData.map((member, idx) => (
-            <motion.div
-              key={member.id}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{
-                duration: 0.8,
-                delay: idx * 0.1,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="group relative aspect-[3/4.2] rounded-[2.5rem] border border-black/10 dark:border-white/[0.08] hover:border-[#6324FC]/50 transition-all duration-700 overflow-hidden backdrop-blur-xl bg-white dark:bg-[#0A0A0E] shadow-xl dark:shadow-2xl"
-            >
-              {/* Member Image with Smooth Grayscale to Color Reveal */}
-              <div className="absolute inset-0 grayscale opacity-85 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-1000 ease-out">
-                <Image
-                  src={member.image}
-                  alt={member.name}
-                  fill
-                  className="object-cover"
-                />
-              </div>
-
-              {/* Rich Cinematic Vignette Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-transparent dark:from-[#060608] dark:via-[#060608]/50 dark:to-transparent opacity-95 group-hover:opacity-90 transition-opacity duration-700" />
-              <div
-                className="absolute inset-0 opacity-0 group-hover:opacity-15 transition-opacity duration-700 pointer-events-none"
-                style={{
-                  background: `radial-gradient(circle at top right, ${member.color}, transparent 60%)`,
-                }}
-              />
-
-              {/* Top Bar with Member ID and Badge */}
-              <div className="absolute top-6 inset-x-6 flex items-center justify-between z-10">
-                <span className="font-mono text-[14px] font-semibold text-neutral-700 dark:text-white/50 bg-white/80 dark:bg-[#060608]/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-black/10 dark:border-white/[0.08]">
-                  // {member.id}
-                </span>
-                <span
-                  className="px-2.5 py-1 rounded-full text-[12px] font-mono font-bold uppercase tracking-wider backdrop-blur-md border"
-                  style={{
-                    backgroundColor: `${member.color}15`,
-                    borderColor: `${member.color}35`,
-                    color: member.color,
-                  }}
-                >
-                  {member.badge}
-                </span>
-              </div>
-
-              {/* Profile Details Container */}
-              <div className="absolute inset-x-0 bottom-0 p-6 sm:p-7 flex flex-col z-10">
-                <div
-                  className="w-8 h-[2px] mb-4 group-hover:w-16 transition-all duration-500 ease-out"
-                  style={{ backgroundColor: member.color }}
-                />
-
-                {/* Role Pill */}
-                <div
-                  className="inline-flex w-fit px-3 py-1 rounded-full text-[12px] font-mono font-semibold tracking-wider uppercase mb-3 border backdrop-blur-md"
-                  style={{
-                    backgroundColor: `${member.color}15`,
-                    borderColor: `${member.color}30`,
-                    color: member.color,
-                  }}
-                >
-                  {member.role}
-                </div>
-
-                {/* Member Name */}
-                <h3 className="font-heading text-2xl sm:text-3xl tracking-tight text-neutral-900 dark:text-white mb-1 leading-tight group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors">
-                  {member.name.split(" ")[0]} <br />
-                  <span className="opacity-80 group-hover:opacity-100 transition-opacity">
-                    {member.name.split(" ").slice(1).join(" ")}
-                  </span>
-                </h3>
-
-                {/* Specialty Pill */}
-                <div className="font-mono text-[12px] text-neutral-500 dark:text-white/50 mb-2 truncate">
-                  {member.specialty}
-                </div>
-
-                {/* Expandable Bio & Social Links Drawer */}
-                <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-out">
-                  <div className="overflow-hidden">
-                    <p className="font-sans font-light text-[14px] text-neutral-700 dark:text-white/70 leading-relaxed pt-2 pb-4">
-                      {member.bio}
-                    </p>
-                    <div className="flex items-center gap-2.5 border-t border-black/10 dark:border-white/[0.08] pt-3">
-                      <Link
-                        href="#"
-                        className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-600 dark:text-white/60 hover:text-white hover:border-[#6324FC] hover:bg-[#6324FC] dark:hover:bg-[#6324FC]/20 transition-all duration-300"
-                        aria-label="Website"
-                      >
-                        <Globe className="w-3.5 h-3.5" />
-                      </Link>
-                      <Link
-                        href="#"
-                        className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-600 dark:text-white/60 hover:text-white hover:border-[#00E5FF] hover:bg-[#00E5FF] dark:hover:bg-[#00E5FF]/20 transition-all duration-300"
-                        aria-label="Portfolio link"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                      </Link>
-                      <Link
-                        href="#"
-                        className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-600 dark:text-white/60 hover:text-white hover:border-[#00FFA3] hover:bg-[#00FFA3] dark:hover:bg-[#00FFA3]/20 transition-all duration-300"
-                        aria-label="Contact email"
-                      >
-                        <Mail className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Glowing Corner Accent on Hover */}
-              <div
-                className="absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-0 group-hover:opacity-25 transition-opacity duration-700 pointer-events-none"
-                style={{ backgroundColor: member.color }}
-              />
-            </motion.div>
+            <LeadershipCard key={member.id} member={member} idx={idx} />
           ))}
         </div>
 

@@ -211,12 +211,13 @@ export default function ContactClient() {
           services: selectedServices,
           budget: budget,
           details: enrichedDetails,
+          source: "contact",
         }),
       });
 
       const data = await res.json();
 
-      if (!res.ok || data.error) {
+      if (!res.ok || data.received !== true) {
         throw new Error(data.error || "Failed to transmit message. Please try again.");
       }
 
@@ -299,14 +300,14 @@ export default function ContactClient() {
 
                   <div className="space-y-3 max-w-md">
                     <span className="font-heading text-[14px] tracking-[0.3em] uppercase text-[#6324FC] font-semibold">
-                      Status: Transmitted & Logged
+                      Status: Inquiry received
                     </span>
                     <h2 className="font-heading text-4xl sm:text-5xl tracking-tight capitalize">
-                      Transmission <br />
+                      Inquiry <br />
                       <span className="text-[#6324FC] italic">Confirmed.</span>
                     </h2>
                     <p className="font-sans font-light text-primary/70 text-sm sm:text-base leading-relaxed">
-                      Thank you, <strong className="text-primary font-medium">{name}</strong>. Our partner engineers and strategists have received your brief. We will review your objective and respond via <strong className="text-primary font-medium">{email}</strong> within 6 business hours.
+                      Thank you, <strong className="text-primary font-medium">{name}</strong>. We saved your brief for our team. We will review your objective and respond via <strong className="text-primary font-medium">{email}</strong> within 6 business hours.
                     </p>
                   </div>
 
@@ -378,42 +379,55 @@ export default function ContactClient() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                       <div className="space-y-2">
-                        <label className="text-[11px] font-heading uppercase tracking-wider text-primary/60">
-                          Full Name <span className="text-[#6324FC]">*</span>
+                        <label htmlFor="contact-name" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
+                          Full Name <span aria-hidden="true" className="text-[#6324FC]">*</span>
                         </label>
                         <div className="relative">
                           <input
+                            id="contact-name"
                             type="text"
                             required
                             value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            onChange={(e) => {
+                              setName(e.target.value);
+                              if (errorMessage) setErrorMessage(null);
+                            }}
                             placeholder="John Visionary"
+                            aria-invalid={!!errorMessage && !name.trim()}
+                            aria-describedby={errorMessage ? "contact-form-error" : undefined}
                             className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[11px] font-heading uppercase tracking-wider text-primary/60">
-                          Work Email <span className="text-[#6324FC]">*</span>
+                        <label htmlFor="contact-email" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
+                          Work Email <span aria-hidden="true" className="text-[#6324FC]">*</span>
                         </label>
                         <div className="relative">
                           <input
+                            id="contact-email"
                             type="email"
                             required
                             value={email}
-                            onChange={(e) => setEmail(e.target.value)}
+                            onChange={(e) => {
+                              setEmail(e.target.value);
+                              if (errorMessage) setErrorMessage(null);
+                            }}
                             placeholder="john@enterprise.com"
+                            aria-invalid={!!errorMessage && (!email.trim() || !email.includes("@"))}
+                            aria-describedby={errorMessage ? "contact-form-error" : undefined}
                             className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[11px] font-heading uppercase tracking-wider text-primary/60">
+                        <label htmlFor="contact-company" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
                           Company / Organization
                         </label>
                         <input
+                          id="contact-company"
                           type="text"
                           value={company}
                           onChange={(e) => setCompany(e.target.value)}
@@ -423,10 +437,11 @@ export default function ContactClient() {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-[11px] font-heading uppercase tracking-wider text-primary/60">
+                        <label htmlFor="contact-phone" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
                           WhatsApp / Phone (Optional)
                         </label>
                         <input
+                          id="contact-phone"
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
@@ -497,7 +512,7 @@ export default function ContactClient() {
                   {/* Step 5: Vision & Scope Details */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
+                      <label htmlFor="contact-details" className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2 cursor-pointer">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
                         05. Project Objective & Vision
                       </label>
@@ -507,11 +522,17 @@ export default function ContactClient() {
                     </div>
 
                     <textarea
+                      id="contact-details"
                       rows={4}
                       required
                       value={details}
-                      onChange={(e) => setDetails(e.target.value)}
+                      onChange={(e) => {
+                        setDetails(e.target.value);
+                        if (errorMessage) setErrorMessage(null);
+                      }}
                       placeholder="Briefly describe your objectives, existing architecture, target timeline, and primary technical challenges..."
+                      aria-invalid={!!errorMessage && details.trim().length < 10}
+                      aria-describedby={errorMessage ? "contact-form-error" : undefined}
                       className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] focus:ring-1 focus:ring-[#6324FC] transition-all resize-none leading-relaxed"
                     />
                   </div>
@@ -519,6 +540,9 @@ export default function ContactClient() {
                   {/* Error Notification */}
                   {errorMessage && (
                     <motion.div
+                      id="contact-form-error"
+                      role="alert"
+                      aria-live="assertive"
                       initial={{ opacity: 0, y: -8 }}
                       animate={{ opacity: 1, y: 0 }}
                       className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-[14px] font-heading tracking-wide text-center"
@@ -596,11 +620,16 @@ export default function ContactClient() {
                   </div>
 
                   <button
+                    type="button"
                     onClick={handleCopyEmail}
-                    title="Copy email to clipboard"
+                    aria-label={copiedEmail ? "Email address copied to clipboard" : "Copy email to clipboard"}
+                    title={copiedEmail ? "Copied!" : "Copy email to clipboard"}
                     className="p-2.5 rounded-xl border border-black/10 dark:border-white/10 hover:border-[#6324FC] hover:text-[#6324FC] text-primary/60 transition-all cursor-pointer shrink-0"
                   >
-                    {copiedEmail ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
+                    {copiedEmail ? <Check className="w-4 h-4 text-green-500" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                    <span className="sr-only" aria-live="polite">
+                      {copiedEmail ? "Email address copied to clipboard" : ""}
+                    </span>
                   </button>
                 </div>
 

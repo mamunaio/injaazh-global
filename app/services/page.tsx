@@ -89,7 +89,7 @@ export default function ServicesPage() {
                   "@type": "Organization",
                   "name": "INJAAZH",
                   "url": "https://injaazh.com",
-                  "logo": "https://injaazh.com/favicon.ico",
+                  "logo": "https://injaazh.com/assets/logo.webp",
                 },
                 "serviceType": "Full-Cycle Digital Engineering & Architectural Consulting",
                 "areaServed": "Worldwide",

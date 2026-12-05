@@ -22,7 +22,6 @@ export const BASE_PROJECT_VIEWS: Record<string, number> = {
   "virtua-assistant": 4300,
   "jobnin": 4100,
   "trader-sme": 3900,
-  "blockvon": 3700,
   "cleaning-depot": 3500,
   "gadget-star": 3400,
   "cn-construction": 3200,
@@ -42,10 +41,6 @@ export const BASE_PROJECT_VIEWS: Record<string, number> = {
   "str-assistance": 1870,
   "hexazn": 1820,
   "hostorient": 1780,
-  "abc-computers": 1740,
-  "egp-btc": 1690,
-  "chowdhurani-ayurveda": 1650,
-  "ss-construction": 1610,
   "refab-solution": 1580,
   "prime-ifs": 1540,
 };

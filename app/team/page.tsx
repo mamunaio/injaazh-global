@@ -27,7 +27,7 @@ export default function TeamPage() {
       "@type": "Organization",
       "name": "Injaazh",
       "url": "https://injaazh.com",
-      "logo": "https://injaazh.com/logo.png"
+      "logo": "https://injaazh.com/assets/logo.webp"
     }
   };
 

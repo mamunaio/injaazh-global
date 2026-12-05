@@ -196,8 +196,8 @@ export default function BusinessIntelligencePage() {
             className="relative aspect-square rounded-[3rem] overflow-hidden border border-white/10 group"
           >
             <Image
-              src="/assets/scalia_app_final.webp"
-              alt="Business Intelligence Visual"
+              src="/assets/work-preview-placeholder.webp"
+              alt=""
               fill
               className="object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-1000"
             />

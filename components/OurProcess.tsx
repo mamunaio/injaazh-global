@@ -1,10 +1,7 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Hexagon,
   Layers,
@@ -17,8 +14,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useCardSpotlight } from "./ui/CardSpotlight";
 
 const steps = [
   {
@@ -50,12 +46,12 @@ const steps = [
       "Conversion-engineered responsive UX for desktop, tablet & mobile",
     ],
     tags: ["DESIGN SYSTEMS", "UI/UX ARCHITECTURE", "CONVERSION PSYCHOLOGY"],
-    accentColor: "#00E5FF",
+    accentColor: "#8B5CF6",
     previewType: "design",
   },
   {
     id: "03",
-    phase: "PHASE 03 // 3-4 WEEKS",
+    phase: "PHASE 03 // 4-8 WEEKS",
     title: "NEXT.JS CORE ENGINEERING",
     subtitle: "Edge Runtime Infrastructure & Sub-Second Latency",
     icon: Cpu,
@@ -71,7 +67,7 @@ const steps = [
   },
   {
     id: "04",
-    phase: "PHASE 04 // CONTINUOUS",
+    phase: "PHASE 04 // ONGOING",
     title: "SCALE, DOMINATE & EXPAND",
     subtitle: "Programmatic Growth & Algorithmic Search Dominance",
     icon: Zap,
@@ -82,65 +78,103 @@ const steps = [
       "Programmatic SEO expansion & international keyword dominance",
     ],
     tags: ["TECHNICAL SEO", "SCHEMA NETWORKS", "CONVERSION RATE OPT."],
-    accentColor: "#00E5FF",
+    accentColor: "#8B5CF6",
     previewType: "growth",
   },
 ];
 
-function CardPreview({ type }: { type: string }) {
+/**
+ * Editorial Engineering Technical Evidence Area
+ * Replaces nested-card SaaS dashboard with a refined, borderless architectural specification panel.
+ */
+function TechnicalEvidencePanel({ type }: { type: string }) {
   if (type === "audit") {
     return (
-      <div className="w-full h-full p-5 sm:p-6 rounded-2xl bg-[#F8F8FA] dark:bg-[#08080C] border border-[#E8E8EE] dark:border-white/[0.06] flex flex-col justify-between">
-        <div className="flex items-center justify-between border-b border-[#E8E8EE] dark:border-white/[0.06] pb-3">
-          <div className="flex items-center gap-2">
-            <Gauge className="w-4 h-4 text-emerald-400" />
-            <span className="font-mono text-[12px] font-semibold text-neutral-900 dark:text-white/90">
-              LIGHTHOUSE PERFORMANCE
-            </span>
+      <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between">
+        {/* Header Row */}
+        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+              <Gauge className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
+                LIGHTHOUSE PERFORMANCE
+              </span>
+              <span className="font-mono text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
+                Core Web Vitals Spec
+              </span>
+            </div>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[12px] font-bold">
-            PASSED 100/100
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            100/100 PASSED
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 my-4">
-          <div className="p-3 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 block mb-0.5">
+        {/* 4-Metric Clean Editorial Specification Grid (Borderless, Hairline Separated) */}
+        <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.06] my-4 border-y border-black/[0.06] dark:border-white/[0.06]">
+          <div className="p-3 sm:p-3.5">
+            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
               FIRST CONTENTFUL PAINT
             </span>
-            <span className="font-heading text-xl text-neutral-900 dark:text-white font-bold">
-              0.4<span className="text-xs text-emerald-400">s</span>
-            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                0.4
+              </span>
+              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">s</span>
+              <span className="ml-auto text-[10px] font-mono text-neutral-400 dark:text-white/30">p99</span>
+            </div>
           </div>
-          <div className="p-3 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 block mb-0.5">
+
+          <div className="p-3 sm:p-3.5">
+            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
               TIME TO FIRST BYTE
             </span>
-            <span className="font-heading text-xl text-neutral-900 dark:text-white font-bold">
-              38<span className="text-xs text-emerald-400">ms</span>
-            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                38
+              </span>
+              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">ms</span>
+              <span className="ml-auto text-[10px] font-mono text-neutral-400 dark:text-white/30">Edge</span>
+            </div>
           </div>
-          <div className="p-3 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 block mb-0.5">
+
+          <div className="p-3 sm:p-3.5">
+            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
               CUMULATIVE LAYOUT SHIFT
             </span>
-            <span className="font-heading text-xl text-neutral-900 dark:text-white font-bold">
-              0.00
-            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                0.00
+              </span>
+              <span className="ml-auto text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Zero Shift</span>
+            </div>
           </div>
-          <div className="p-3 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 block mb-0.5">
+
+          <div className="p-3 sm:p-3.5">
+            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
               TOTAL BLOCKING TIME
             </span>
-            <span className="font-heading text-xl text-neutral-900 dark:text-white font-bold">
-              0<span className="text-xs text-emerald-400">ms</span>
-            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                0
+              </span>
+              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">ms</span>
+              <span className="ml-auto text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Instant</span>
+            </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2.5 border-t border-[#E8E8EE] dark:border-white/[0.05] text-[12px] font-mono text-neutral-500 dark:text-white/50">
-          <span>Security Audit: Grade A+</span>
-          <span className="text-emerald-400">0 Vulnerabilities</span>
+        {/* Footer Audit Governance */}
+        <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-neutral-500 dark:text-white/50">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Security Audit: Grade A+
+          </span>
+          <span className="font-medium text-emerald-600 dark:text-emerald-400">
+            0 Vulnerabilities
+          </span>
         </div>
       </div>
     );
@@ -148,42 +182,67 @@ function CardPreview({ type }: { type: string }) {
 
   if (type === "design") {
     return (
-      <div className="w-full h-full p-5 sm:p-6 rounded-2xl bg-[#F8F8FA] dark:bg-[#08080C] border border-[#E8E8EE] dark:border-white/[0.06] flex flex-col justify-between">
-        <div className="flex items-center justify-between border-b border-[#E8E8EE] dark:border-white/[0.06] pb-3">
-          <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#00E5FF]" />
-            <span className="font-mono text-[12px] font-semibold text-neutral-900 dark:text-white/90">
-              GLOBAL TOKEN SYSTEM
-            </span>
+      <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between">
+        {/* Header Row */}
+        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-lg bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 flex items-center justify-center">
+              <Layers className="w-3.5 h-3.5 text-[#8B5CF6]" />
+            </div>
+            <div>
+              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
+                GLOBAL TOKEN ARCHITECTURE
+              </span>
+              <span className="font-mono text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
+                Design System Specification
+              </span>
+            </div>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/20 text-[#00E5FF] font-mono text-[12px] font-bold">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 text-[#8B5CF6] font-mono text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
             FIGMA // 60 FPS
           </span>
         </div>
 
-        <div className="my-4 space-y-2.5">
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[14px] text-neutral-700 dark:text-white/70">Palette Tokens</span>
-            <div className="flex gap-1.5">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#6324FC] ring-1 ring-white/20" />
-              <span className="w-3.5 h-3.5 rounded-full bg-[#00E5FF] ring-1 ring-white/20" />
-              <span className="w-3.5 h-3.5 rounded-full bg-[#FF2D55] ring-1 ring-white/20" />
-              <span className="w-3.5 h-3.5 rounded-full bg-[#0E0E14] ring-1 ring-white/20" />
+        {/* Technical Token Rows (Clean, Hairline Separated) */}
+        <div className="my-4 divide-y divide-black/[0.06] dark:divide-white/[0.06] border-y border-black/[0.06] dark:border-white/[0.06]">
+          <div className="py-2.5 flex items-center justify-between">
+            <span className="font-mono text-[12px] text-neutral-600 dark:text-white/60">Palette Tokens</span>
+            <div className="flex items-center gap-2">
+              <div className="flex -space-x-1">
+                <span className="w-4 h-4 rounded-full bg-[#6324FC] ring-2 ring-white dark:ring-[#0B0B11]" title="Primary Purple (#6324FC)" />
+                <span className="w-4 h-4 rounded-full bg-[#8B5CF6] ring-2 ring-white dark:ring-[#0B0B11]" title="Secondary Violet (#8B5CF6)" />
+                <span className="w-4 h-4 rounded-full bg-[#00E5FF] ring-2 ring-white dark:ring-[#0B0B11]" title="Cyan Accent (#00E5FF)" />
+                <span className="w-4 h-4 rounded-full bg-[#0E0E14] ring-2 ring-white dark:ring-[#0B0B11]" title="Obsidian Surface (#0E0E14)" />
+              </div>
+              <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40 font-semibold">4 Tokens</span>
             </div>
           </div>
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[14px] text-neutral-700 dark:text-white/70">Typography Scale</span>
-            <span className="font-mono text-[14px] text-[#00E5FF]">Cabinet + JetBrains</span>
+
+          <div className="py-2.5 flex items-center justify-between">
+            <span className="font-mono text-[12px] text-neutral-600 dark:text-white/60">Typography Scale</span>
+            <span className="font-mono text-[12px] font-semibold text-neutral-900 dark:text-white">
+              Cabinet <span className="text-neutral-400 font-normal">+</span> JetBrains Mono
+            </span>
           </div>
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04]">
-            <span className="font-mono text-[14px] text-neutral-700 dark:text-white/70">Responsive Grids</span>
-            <span className="font-mono text-[14px] text-emerald-400">Fluid 12-Column</span>
+
+          <div className="py-2.5 flex items-center justify-between">
+            <span className="font-mono text-[12px] text-neutral-600 dark:text-white/60">Responsive Geometry</span>
+            <span className="font-mono text-[12px] font-semibold text-emerald-600 dark:text-emerald-400">
+              Fluid 12-Column Grid
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-2.5 border-t border-[#E8E8EE] dark:border-white/[0.05] text-[12px] font-mono text-neutral-500 dark:text-white/50">
-          <span>Awwwards Aesthetic Standard</span>
-          <span className="text-[#00E5FF]">Verified Accessible</span>
+        {/* Footer Standard */}
+        <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-neutral-500 dark:text-white/50">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
+            Awwwards Aesthetic Standard
+          </span>
+          <span className="font-medium text-[#8B5CF6]">
+            Verified Accessible (AAA)
+          </span>
         </div>
       </div>
     );
@@ -191,227 +250,207 @@ function CardPreview({ type }: { type: string }) {
 
   if (type === "engineering") {
     return (
-      <div className="w-full h-full p-5 sm:p-6 rounded-2xl bg-[#F8F8FA] dark:bg-[#08080C] border border-[#E8E8EE] dark:border-white/[0.06] flex flex-col justify-between font-mono">
-        <div className="flex items-center justify-between border-b border-[#E8E8EE] dark:border-white/[0.06] pb-3">
-          <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-[#6324FC]" />
-            <span className="text-[11px] font-semibold text-neutral-900 dark:text-white/90">
-              EDGE ARCHITECTURE
-            </span>
+      <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between font-mono">
+        {/* Header Row */}
+        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-6 h-6 rounded-lg bg-[#6324FC]/10 border border-[#6324FC]/20 flex items-center justify-center">
+              <Terminal className="w-3.5 h-3.5 text-[#6324FC] dark:text-[#8B5CF6]" />
+            </div>
+            <div>
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
+                EDGE RUNTIME TELEMETRY
+              </span>
+              <span className="text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
+                Serverless Manifest
+              </span>
+            </div>
           </div>
-          <span className="px-2.5 py-0.5 rounded-full bg-[#6324FC]/20 border border-[#6324FC]/30 text-[#00E5FF] text-[12px] font-bold">
-            NEXT.JS 15
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/20 text-[#6324FC] dark:text-[#8B5CF6] text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#8B5CF6]" />
+            NEXT.JS 15 APP ROUTER
           </span>
         </div>
 
-        <div className="my-3 p-3 rounded-xl bg-[#EFEFF4] dark:bg-black/60 border border-[#E2E2E8] dark:border-white/5 text-[12px] leading-relaxed text-neutral-800 dark:text-white/80 overflow-hidden">
-          <div className="text-neutral-500 dark:text-white/40 mb-0.5">// Edge SSR Runtime</div>
+        {/* Clean Syntax Manifest */}
+        <div className="my-3 p-3.5 rounded-xl bg-white dark:bg-[#07070A] border border-black/[0.06] dark:border-white/[0.06] text-[11px] leading-relaxed text-neutral-800 dark:text-neutral-200">
+          <div className="text-neutral-400 dark:text-neutral-500 mb-1">{"// Edge SSR Middleware & Cache Header"}</div>
           <div>
-            <span className="text-purple-400">export const</span> runtime ={" "}
-            <span className="text-emerald-400">&apos;edge&apos;</span>;
+            <span className="text-[#6324FC] dark:text-[#A78BFA] font-semibold">export const</span> runtime ={" "}
+            <span className="text-emerald-600 dark:text-emerald-400">&apos;edge&apos;</span>;
           </div>
           <div>
-            <span className="text-purple-400">export async function</span>{" "}
-            <span className="text-cyan-400">GET</span>() &#123;
+            <span className="text-[#6324FC] dark:text-[#A78BFA] font-semibold">export async function</span>{" "}
+            <span className="text-[#6324FC] dark:text-[#00E5FF]">GET</span>() &#123;
           </div>
           <div className="pl-4">
-            <span className="text-purple-400">return</span> Response.json(&#123;{" "}
-            <span className="text-cyan-400">ttfb</span>:{" "}
-            <span className="text-emerald-400">&apos;38ms&apos;</span>,{" "}
-            <span className="text-cyan-400">cache</span>:{" "}
-            <span className="text-emerald-400">&apos;HIT&apos;</span> &#125;);
+            <span className="text-[#6324FC] dark:text-[#A78BFA] font-semibold">return</span> Response.json(&#123;{" "}
+            <span className="text-[#6324FC] dark:text-[#00E5FF]">ttfb</span>:{" "}
+            <span className="text-emerald-600 dark:text-emerald-400">&apos;38ms&apos;</span>,{" "}
+            <span className="text-[#6324FC] dark:text-[#00E5FF]">cache</span>:{" "}
+            <span className="text-emerald-600 dark:text-emerald-400">&apos;HIT&apos;</span> &#125;);
           </div>
           <div>&#125;</div>
         </div>
 
-        <div className="flex items-center justify-between pt-2.5 border-t border-[#E8E8EE] dark:border-white/[0.05] text-[12px] text-neutral-500 dark:text-white/50">
-          <span>Global CDN: 300+ PoPs</span>
-          <span className="text-emerald-400">99.99% Uptime</span>
+        {/* Footer Standard */}
+        <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/[0.06] text-[11px] text-neutral-500 dark:text-white/50">
+          <span className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            Global Edge CDN: 300+ PoPs
+          </span>
+          <span className="font-medium text-emerald-600 dark:text-emerald-400">
+            99.99% SLA Uptime
+          </span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full p-5 sm:p-6 rounded-2xl bg-[#F8F8FA] dark:bg-[#08080C] border border-[#E8E8EE] dark:border-white/[0.06] flex flex-col justify-between">
-      <div className="flex items-center justify-between border-b border-[#E8E8EE] dark:border-white/[0.06] pb-3">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-emerald-400" />
-          <span className="font-mono text-[12px] font-semibold text-neutral-900 dark:text-white/90">
-            SEARCH DOMINANCE TELEMETRY
-          </span>
+    <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between">
+      {/* Header Row */}
+      <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
+        <div className="flex items-center gap-2.5">
+          <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
+            <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div>
+            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
+              SEARCH DOMINANCE TELEMETRY
+            </span>
+            <span className="font-mono text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
+              Algorithmic Growth Engine
+            </span>
+          </div>
         </div>
-        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[12px] font-bold">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-bold">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
           GEO & AEO OPTIMIZED
         </span>
       </div>
 
-      <div className="my-4 space-y-2.5">
-        <div className="p-3 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04] flex items-center justify-between">
+      {/* 2 Prominent Metric Rows (Clean & High Contrast) */}
+      <div className="my-4 divide-y divide-black/[0.06] dark:divide-white/[0.06] border-y border-black/[0.06] dark:border-white/[0.06]">
+        <div className="py-3 flex items-center justify-between">
           <div>
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 block">
+            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-0.5">
               ORGANIC TRAFFIC SCALE
             </span>
-            <span className="font-heading text-xl text-neutral-900 dark:text-white font-bold">
-              +340<span className="text-xs text-emerald-400">%</span>
-            </span>
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-3xl font-bold text-neutral-900 dark:text-white tracking-tight">
+                +340
+              </span>
+              <span className="font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">%</span>
+            </div>
           </div>
-          <span className="font-mono text-[12px] text-emerald-400 font-bold px-2 py-0.5 rounded bg-emerald-500/10">
+          <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
             COMPOUNDING
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-white dark:bg-white/[0.02] border border-[#E2E2E8] dark:border-white/[0.04] flex items-center justify-between">
+        <div className="py-3 flex items-center justify-between">
           <div>
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/40 block">
+            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-0.5">
               COMPETITIVE SERP RANKINGS
             </span>
-            <span className="font-heading text-lg text-neutral-900 dark:text-white font-bold">
+            <span className="font-heading text-xl font-bold text-neutral-900 dark:text-white tracking-tight">
               Top 3 Dominance
             </span>
           </div>
-          <span className="font-mono text-[14px] text-[#00E5FF]">High Intent</span>
+          <span className="font-mono text-[11px] text-[#6324FC] dark:text-[#8B5CF6] px-2 py-1 rounded bg-[#6324FC]/10 border border-[#6324FC]/20 font-semibold">
+            High Intent
+          </span>
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-2.5 border-t border-[#E8E8EE] dark:border-white/[0.05] text-[12px] font-mono text-neutral-500 dark:text-white/50">
-        <span>Rich Snippet Silos: Active</span>
-        <span className="text-emerald-400">Zero Technical Debt</span>
+      {/* Footer Standard */}
+      <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-neutral-500 dark:text-white/50">
+        <span className="flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          Rich Snippet Silos: Active
+        </span>
+        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+          Zero Technical Debt
+        </span>
       </div>
     </div>
   );
 }
 
+function DeckCardInner({
+  step,
+  children,
+}: {
+  step: (typeof steps)[0];
+  children: React.ReactNode;
+}) {
+  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
+    useCardSpotlight(step.accentColor);
+
+  return (
+    <div
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+      className="deck-card-inner relative w-full rounded-3xl bg-white dark:bg-[#0B0B11] border border-[#E5E5EB] dark:border-white/[0.08] p-6 sm:p-8 lg:p-8 xl:p-10 shadow-[0_16px_50px_-8px_rgba(0,0,0,0.09),0_2px_8px_rgba(0,0,0,0.03)] dark:shadow-[0_25px_65px_-15px_rgba(0,0,0,0.95)] transition-colors duration-500 overflow-hidden group origin-top"
+      style={hoverStyle}
+    >
+      <SpotlightOverlay />
+      <AmbientGlow />
+      <CornerBrackets />
+      {children}
+    </div>
+  );
+}
+
 export default function OurProcess() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [activeStep, setActiveStep] = useState(0);
   const { openModal } = useProjectModal();
 
-  useGSAP(
-    () => {
-      const cards = cardsRef.current.filter((c): c is HTMLDivElement => c !== null);
-      if (cards.length < 4 || !stageRef.current) return;
+  // Active step observer for the sticky left-hand telemetry tracker
+  useEffect(() => {
+    const cards = cardRefs.current;
+    if (typeof window === "undefined" || !("IntersectionObserver" in window)) return;
 
-      // Card 0 starts in normal view at y: 0
-      // Cards 1, 2, 3 start below the stage at yPercent: 120, opacity: 0
-      gsap.set(cards.slice(1), { yPercent: 125, opacity: 0 });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const index = Number(entry.target.getAttribute("data-step-index"));
+            if (!isNaN(index)) {
+              setActiveStep(index);
+            }
+          }
+        });
+      },
+      {
+        rootMargin: "-25% 0px -40% 0px",
+        threshold: 0.15,
+      },
+    );
 
-      // Build a unified, scrubbed GSAP timeline inside the pinned stage
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: stageRef.current,
-          start: "top top+=100",
-          end: "+=1300",
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-        },
-      });
+    cards.forEach((card) => {
+      if (card) observer.observe(card);
+    });
 
-      // --- SEQUENCE 1: Card 01 enters over Card 00 ---
-      tl.to(cards[1], {
-        yPercent: 0,
-        y: 26,
-        opacity: 1,
-        duration: 1,
-        ease: "power2.out",
-      }, 0)
-        .to(cards[0].querySelector(".deck-card-inner"), {
-          scale: 0.95,
-          transformOrigin: "top center",
-          duration: 1,
-          ease: "power2.out",
-        }, 0)
-        .to(cards[0].querySelector(".deck-card-overlay"), {
-          opacity: 0.35,
-          duration: 1,
-          ease: "power2.out",
-        }, 0);
+    return () => observer.disconnect();
+  }, []);
 
-      // --- SEQUENCE 2: Card 02 enters over Card 01 ---
-      tl.to(cards[2], {
-        yPercent: 0,
-        y: 52,
-        opacity: 1,
-        duration: 1,
-        ease: "power2.out",
-      }, 1)
-        .to(cards[1].querySelector(".deck-card-inner"), {
-          scale: 0.95,
-          transformOrigin: "top center",
-          duration: 1,
-          ease: "power2.out",
-        }, 1)
-        .to(cards[1].querySelector(".deck-card-overlay"), {
-          opacity: 0.35,
-          duration: 1,
-          ease: "power2.out",
-        }, 1)
-        .to(cards[0].querySelector(".deck-card-inner"), {
-          scale: 0.91,
-          transformOrigin: "top center",
-          duration: 1,
-          ease: "power2.out",
-        }, 1)
-        .to(cards[0].querySelector(".deck-card-overlay"), {
-          opacity: 0.60,
-          duration: 1,
-          ease: "power2.out",
-        }, 1);
-
-      // --- SEQUENCE 3: Card 03 (LAST CARD) enters smoothly over Card 02 ---
-      tl.to(cards[3], {
-        yPercent: 0,
-        y: 78,
-        opacity: 1,
-        duration: 1,
-        ease: "power2.out",
-      }, 2)
-        .to(cards[2].querySelector(".deck-card-inner"), {
-          scale: 0.95,
-          transformOrigin: "top center",
-          duration: 1,
-          ease: "power2.out",
-        }, 2)
-        .to(cards[2].querySelector(".deck-card-overlay"), {
-          opacity: 0.35,
-          duration: 1,
-          ease: "power2.out",
-        }, 2)
-        .to(cards[1].querySelector(".deck-card-inner"), {
-          scale: 0.91,
-          transformOrigin: "top center",
-          duration: 1,
-          ease: "power2.out",
-        }, 2)
-        .to(cards[1].querySelector(".deck-card-overlay"), {
-          opacity: 0.60,
-          duration: 1,
-          ease: "power2.out",
-        }, 2)
-        .to(cards[0].querySelector(".deck-card-inner"), {
-          scale: 0.88,
-          transformOrigin: "top center",
-          duration: 1,
-          ease: "power2.out",
-        }, 2)
-        .to(cards[0].querySelector(".deck-card-overlay"), {
-          opacity: 0.75,
-          duration: 1,
-          ease: "power2.out",
-        }, 2);
-
-      // --- SEQUENCE 4: Compact buffer pause before smooth unpinning ---
-      tl.to({}, { duration: 0.2 });
-    },
-    { scope: containerRef },
-  );
+  const scrollToStep = (idx: number) => {
+    const target = cardRefs.current[idx];
+    if (target) {
+      const yOffset = -110;
+      const y = target.getBoundingClientRect().top + window.scrollY + yOffset;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  };
 
   return (
     <section
-      ref={containerRef}
-      className="relative w-full bg-[#F5F5F0] dark:bg-[#060608] text-neutral-900 dark:text-white overflow-hidden"
+      id="methodology"
+      className="relative w-full bg-[#F8F8F6] dark:bg-[#060608] text-neutral-900 dark:text-white transition-colors duration-500 py-24 md:py-32"
     >
       {/* Background Ambience & Fine Architectural Grid */}
       <div className="absolute inset-0 pointer-events-none opacity-20">
@@ -422,178 +461,251 @@ export default function OurProcess() {
             backgroundSize: "48px 48px",
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#F5F5F0] via-transparent to-[#F5F5F0] dark:from-[#060608] dark:via-transparent dark:to-[#060608]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#F8F8F6] via-transparent to-[#F8F8F6] dark:from-[#060608] dark:via-transparent dark:to-[#060608]" />
       </div>
 
-      <div className="absolute top-1/4 -left-40 w-[600px] h-[600px] bg-[#6324FC]/10 blur-[180px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-40 w-[600px] h-[600px] bg-[#00E5FF]/5 blur-[180px] rounded-full pointer-events-none" />
-
-      {/* Section Header */}
-      <div className="max-w-[1300px] mx-auto px-6 lg:px-12 pt-24 md:pt-32 pb-12 relative z-10">
-        <div className="max-w-3xl">
-          <div className="flex items-center gap-4 mb-6">
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: 48 }}
-              viewport={{ once: true }}
-              className="h-[1px] bg-[#6324FC]"
-            />
-            <span className="font-mono text-[14px] md:text-sm tracking-[0.5em] text-[#6324FC] uppercase font-semibold">
-              OUR METHODOLOGY // 04-STEP SYSTEM
-            </span>
-          </div>
-
-          <h2 className="sr-only">
-            Our Digital Agency Process: Strategy, Web Design, Next.js Engineering, and SEO Growth
-          </h2>
-          <div
-            aria-hidden="true"
-            className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-neutral-900 dark:text-white mb-6"
-          >
-            The Architecture <br />
-            <span className="inline-block italic text-[#6324FC] mr-4">
-              Of
-            </span>
-            {" "}
-            <span className="inline-block stroke-text opacity-90">
-              Dominance.
-            </span>
-          </div>
-
-          <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-base sm:text-lg border-l-2 border-[#6324FC]/40 pl-6 leading-relaxed mb-8">
-            We don&apos;t just build websites. We engineer high-performance digital ecosystems — designed to capture market share, outrank competitors in Google search, and dominate every channel your enterprise clients use to find you.
-          </p>
-
-          <motion.button
-            onClick={() => openModal()}
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 w-fit hover:shadow-[0_0_30px_rgba(99,36,252,0.4)] isolate"
-          >
-            <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-              <div className="w-[160%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-            </div>
-            <div className="relative w-full h-full px-7 py-3.5 rounded-full bg-white dark:bg-[#060608] flex items-center justify-center gap-3 z-10">
-              <span className="font-heading text-[14px] tracking-widest text-neutral-900 dark:text-white uppercase font-bold">
-                INITIATE YOUR BLUEPRINT
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-[#00E5FF] group-hover:translate-x-1 transition-transform" />
-            </div>
-          </motion.button>
-        </div>
+      {/* Overflow container ONLY for ambient background glows (allows sticky children to track viewport window) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-1/4 -left-40 w-[600px] h-[600px] bg-[#6324FC]/10 blur-[180px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-1/4 -right-40 w-[600px] h-[600px] bg-[#8B5CF6]/5 blur-[180px] rounded-full pointer-events-none" />
       </div>
 
-      {/* Pinned Card Deck Stage */}
-      <div
-        ref={stageRef}
-        className="max-w-[1300px] mx-auto px-4 sm:px-6 lg:px-12 relative min-h-[500px] md:h-[500px] pb-0 mb-0"
-      >
-        {steps.map((step, idx) => (
-          <div
-            key={step.id}
-            ref={(el) => {
-              cardsRef.current[idx] = el;
-            }}
-            className="deck-card absolute top-0 left-4 right-4 sm:left-6 sm:right-6 lg:left-12 lg:right-12"
-            style={{ zIndex: idx + 10 }}
-          >
-            <div className="deck-card-inner relative w-full rounded-3xl bg-white dark:bg-[#0B0B11]/98 backdrop-blur-2xl border border-[#E4E4EB] dark:border-white/[0.1] hover:border-[#6324FC]/30 dark:hover:border-white/20 p-6 sm:p-9 lg:p-11 shadow-[0_-6px_20px_-6px_rgba(20,20,40,0.06),0_10px_30px_-10px_rgba(20,20,40,0.05)] dark:shadow-[0_-20px_50px_-15px_rgba(0,0,0,0.95)] transition-colors duration-500 overflow-hidden group origin-top">
-              {/* Dynamic Darkening Overlay for Progressive Depth */}
-              <div className="deck-card-overlay absolute inset-0 bg-neutral-900/20 dark:bg-[#060608] opacity-0 pointer-events-none rounded-3xl z-30 transition-opacity" />
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
-              {/* Top Edge Ambient Highlight */}
-              <div
-                className="absolute top-0 left-0 right-0 h-[1px] pointer-events-none z-20"
-                style={{
-                  background: `linear-gradient(90deg, transparent, ${step.accentColor}, transparent)`,
-                }}
-              />
-
-              {/* Corner Ambient Glow */}
-              <div
-                className="absolute -top-24 -right-24 w-60 h-60 rounded-full blur-3xl opacity-20 pointer-events-none transition-opacity duration-500 group-hover:opacity-40"
-                style={{ backgroundColor: step.accentColor }}
-              />
-
-              {/* Large Faded Background Number */}
-              <div className="absolute top-3 right-5 sm:right-9 font-heading text-[5.5rem] sm:text-[7.5rem] lg:text-[9rem] leading-none text-black/[0.04] group-hover:text-black/[0.07] dark:text-white/[0.03] dark:group-hover:text-white/[0.06] transition-colors duration-500 select-none pointer-events-none">
-                {step.id}
+          {/* ========================================================= */}
+          {/* LEFT COLUMN: Sticky Brand & Methodology Narrative Anchor  */}
+          {/* ========================================================= */}
+          <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-8">
+            <div className="space-y-6">
+              <div className="flex items-center gap-4">
+                <motion.div
+                  initial={{ width: 0 }}
+                  whileInView={{ width: 48 }}
+                  viewport={{ once: true }}
+                  className="h-[1px] bg-[#6324FC]"
+                />
+                <span className="font-mono text-[13px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold">
+                  OUR METHODOLOGY // 04-STEP SYSTEM
+                </span>
               </div>
 
-              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-                {/* Left Column: Metadata, Description & Deliverables */}
-                <div className="lg:col-span-7 flex flex-col justify-between">
-                  <div>
-                    {/* Phase Badge & Step Count */}
-                    <div className="flex items-center gap-3 mb-4">
-                      <span
-                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F2FF] dark:bg-white/[0.04] border border-[#E4E0F5] dark:border-white/[0.08] font-mono text-[12px] tracking-wider uppercase font-semibold"
-                        style={{ color: step.accentColor }}
-                      >
+              <h2 className="sr-only">
+                Our Digital Agency Process: Strategy, Web Design, Next.js Engineering, and SEO Growth
+              </h2>
+              <div
+                aria-hidden="true"
+                className="font-heading text-4xl sm:text-5xl lg:text-6xl leading-[0.9] tracking-tighter text-neutral-900 dark:text-white"
+              >
+                The Architecture <br />
+                <span className="inline-block italic text-[#6324FC] mr-3">
+                  Of
+                </span>
+                <span className="inline-block stroke-text opacity-90">
+                  Dominance.
+                </span>
+              </div>
+
+              <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-base sm:text-lg border-l-2 border-[#6324FC]/40 pl-6 leading-relaxed">
+                We don&apos;t just build websites. We engineer high-performance digital ecosystems — designed to capture market share, outrank competitors in Google search, and dominate every channel your enterprise clients use to find you.
+              </p>
+
+              <motion.button
+                onClick={() => openModal()}
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 w-fit hover:shadow-[0_0_30px_rgba(99,36,252,0.4)] isolate"
+              >
+                <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
+                  <div className="w-[160%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#8B5CF6,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
+                </div>
+                <div className="relative w-full h-full px-7 py-3.5 rounded-full bg-white dark:bg-[#060608] flex items-center justify-center gap-3 z-10">
+                  <span className="font-heading text-[14px] tracking-widest text-neutral-900 dark:text-white uppercase font-bold">
+                    INITIATE YOUR BLUEPRINT
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#8B5CF6] group-hover:translate-x-1 transition-transform" />
+                </div>
+              </motion.button>
+            </div>
+
+            {/* Interactive Linear/Stripe-Style Phase Tracker */}
+            <div className="pt-6 border-t border-black/[0.08] dark:border-white/[0.08] space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-mono text-neutral-400 dark:text-white/40 uppercase tracking-widest mb-3">
+                <span>EXECUTION PIPELINE</span>
+                <span>PHASE {steps[activeStep].id} OF 04</span>
+              </div>
+
+              <div className="space-y-2">
+                {steps.map((step, idx) => {
+                  const isActive = activeStep === idx;
+                  return (
+                    <button
+                      key={step.id}
+                      onClick={() => scrollToStep(idx)}
+                      type="button"
+                      className={`w-full text-left p-3.5 rounded-2xl border transition-all duration-300 flex items-center justify-between group cursor-pointer ${
+                        isActive
+                          ? "bg-white dark:bg-white/[0.05] border-[#6324FC]/40 dark:border-white/20 shadow-md shadow-[#6324FC]/5"
+                          : "bg-transparent border-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.02]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5">
                         <span
-                          className="w-1.5 h-1.5 rounded-full animate-pulse"
-                          style={{ backgroundColor: step.accentColor }}
-                        />
-                        {step.phase}
-                      </span>
-                      <span className="font-mono text-[14px] text-neutral-500 dark:text-white/40 tracking-widest font-semibold">
-                        STEP {step.id} / 04
-                      </span>
+                          className={`font-mono text-xs font-bold px-2 py-0.5 rounded transition-colors ${
+                            isActive
+                              ? "bg-[#6324FC] text-white"
+                              : "bg-neutral-200 dark:bg-white/10 text-neutral-600 dark:text-white/60 group-hover:bg-[#6324FC]/20 group-hover:text-[#6324FC]"
+                          }`}
+                        >
+                          {step.id}
+                        </span>
+                        <div>
+                          <span
+                            className={`font-heading text-sm font-bold block leading-tight transition-colors ${
+                              isActive
+                                ? "text-neutral-900 dark:text-white"
+                                : "text-neutral-600 dark:text-white/60 group-hover:text-neutral-900 dark:group-hover:text-white"
+                            }`}
+                          >
+                            {step.title}
+                          </span>
+                          <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40 block mt-0.5">
+                            {step.phase.split("//")[1]?.trim() || step.phase}
+                          </span>
+                        </div>
+                      </div>
+
+                      {isActive && (
+                        <span className="flex h-2.5 w-2.5 relative shrink-0">
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6324FC] opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#6324FC]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* ========================================================= */}
+          {/* RIGHT COLUMN: The 4 Enterprise Phase Cards (Stacked Deck)  */}
+          {/* ========================================================= */}
+          <div className="lg:col-span-7 space-y-8 lg:space-y-12">
+            {steps.map((step, idx) => (
+              <div
+                key={step.id}
+                ref={(el) => {
+                  cardRefs.current[idx] = el;
+                }}
+                data-step-index={idx}
+                className="deck-card lg:sticky transition-all duration-300"
+                style={{
+                  top: `calc(96px + ${idx * 20}px)`,
+                  zIndex: idx + 10,
+                }}
+              >
+                <DeckCardInner step={step}>
+                  {/* Top Edge Ambient Highlight */}
+                  <div
+                    className="absolute top-0 left-0 right-0 h-[2px] pointer-events-none z-20"
+                    style={{
+                      background: `linear-gradient(90deg, transparent, ${step.accentColor}, transparent)`,
+                    }}
+                  />
+
+                  {/* Large Faded Background Number */}
+                  <div className="absolute top-3 right-5 sm:right-9 font-heading text-[5.5rem] sm:text-[7.5rem] leading-none text-black/[0.03] group-hover:text-black/[0.05] dark:text-white/[0.02] dark:group-hover:text-white/[0.04] transition-colors duration-500 select-none pointer-events-none">
+                    {step.id}
+                  </div>
+
+                  <div className="relative z-10 flex flex-col gap-6">
+                    {/* Top Row: Phase Badge, Step Count & Icon */}
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F4F2FF] dark:bg-white/[0.04] border border-[#E4E0F5] dark:border-white/[0.08] font-mono text-[11px] tracking-wider uppercase font-semibold"
+                          style={{ color: step.accentColor }}
+                        >
+                          <span
+                            className="w-1.5 h-1.5 rounded-full animate-pulse"
+                            style={{ backgroundColor: step.accentColor }}
+                          />
+                          {step.phase}
+                        </span>
+                        <span className="font-mono text-[12px] sm:text-[13px] text-neutral-400 dark:text-white/40 tracking-widest font-semibold">
+                          PHASE {step.id} OF 04
+                        </span>
+                      </div>
+
+                      {/* Step Icon Badge */}
+                      <div
+                        className="w-8 h-8 rounded-xl flex items-center justify-center border"
+                        style={{
+                          backgroundColor: `${step.accentColor}15`,
+                          borderColor: `${step.accentColor}30`,
+                          color: step.accentColor,
+                        }}
+                      >
+                        <step.icon className="w-4 h-4" />
+                      </div>
                     </div>
 
                     {/* Title & Subtitle */}
-                    <h3 className="font-heading text-2xl sm:text-3xl lg:text-4xl text-neutral-900 dark:text-white font-bold tracking-tight mb-2 leading-tight">
-                      {step.title}
-                    </h3>
-                    <div className="font-mono text-[14px] sm:text-sm text-neutral-500 dark:text-white/60 mb-4 tracking-wide">
-                      {step.subtitle}
+                    <div>
+                      <h3 className="font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white font-bold tracking-tight mb-1.5 leading-tight">
+                        {step.title}
+                      </h3>
+                      <div className="font-mono text-xs sm:text-[13px] text-neutral-500 dark:text-white/60 tracking-wide">
+                        {step.subtitle}
+                      </div>
                     </div>
 
                     {/* Body Text */}
-                    <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-[14px] sm:text-sm lg:text-base leading-relaxed mb-5">
+                    <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-[14px] sm:text-[15px] leading-relaxed">
                       {step.desc}
                     </p>
 
-                    {/* Key Deliverables Checklist */}
-                    <div className="mb-5 p-3.5 sm:p-4 rounded-2xl bg-[#F7F7FA] dark:bg-white/[0.02] border border-[#E8E8EE] dark:border-white/[0.05]">
-                      <span className="font-mono text-[12px] tracking-widest text-neutral-500 dark:text-white/40 uppercase block mb-2.5 font-semibold">
-                        MILESTONE DELIVERABLES
+                    {/* Milestone Deliverables */}
+                    <div className="pt-3 pb-3 border-t border-black/[0.06] dark:border-white/[0.06]">
+                      <span className="font-mono text-[11px] tracking-widest text-neutral-400 dark:text-white/40 uppercase block mb-2.5 font-semibold">
+                        KEY DELIVERABLES & SPECS
                       </span>
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         {step.deliverables.map((del, dIdx) => (
                           <div
                             key={dIdx}
-                            className="flex items-start gap-2.5 text-[14px] sm:text-sm text-neutral-800 dark:text-white/80 font-sans"
+                            className="flex items-start gap-2.5 text-[13px] sm:text-[14px] text-neutral-700 dark:text-white/80 font-sans"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" />
                             <span>{del}</span>
                           </div>
                         ))}
                       </div>
                     </div>
-                  </div>
 
-                  {/* Tech Stack Chips */}
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {step.tags.map((tag, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="font-mono text-[12px] tracking-wide px-3 py-1 rounded-lg bg-[#F2F2F6] dark:bg-white/[0.04] border border-[#E2E2E8] dark:border-white/[0.06] text-neutral-700 dark:text-white/60 group-hover:text-neutral-900 dark:group-hover:text-white/90 group-hover:border-[#6324FC]/30 dark:group-hover:border-white/15 transition-colors"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
+                    {/* Tech Stack Chips */}
+                    <div className="flex flex-wrap gap-2 pt-0.5">
+                      {step.tags.map((tag, tIdx) => (
+                        <span
+                          key={tIdx}
+                          className="font-mono text-[11px] tracking-wide px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-white/[0.04] border border-black/[0.06] dark:border-white/[0.06] text-neutral-600 dark:text-white/60 group-hover:text-neutral-900 dark:group-hover:text-white/90 group-hover:border-[#6324FC]/30 dark:group-hover:border-white/15 transition-colors"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
 
-                {/* Right Column: Live High-Tech Blueprint Sandbox Graphic */}
-                <div className="lg:col-span-5 h-full min-h-[240px] sm:min-h-[280px]">
-                  <CardPreview type={step.previewType} />
-                </div>
+                    {/* Technical Evidence Panel */}
+                    <div className="pt-1">
+                      <TechnicalEvidencePanel type={step.previewType} />
+                    </div>
+                  </div>
+                </DeckCardInner>
               </div>
-            </div>
+            ))}
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );

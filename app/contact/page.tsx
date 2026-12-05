@@ -85,11 +85,11 @@ export default function ContactPage() {
                 "@id": "https://injaazh.com/#organization",
                 "name": "INJAAZH",
                 "url": "https://injaazh.com",
-                "logo": "https://injaazh.com/favicon.ico",
+                "logo": "https://injaazh.com/assets/logo.webp",
                 "contactPoint": [
                   {
                     "@type": "ContactPoint",
-                    "telephone": "+44-20-7946-0920",
+
                     "contactType": "customer service",
                     "email": "hello@injaazh.com",
                     "areaServed": ["GB", "US", "AE", "SG", "Global"],

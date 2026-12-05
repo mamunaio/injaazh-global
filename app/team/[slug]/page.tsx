@@ -67,7 +67,7 @@ export default async function TeamProfilePage(props: { params: Promise<{ slug: s
     sameAs: [
       member.socials?.linkedin,
       member.socials?.twitter,
-      member.socials?.website,
+      member.socials?.website && !member.socials.website.includes(`/team/${member.slug}`) ? member.socials.website : undefined,
       member.socials?.github,
     ].filter(Boolean),
   };

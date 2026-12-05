@@ -1,5 +1,6 @@
 import WorkClient from "@/components/WorkClient";
 import { Metadata } from "next";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
   title: "Featured Work & Case Studies | INJAAZH",
@@ -31,7 +32,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  await connection();
   return (
     <>
       {/* JSON-LD Schema for Portfolio / CollectionPage */}

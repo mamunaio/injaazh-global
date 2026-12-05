@@ -1,0 +1,8 @@
+export const insightFocus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]";
+export const insightCard = "rounded-3xl border border-black/10 bg-white shadow-lg dark:border-white/10 dark:bg-[#0D0D14] dark:shadow-xl";
+export const insightTitle = "text-neutral-900 dark:text-white";
+export const insightText = "text-neutral-700 dark:text-neutral-300";
+export const insightAction = `group/control inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-4 py-2 font-mono text-sm text-neutral-800 shadow-sm transition-colors hover:border-[#6324FC] hover:text-[#6324FC] dark:border-white/10 dark:bg-[#111118] dark:text-neutral-200 dark:hover:border-[#00E5FF] dark:hover:text-[#00E5FF] ${insightFocus}`;
+export const insightPrimary = `inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#6324FC] bg-[#6324FC] px-4 py-2 font-mono text-sm text-neutral-50 shadow-sm transition-colors hover:border-[#783CFD] hover:bg-[#783CFD] disabled:cursor-not-allowed disabled:opacity-50 ${insightFocus}`;
+export const insightArrow = "grid h-10 w-10 shrink-0 place-items-center rounded-full border border-black/10 bg-neutral-100 transition-colors group-hover:border-[#6324FC] group-hover:bg-[#6324FC] group-hover:text-neutral-50 group-focus-within:border-[#6324FC] group-focus-within:bg-[#6324FC] group-focus-within:text-neutral-50 dark:border-white/10 dark:bg-white/5";
+export const insightArrowMotion = "h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-within:translate-x-1";

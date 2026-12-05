@@ -21,6 +21,9 @@ export default function Navbar() {
   const [activeMegaMenuService, setActiveMegaMenuService] = useState<string>("Web Dev");
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const hamburgerRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const { scrollY } = useScroll();
 
@@ -48,11 +51,72 @@ export default function Navbar() {
       if (e.key === "Escape") {
         setIsHovered(false);
         setMobileMenuOpen(false);
+        return;
+      }
+
+      if (mobileMenuOpen && e.key === "Tab") {
+        const drawerFocusable = Array.from(
+          drawerRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          ) || []
+        ).filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden");
+
+        const focusable = hamburgerRef.current ? [hamburgerRef.current, ...drawerFocusable] : drawerFocusable;
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (e.shiftKey) {
+          if (document.activeElement === first || !focusable.includes(document.activeElement as HTMLElement)) {
+            e.preventDefault();
+            last.focus();
+          } else if (drawerFocusable.length > 0 && document.activeElement === drawerFocusable[0] && hamburgerRef.current) {
+            e.preventDefault();
+            hamburgerRef.current.focus();
+          }
+        } else {
+          if (document.activeElement === last || !focusable.includes(document.activeElement as HTMLElement)) {
+            e.preventDefault();
+            first.focus();
+          } else if (drawerFocusable.length > 0 && document.activeElement === hamburgerRef.current) {
+            e.preventDefault();
+            drawerFocusable[0].focus();
+          }
+        }
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [mobileMenuOpen]);
+
+  // Manage mobile drawer focus trap initial focus & focus restoration
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      const activeTrigger = (document.activeElement && document.activeElement !== document.body)
+        ? (document.activeElement as HTMLElement)
+        : hamburgerRef.current;
+      previousFocusRef.current = activeTrigger;
+      const timer = setTimeout(() => {
+        const focusable = Array.from(
+          drawerRef.current?.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          ) || []
+        ).filter(el => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden");
+        if (focusable.length > 0) {
+          focusable[0].focus();
+        } else if (activeTrigger && typeof activeTrigger.focus === "function") {
+          activeTrigger.focus();
+        }
+      }, 50);
+
+      return () => {
+        clearTimeout(timer);
+        if (activeTrigger && typeof activeTrigger.focus === "function") {
+          activeTrigger.focus();
+        }
+      };
+    }
+  }, [mobileMenuOpen]);
 
   // Reset mobile sub-menu states when drawer is closed
   useEffect(() => {
@@ -240,7 +304,7 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     className={`relative z-10 text-sm font-sans tracking-wide transition-colors duration-300 flex items-center gap-1 ${isActive
-                      ? "text-[#6324FC] font-semibold"
+                      ? "text-[#6324FC] font-medium"
                       : "text-primary/70 hover:text-[#6324FC]"
                       }`}
                   >
@@ -289,7 +353,7 @@ export default function Navbar() {
                 <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                 <span className="relative z-10 flex items-center gap-2 font-heading tracking-wider text-neutral-900 dark:text-white capitalize transition-colors duration-500 font-semibold">
-                  LET'S TALK
+                  {"LET'S TALK"}
                   <ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
                 </span>
               </div>
@@ -313,7 +377,7 @@ export default function Navbar() {
                   <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                   <span className="relative z-10 flex items-center gap-1 font-heading text-[14px] tracking-wider text-neutral-900 dark:text-white capitalize transition-colors duration-500 font-semibold">
-                    LET'S TALK
+                    {"LET'S TALK"}
                     <ArrowRight className="w-3 h-3 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
                   </span>
                 </div>
@@ -321,10 +385,15 @@ export default function Navbar() {
             )}
 
             <button
+              ref={hamburgerRef}
+              type="button"
               className="text-primary hover:text-[#6324FC] transition-colors p-1"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation-drawer"
             >
-              {mobileMenuOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
+              {mobileMenuOpen ? <X className="w-8 h-8" aria-hidden="true" /> : <Menu className="w-8 h-8" aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -378,19 +447,19 @@ export default function Navbar() {
                                     href={item.link}
                                     onClick={() => setIsHovered(false)}
                                     className={`w-full font-sans text-sm tracking-wide transition-all duration-300 flex items-center justify-between py-1.5 px-3 -mx-3 rounded-xl ${isItemActive
-                                      ? "text-[#00E5FF] font-medium bg-[#00E5FF]/10 border border-[#00E5FF]/20 shadow-[0_0_15px_rgba(0,229,255,0.12)]"
+                                      ? "text-[#6324FC] dark:text-[#00E5FF] font-medium bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 border border-[#6324FC]/20 dark:border-[#00E5FF]/20 shadow-[0_0_15px_rgba(99,36,252,0.12)] dark:shadow-[0_0_15px_rgba(0,229,255,0.12)]"
                                       : "text-primary/60 hover:text-primary hover:bg-white/[0.04] font-light"
                                       }`}
                                   >
                                     <span className="flex items-center gap-2">
                                       <ArrowRight className={`w-3.5 h-3.5 transition-all duration-300 ${isItemActive
-                                        ? "opacity-100 translate-x-0 text-[#00E5FF]"
+                                        ? "opacity-100 translate-x-0 text-[#6324FC] dark:text-[#00E5FF]"
                                         : "opacity-0 -translate-x-2 group-hover/link:opacity-100 group-hover/link:translate-x-0 text-[#6324FC]"
                                         }`} />
-                                      <span className={isItemActive ? "text-white font-medium" : ""}>{item.name}</span>
+                                      <span className={isItemActive ? "text-neutral-900 dark:text-white font-medium" : ""}>{item.name}</span>
                                     </span>
                                     {isItemActive && (
-                                      <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF] animate-pulse shrink-0" />
+                                      <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#00E5FF] shadow-[0_0_8px_#6324FC] dark:shadow-[0_0_8px_#00E5FF] animate-pulse shrink-0" />
                                     )}
                                   </Link>
                                 </li>
@@ -457,21 +526,27 @@ export default function Navbar() {
               setMobileMenuOpen(false);
               setCurrentPane("main");
             }}
+            aria-hidden="true"
+            tabIndex={-1}
             className="fixed inset-0 z-[98] bg-black"
           />
         )}
       </AnimatePresence>
 
       {/* Slide-in Mobile Drawer */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 30, stiffness: 300 }}
-            className="fixed top-0 right-0 z-[99] w-full max-w-[400px] h-screen bg-background border-l border-primary/10 shadow-2xl p-6 pt-32 pb-12 flex flex-col overflow-hidden"
-          >
+      <motion.div
+        ref={drawerRef}
+        id="mobile-navigation-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation menu"
+        aria-hidden={!mobileMenuOpen}
+        inert={!mobileMenuOpen ? true : undefined}
+        initial={false}
+        animate={{ x: mobileMenuOpen ? 0 : "100%" }}
+        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+        className="fixed top-0 right-0 z-[99] w-full max-w-[400px] h-screen bg-background border-l border-primary/10 shadow-2xl p-6 pt-32 pb-12 flex flex-col overflow-hidden"
+      >
             {/* Horizontal sliding panes area */}
             <div className="relative flex-grow overflow-hidden w-full h-full flex flex-col">
               <AnimatePresence initial={false} mode="popLayout" custom={direction}>
@@ -575,7 +650,7 @@ export default function Navbar() {
                       Back to Menu
                     </button>
 
-                    <h3 className="font-sans  font-semibold text-primary tracking-wide mb-2 border-b border-primary/10 pb-4">Our Services</h3>
+                    <h3 className="font-heading font-semibold text-primary tracking-wide mb-2 border-b border-primary/10 pb-4">Our Services</h3>
 
                     {services.map((svc, i) => {
                       const categorySlug = `/services/${svc.title.toLowerCase().replace(/[\s\/]+/g, '-')}`;
@@ -587,6 +662,8 @@ export default function Navbar() {
                             onClick={() => {
                               setActiveCategory(isOpen ? -1 : i);
                             }}
+                            aria-expanded={isOpen}
+                            aria-controls={`mobile-nav-service-${i}`}
                             className={`w-full font-sans text-base font-medium tracking-wide transition-colors flex items-center justify-between group text-left cursor-pointer py-2 ${isCategoryActive ? "text-[#00E5FF]" : "text-primary hover:text-[#6324FC]"
                               }`}
                           >
@@ -597,41 +674,39 @@ export default function Navbar() {
                             <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isCategoryActive ? "text-[#00E5FF]" : "text-[#6324FC]"} ${isOpen ? "rotate-180" : ""}`} />
                           </button>
 
-                          <AnimatePresence initial={false}>
-                            {isOpen && (
-                              <motion.div
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: "auto", opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.3, ease: "easeInOut" }}
-                                className="overflow-hidden mt-2 pl-7 border-l border-primary/10 flex flex-col gap-1.5"
-                              >
-                                {svc.items.map((item, idx) => {
-                                  const isSubActive = pathname === item.link;
-                                  return (
-                                    <Link
-                                      key={idx}
-                                      href={item.link}
-                                      onClick={() => {
-                                        setMobileMenuOpen(false);
-                                        setActiveCategory(null);
-                                      }}
-                                      className={`font-sans text-sm tracking-wide transition-colors flex items-center justify-between group py-1.5 px-2.5 rounded-lg ${isSubActive
-                                        ? "text-[#00E5FF] bg-[#00E5FF]/10 border border-[#00E5FF]/20 font-medium"
-                                        : "text-primary/70 hover:text-[#6324FC]"
-                                        }`}
-                                    >
-                                      <span className="flex items-center gap-2">
-                                        {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF] animate-pulse" />}
-                                        <span className={isSubActive ? "text-white font-medium" : ""}>{item.name}</span>
-                                      </span>
-                                      <ArrowRight className={`w-3.5 h-3.5 ${isSubActive ? "text-[#00E5FF] opacity-100" : "text-[#6324FC] opacity-0 group-hover:opacity-100"}`} />
-                                    </Link>
-                                  );
-                                })}
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                          <motion.div
+                            id={`mobile-nav-service-${i}`}
+                            role="region"
+                            aria-label={`${svc.title} subservices`}
+                            initial={false}
+                            animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
+                            transition={{ duration: 0.3, ease: "easeInOut" }}
+                            className="overflow-hidden mt-2 pl-7 border-l border-primary/10 flex flex-col gap-1.5"
+                          >
+                            {svc.items.map((item, idx) => {
+                              const isSubActive = pathname === item.link;
+                              return (
+                                <Link
+                                  key={idx}
+                                  href={item.link}
+                                  onClick={() => {
+                                    setMobileMenuOpen(false);
+                                    setActiveCategory(null);
+                                  }}
+                                  className={`font-sans text-sm tracking-wide transition-colors flex items-center justify-between group py-1.5 px-2.5 rounded-lg ${isSubActive
+                                    ? "text-[#6324FC] dark:text-[#00E5FF] bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 border border-[#6324FC]/20 dark:border-[#00E5FF]/20 font-medium"
+                                    : "text-primary/70 hover:text-[#6324FC]"
+                                    }`}
+                                >
+                                  <span className="flex items-center gap-2">
+                                    {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#00E5FF] shadow-[0_0_8px_#6324FC] dark:shadow-[0_0_8px_#00E5FF] animate-pulse" />}
+                                    <span className={isSubActive ? "text-neutral-900 dark:text-white font-medium" : ""}>{item.name}</span>
+                                  </span>
+                                  <ArrowRight className={`w-3.5 h-3.5 ${isSubActive ? "text-[#6324FC] dark:text-[#00E5FF] opacity-100" : "text-[#6324FC] opacity-0 group-hover:opacity-100"}`} />
+                                </Link>
+                              );
+                            })}
+                          </motion.div>
                           <div className="w-full h-[1px] bg-primary/5 mt-2" />
                         </div>
                       );
@@ -642,8 +717,6 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
           </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

@@ -1,7 +1,9 @@
 "use client";
 
+import ServiceFaq from "@/components/services/ServiceFaq";
+
 import { useState, useMemo } from "react";
-import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
+import { motion, useMotionValue, useTransform } from "framer-motion";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -87,7 +89,7 @@ function MetricSpotlightCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
+      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
       style={{
         borderColor: isHovered ? colorBorder : undefined,
         boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
@@ -113,7 +115,7 @@ function MetricSpotlightCard({
 
       <div className="relative z-20 flex items-center justify-between mb-4">
         <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 group-hover:rotate-6 shadow-sm"
+          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
           style={{
             backgroundColor: isHovered ? stat.color : `${stat.color}15`,
             border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
@@ -299,7 +301,6 @@ const SEO_PRESETS: Record<SeoStrategyType, SeoPreset> = {
 // -------------------------------------------------------------
 export default function SeoClient() {
   const { openModal } = useProjectModal();
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   // Simulator State
   const [activePreset, setActivePreset] = useState<SeoStrategyType>("ENTERPRISE_SAAS");
@@ -615,7 +616,7 @@ export default function SeoClient() {
           <div className="flex flex-wrap items-center gap-5">
             <button
               onClick={() => openModal()}
-              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_35px_rgba(99,36,252,0.35)] hover:scale-105 inline-block isolate"
+              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_35px_rgba(99,36,252,0.35)] motion-safe:hover:scale-105 inline-block isolate"
             >
               <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
                 <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -623,7 +624,7 @@ export default function SeoClient() {
               <div className="relative w-full h-full px-8 sm:px-10 py-4 sm:py-5 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
                 <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-base sm:text-lg tracking-wider text-neutral-900 dark:text-white uppercase text-center font-bold">
                   CLAIM YOUR FREE SEO AUDIT
-                  <ArrowUpRight className="w-5 h-5 text-[#6324FC] group-hover:text-[#00FFA3] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="w-5 h-5 text-[#6324FC] group-hover:text-[#00FFA3] transition-all duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
                 </span>
               </div>
             </button>
@@ -681,7 +682,7 @@ export default function SeoClient() {
               return (
                 <div
                   key={i}
-                  className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 transition-all duration-500 flex flex-col justify-between shadow-sm hover:shadow-2xl hover:-translate-y-2 overflow-hidden"
+                  className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 transition-all duration-500 flex flex-col justify-between shadow-sm hover:shadow-2xl motion-safe:hover:-translate-y-2 overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"
                 >
                   <div
                     className="absolute top-0 left-0 right-0 h-1.5 transition-all duration-500 group-hover:h-2"
@@ -692,7 +693,7 @@ export default function SeoClient() {
                     {/* Badge & Icon */}
                     <div className="flex items-center justify-between mb-6">
                       <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group-hover:scale-110 shadow-sm"
+                        className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 shadow-sm"
                         style={{
                           backgroundColor: `${sub.accent}15`,
                           border: `1px solid ${sub.accent}30`,
@@ -760,7 +761,7 @@ export default function SeoClient() {
                     <span className="flex items-center gap-2">
                       EXPLORE {sub.title.split(" ")[0]} DEEP CAPABILITY
                     </span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" style={{ color: sub.accent }} />
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 motion-safe:group-hover/btn:translate-x-1" style={{ color: sub.accent }} />
                   </Link>
                 </div>
               );
@@ -838,21 +839,27 @@ export default function SeoClient() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                 <div className="flex items-center gap-2">
                   <Sliders className="w-4 h-4 text-[#6324FC]" />
-                  <span className="font-heading text-[14px] tracking-wider uppercase text-neutral-800 dark:text-neutral-200">
+                  <label htmlFor="seo-volume-slider" className="font-heading text-[14px] tracking-wider uppercase text-neutral-800 dark:text-neutral-200 cursor-pointer">
                     MONTHLY TARGET KEYWORD SEARCH VOLUME:
-                  </span>
+                  </label>
                 </div>
                 <div className="font-heading text-lg font-bold text-[#6324FC]">
                   {targetSearchVolume.toLocaleString()} QUERIES / MO
                 </div>
               </div>
               <input
+                id="seo-volume-slider"
                 type="range"
                 min="10000"
                 max="300000"
                 step="5000"
                 value={targetSearchVolume}
                 onChange={(e) => setTargetSearchVolume(Number(e.target.value))}
+                aria-label="Monthly target keyword search volume"
+                aria-valuenow={targetSearchVolume}
+                aria-valuemin={10000}
+                aria-valuemax={300000}
+                aria-valuetext={`${targetSearchVolume.toLocaleString()} queries per month`}
                 className="w-full h-2 bg-neutral-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#6324FC]"
               />
               <div className="flex justify-between text-[12px] text-neutral-600 dark:text-neutral-400 font-heading mt-2">
@@ -1229,7 +1236,7 @@ export default function SeoClient() {
             {seoTools.map((tool, i) => (
               <div
                 key={i}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/40 transition-all duration-300 group hover:-translate-y-1.5 shadow-sm hover:shadow-xl"
+                className="p-6 rounded-2xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/40 transition-all duration-300 group motion-safe:hover:-translate-y-1.5 shadow-sm hover:shadow-xl"
               >
                 <div className="flex items-center justify-between mb-4">
                   <span
@@ -1257,65 +1264,13 @@ export default function SeoClient() {
       {/* ========================================================= */}
       <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/50 dark:bg-[#08080c]/50">
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight mb-4">
-              FREQUENTLY ASKED QUESTIONS
-            </h2>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 text-base">
-              Clear, transparent answers about our enterprise search strategies, timelines, and guarantees.
-            </p>
-          </div>
-
-          <div className="max-w-4xl mx-auto space-y-4">
-            {faqs.map((faq, i) => {
-              const isOpen = openFaq === i;
-              return (
-                <div
-                  key={i}
-                  className={`border rounded-2xl transition-all duration-300 overflow-hidden ${isOpen
-                    ? "bg-white dark:bg-[#0e0e16] border-[#6324FC]/40 shadow-lg"
-                    : "bg-white dark:bg-[#0c0c12] border-black/10 dark:border-white/10 hover:border-black/25 dark:hover:border-white/20"
-                    }`}
-                >
-                  <button
-                    className="w-full py-6 px-8 flex justify-between items-center text-left gap-4"
-                    onClick={() => setOpenFaq(isOpen ? null : i)}
-                  >
-                    <span
-                      className={`font-heading text-lg sm:text-xl transition-colors duration-300 font-bold ${isOpen ? "text-[#6324FC]" : "text-neutral-900 dark:text-white"
-                        }`}
-                    >
-                      {faq.q}
-                    </span>
-                    <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 transition-transform duration-300 ${isOpen ? "bg-[#6324FC] text-white rotate-45" : "bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-400"
-                        }`}
-                    >
-                      <Plus className="w-4 h-4" />
-                    </div>
-                  </button>
-
-                  <AnimatePresence>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: "easeInOut" }}
-                        className="overflow-hidden"
-                      >
-                        <div className="pb-6 px-8 pt-2 border-t border-black/5 dark:border-white/5">
-                          <p className="font-sans text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                            {faq.a}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
+          <ServiceFaq
+            idPrefix="seo-faq"
+            title="Frequently Asked"
+            accent="Questions"
+            description="Clear, transparent answers about our enterprise search strategies, timelines, and guarantees."
+            items={faqs}
+          />
         </div>
       </section>
 
@@ -1342,7 +1297,7 @@ export default function SeoClient() {
 
           <button
             onClick={() => openModal()}
-            className="group relative p-[2px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_50px_rgba(99,36,252,0.45)] hover:scale-105 mx-auto isolate"
+            className="group relative p-[2px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_50px_rgba(99,36,252,0.45)] motion-safe:hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_5s_linear_infinite] rounded-full" />
@@ -1352,7 +1307,7 @@ export default function SeoClient() {
               <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-xl sm:text-2xl tracking-widest text-neutral-900 dark:text-white uppercase text-center font-bold">
                 CLAIM YOUR FREE AUDIT
               </span>
-              <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-[#00FFA3] group-hover:translate-x-1.5 transition-all duration-300" />
+              <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-[#00FFA3] motion-safe:group-hover:translate-x-1.5 transition-all duration-300" />
             </div>
           </button>
         </div>

@@ -307,7 +307,7 @@ const rawArticles: InsightArticle[] = [
     "badge": "COGNITIVE ERGONOMICS",
     "color": "#00E5FF",
     "author": {
-      "name": "Injaazh Design & UX Practice (Organization entity — verified practice)",
+      "name": "Injaazh Design & UX Practice",
       "role": "",
       "type": "Organization",
       "id": "https://injaazh.com/#design-practice",
@@ -448,7 +448,7 @@ const rawArticles: InsightArticle[] = [
     "badge": "DETERMINISTIC PERSONALIZATION",
     "color": "#FF007A",
     "author": {
-      "name": "Injaazh Growth & Marketing Practice (Organization entity — verified practice)",
+      "name": "Injaazh Growth & Marketing Practice",
       "role": "",
       "type": "Organization",
       "id": "https://injaazh.com/#growth-practice",

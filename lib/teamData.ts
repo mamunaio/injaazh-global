@@ -99,9 +99,8 @@ export const teamMembers: TeamMember[] = [
     ],
     socials: {
       linkedin: "https://www.linkedin.com/in/mdmamunhossain-webdev/",
-      twitter: "http://x.com/mrmamunx",
+      twitter: "https://x.com/mrmamunx",
       github: "https://github.com/mamunaio",
-      website: "https://injaazh.com/team/md-mamun-hossain",
       email: "mailto:mamun@injaazh.com",
     },
   },
@@ -119,6 +118,10 @@ export const teamMembers: TeamMember[] = [
     color: "#4A90E2",
     tags: ["Operations", "Precision", "Delivery"],
     expertise: ["Project Management", "Agile Methodologies", "Resource Allocation", "Quality Assurance"],
+    socials: {
+      linkedin: "https://www.linkedin.com/in/imtiaz-cnits/",
+      email: "mailto:imtiaz@injaazh.com",
+    },
   },
   {
     id: "03",
@@ -134,6 +137,10 @@ export const teamMembers: TeamMember[] = [
     color: "#50E3C2",
     tags: ["Technology", "Strategy", "Execution"],
     expertise: ["Technical Leadership", "System Design", "Cloud Infrastructure", "API Architecture"],
+    socials: {
+      linkedin: "https://www.linkedin.com/in/sakibhasanruhin/",
+      email: "mailto:sakib@injaazh.com",
+    },
   },
   {
     id: "04",
@@ -149,6 +156,10 @@ export const teamMembers: TeamMember[] = [
     color: "#F5A623",
     tags: ["Backend", "Laravel", "Security"],
     expertise: ["Backend Development", "Laravel", "Database Design", "Security Optimization"],
+    socials: {
+      linkedin: "https://www.linkedin.com/in/ismail-cnits/",
+      email: "mailto:ismail@injaazh.com",
+    },
   },
   {
     id: "05",

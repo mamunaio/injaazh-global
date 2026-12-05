@@ -1,10 +1,11 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProject, getAllProjectSlugs, projectsData } from "@/lib/projectsData";
-import WorkDetailClient from "@/components/WorkDetailClient";
+import { getProject, getAllProjectSlugs, getProjectStatus, projectsData } from "@/lib/projectsData";
+import WorkDetailClient, { ArchiveLink } from "@/components/WorkDetailClient";
 
 interface PageProps {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string | string[] }>;
 }
 
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
@@ -15,6 +16,14 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
     return {
       title: "Case Study Not Found | INJAAZH",
       description: "The requested project case study could not be found.",
+    };
+  }
+
+  const status = getProjectStatus(project.slug);
+  if (status) {
+    return {
+      title: `${project.title} — ${status} | INJAAZH`,
+      description: `This case study is ${status.toLowerCase()}.`,
     };
   }
 
@@ -80,6 +89,23 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     notFound();
   }
 
+  const { from } = await props.searchParams;
+  const archiveQuery = new URLSearchParams(Array.isArray(from) ? from[0] : from);
+  const archiveHref = archiveQuery.size ? `/work?${archiveQuery}` : "/work";
+
+  const status = getProjectStatus(project.slug);
+  if (status) {
+    return (
+      <main className="mx-auto flex min-h-[65svh] max-w-3xl flex-col items-start justify-center px-6 pb-16 pt-32 text-neutral-950 dark:text-white">
+        <ArchiveLink accentColor={project.accent ?? "#A855F7"} href={archiveHref} />
+        <h1 className="mt-8 text-4xl font-semibold tracking-tight sm:text-6xl">{project.title}</h1>
+        <p className="mt-4 text-lg text-neutral-700 dark:text-neutral-300">
+          This case study is {status.toLowerCase()}.
+        </p>
+      </main>
+    );
+  }
+
   // Primary TechArticle / CreativeWork Schema
   const creativeWorkJsonLd = {
     "@context": "https://schema.org",
@@ -98,7 +124,7 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
       url: "https://injaazh.com",
       logo: {
         "@type": "ImageObject",
-        url: "https://injaazh.com/fav.png",
+        url: "https://injaazh.com/assets/logo.webp",
       },
     },
     genre: project.category,
@@ -229,7 +255,7 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
-      description: "Live Enterprise Demonstration Access (mamunahmed24.ma@gmail.com / 123456789)",
+      description: "Live Enterprise Demonstration Access Available via Vercel",
     },
     provider: {
       "@type": "Organization",
@@ -954,7 +980,7 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Web / Cloud / Edge",
     image: "https://injaazh.com/assets/incode.png",
-    url: "https://www.freelancer.com/u/mhmamun360",
+    url: "https://injaazh.com/work/incode",
     description: project.overview,
     offers: {
       "@type": "Offer",
@@ -965,12 +991,12 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     provider: {
       "@type": "Organization",
       name: "InCode Cloud Systems",
-      url: "https://www.freelancer.com/u/mhmamun360",
+      url: "https://injaazh.com",
     },
     author: {
       "@type": "Person",
       name: "Mamun Hossain",
-      url: "https://www.freelancer.com/u/mhmamun360",
+      url: "https://injaazh.com/team/md-mamun-hossain",
       jobTitle: "Lead UI/UX Designer & Full-Stack Architect",
     },
     featureList: [
@@ -1089,7 +1115,7 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(inCodeJsonLd) }}
         />
       )}
-      <WorkDetailClient project={project} allProjects={projectsData} />
+      <WorkDetailClient project={project} allProjects={projectsData} archiveHref={archiveHref} />
     </>
   );
 }

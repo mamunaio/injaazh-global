@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { connection } from "next/server";
 import InsightsClient from "@/components/InsightsClient";
 import { getInsightCards } from "@/lib/insightsData";
 
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function InsightsPage() {
+export default async function InsightsPage() {
+  await connection();
   const cards = getInsightCards();
   const categories = [
     "All",
@@ -35,7 +37,7 @@ export default function InsightsPage() {
       "name": "Injaazh",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://injaazh.com/logo.png"
+        "url": "https://injaazh.com/assets/logo.webp"
       }
     }
   };
