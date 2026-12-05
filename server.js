@@ -1,23 +1,31 @@
-const { createServer } = require('http');
-const { parse } = require('url');
-const next = require('next');
-const path = require('path');
+async function startServer() {
+  const [{ createServer }, { parse }, { default: next }] = await Promise.all([
+    import("node:http"),
+    import("node:url"),
+    import("next"),
+  ]);
 
-const dev = process.env.NODE_ENV !== 'production';
-const app = next({ dev, dir: __dirname });
-const handle = app.getRequestHandler();
+  const dev = process.env.NODE_ENV !== "production";
+  const app = next({ dev, dir: __dirname });
+  const handle = app.getRequestHandler();
+  const port = process.env.PORT || 3000;
 
-const port = process.env.PORT || 3000;
+  await app.prepare();
 
-app.prepare().then(() => {
-  createServer((req, res) => {
+  const server = createServer((req, res) => {
     const parsedUrl = parse(req.url, true);
     handle(req, res, parsedUrl);
-  }).listen(port, (err) => {
-    if (err) throw err;
+  });
+  server.once("error", (error) => {
+    console.error("Error starting server:", error);
+    process.exitCode = 1;
+  });
+  server.listen(port, () => {
     console.log(`> Ready on http://localhost:${port}`);
   });
-}).catch((err) => {
-  console.error('Error starting server:', err);
+}
+
+startServer().catch((error) => {
+  console.error("Error starting server:", error);
   process.exit(1);
 });

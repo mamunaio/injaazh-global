@@ -5,32 +5,23 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 import { useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
   Sparkles,
   TrendingUp,
-  Target,
   Layers,
-  Palette,
   Zap,
   CheckCircle2,
   XCircle,
   Sliders,
-  Cpu,
   Eye,
-  MousePointer2,
   Check,
-  Monitor,
-  Smartphone,
   Layout,
   ChevronRight,
   Code2,
   Component,
-  Compass,
   Shapes,
-  Maximize2,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
 import Counter from "@/components/Counter";
@@ -777,7 +768,7 @@ export default function UiUxDesignClient() {
                   <div className="text-[10px] text-primary/40 uppercase mb-1">Tailwind Design Token Sync</div>
                   <div>--color-primary: <span style={{ color: accentColor }}>{accentColor}</span>;</div>
                   <div>--radius-component: {cornerRounding}px;</div>
-                  <div>--theme-mode: "{previewTheme}";</div>
+                  <div>--theme-mode: &quot;{previewTheme}&quot;;</div>
                 </div>
               </div>
 
@@ -876,7 +867,7 @@ export default function UiUxDesignClient() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {subArchitectures.map((sub, idx) => (
+            {subArchitectures.map((sub) => (
               <div
                 key={sub.slug}
                 className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 transition-all duration-500 motion-safe:hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(99,36,252,0.18)] flex flex-col justify-between overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"

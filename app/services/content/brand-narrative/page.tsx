@@ -5,8 +5,6 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  Check,
-  X,
   Sparkles,
   Heart,
   MessageSquare,
@@ -189,7 +187,7 @@ export default function BrandNarrativePage() {
             </h1>
 
             <p className="font-sans font-light text-lg text-white/40 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-8 mb-16">
-              We don't just tell stories — we build worlds. Our brand narratives
+              We don&apos;t just tell stories — we build worlds. Our brand narratives
               define the emotional infrastructure that connects you to your
               audience, separates you from every competitor, and makes your
               brand impossible to forget.
@@ -469,7 +467,7 @@ export default function BrandNarrativePage() {
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
                 A commodity sells features. A brand sells a story. If any of
                 these challenges resonate with your current market position,
-                it's time to build a cohesive narrative.
+                it&apos;s time to build a cohesive narrative.
               </p>
             </div>
 
@@ -523,13 +521,13 @@ export default function BrandNarrativePage() {
             Tell The <span className="italic text-[#6324FC]">Unforgettable.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to stop being a commodity and start being a character? Let's
+            Ready to stop being a commodity and start being a character? Let&apos;s
             architect a brand narrative that defines your category — and makes
             every competitor look like an also-ran.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
+          <Link
+            href="/contact"
+            className="group relative w-fit p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -541,7 +539,7 @@ export default function BrandNarrativePage() {
               </span>
               <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </main>

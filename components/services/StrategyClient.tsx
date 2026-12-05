@@ -9,16 +9,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
-  Plus,
   Zap,
   TrendingUp,
   Target,
-  Globe,
   Compass,
   BarChart3,
-  Layers,
-  PieChart,
-  Activity,
   CheckCircle2,
   XCircle,
   ShieldAlert,
@@ -27,14 +22,9 @@ import {
   Sparkles,
   RefreshCw,
   Eye,
-  Database,
   Workflow,
   Cpu,
-  LineChart,
   DollarSign,
-  TrendingDown,
-  Clock,
-  Briefcase,
   Check,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
@@ -341,8 +331,8 @@ export default function StrategyClient() {
 
     let infraSavings = Math.round(annualRevenueBudget * selectedPreset.infraSavingsRate);
     let netRevenueSurge = Math.round(annualRevenueBudget * selectedPreset.revenueGrowthMultiplier);
-    let croGain = selectedPreset.croLift;
-    let velocity = selectedPreset.velocityMultiplier;
+    const croGain = selectedPreset.croLift;
+    const velocity = selectedPreset.velocityMultiplier;
 
     if (isSilo) {
       infraSavings = -Math.round(annualRevenueBudget * 0.12);
@@ -988,7 +978,7 @@ export default function StrategyClient() {
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-[10px] font-heading tracking-widest text-[#6324FC] uppercase font-bold">
-                          {phase.phase} // {phase.month}
+                          {phase.phase} {"//"} {phase.month}
                         </span>
                         <Check className="w-3.5 h-3.5 text-emerald-500" />
                       </div>
@@ -1068,7 +1058,7 @@ export default function StrategyClient() {
                     border: `1px solid ${protocolStages[activeProtocolTab].color}30`,
                   }}
                 >
-                  STAGE {protocolStages[activeProtocolTab].id} // ADVISORY & EXECUTION PROTOCOL
+                  STAGE {protocolStages[activeProtocolTab].id} {"//"} ADVISORY & EXECUTION PROTOCOL
                 </div>
                 <h3 className="font-heading text-3xl sm:text-4xl text-neutral-900 dark:text-white mb-2">
                   {protocolStages[activeProtocolTab].title}

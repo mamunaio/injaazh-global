@@ -5,9 +5,6 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  Check,
-  X,
-  Sparkles,
   Microscope,
   Brain,
   Eye,
@@ -160,7 +157,7 @@ export default function ConversionOptimizationPage() {
             </h1>
 
             <p className="font-sans font-light text-lg text-white/40 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-8 mb-16">
-              We don't just drive traffic — we manufacture revenue. Our
+              We don&apos;t just drive traffic — we manufacture revenue. Our
               optimization strategies turn your existing visitors into loyal,
               high-value customers — without spending another dollar on ads.
             </p>
@@ -378,7 +375,7 @@ export default function ConversionOptimizationPage() {
           <div className="grid grid-cols-1 lg:grid-cols-[0.8fr_1.2fr] gap-16 items-start mb-20">
             <div>
               <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize mb-8">
-                More Traffic Isn't <br />
+                More Traffic Isn&apos;t <br />
                 <span className="italic text-[#6324FC]">Always The Answer.</span>
               </h2>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
@@ -441,7 +438,7 @@ export default function ConversionOptimizationPage() {
               <br />
               <br />
               <strong className="font-heading text-[#6324FC]">Bottom Line:</strong>{" "}
-              CRO is the highest-ROI investment in your marketing stack. You're
+              CRO is the highest-ROI investment in your marketing stack. You&apos;re
               already paying for the traffic. We make sure it converts.
             </p>
           </div>
@@ -464,8 +461,8 @@ export default function ConversionOptimizationPage() {
               </h2>
             </div>
             <p className="font-sans font-light text-lg text-white/40 max-w-md leading-relaxed border-l-2 border-[#6324FC]/20 pl-8">
-              Revenue doesn't leak from one place — it leaks from everywhere.
-              Here's where we look first.
+              Revenue doesn&apos;t leak from one place — it leaks from everywhere.
+              Here&apos;s where we look first.
             </p>
           </div>
 
@@ -507,12 +504,12 @@ export default function ConversionOptimizationPage() {
             Stop Leaking <span className="italic text-[#6324FC]">Revenue.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Your traffic is expensive. Don't waste it. Let's build a conversion
+            Your traffic is expensive. Don&apos;t waste it. Let&apos;s build a conversion
             engine that extracts maximum value from every single visitor.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
+          <Link
+            href="/contact"
+            className="group relative w-fit p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -524,7 +521,7 @@ export default function ConversionOptimizationPage() {
               </span>
               <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </main>

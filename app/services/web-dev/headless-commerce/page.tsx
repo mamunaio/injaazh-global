@@ -6,13 +6,8 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ShoppingCart,
-  Zap,
-  Shield,
-  Globe,
   Layers,
   BarChart,
-  CheckCircle2,
-  Layout,
   Smartphone,
   Repeat,
 } from "lucide-react";

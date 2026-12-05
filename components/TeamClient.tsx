@@ -3,17 +3,10 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Globe,
   Mail,
-  Link2,
-  ArrowUpRight,
-  MoveRight,
   Plus,
-  Hash,
-  User,
-  Target,
   Zap,
   Briefcase,
   AtSign,
@@ -23,7 +16,6 @@ import Counter from "@/components/Counter";
 import { teamMembers } from "@/lib/teamData";
 
 export default function TeamClient() {
-  const router = useRouter();
 
   return (
     <main className="bg-[#F5F5F0] dark:bg-[#060608] min-h-screen text-primary dark:text-white selection:bg-[#6324FC]">
@@ -95,7 +87,7 @@ export default function TeamClient() {
               <div className="absolute inset-0 z-20 flex flex-col justify-end p-10 lg:p-12 pointer-events-none">
                 {/* Meta (Top Right ID) */}
                 <div className="absolute top-10 right-10 font-heading text-[12px] text-white/20 group-hover:text-[var(--member-color-60)] transition-colors">
-                  {member.id} // SECURE
+                  {member.id} {"//"} SECURE
                 </div>
 
                 {/* Role Badge */}

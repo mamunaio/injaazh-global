@@ -146,7 +146,7 @@ export default function ProfileClient({ member }: { member: TeamMember }) {
           {/* Left: Bio Narrative */}
           <div className="lg:col-span-7 flex flex-col space-y-12">
             <div className="font-heading text-4xl leading-tight tracking-tight text-[#060608] dark:text-white">
-              "{member.bio}"
+              &quot;{member.bio}&quot;
             </div>
 
             <div className="space-y-6">

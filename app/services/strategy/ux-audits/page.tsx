@@ -11,8 +11,6 @@ import {
   MousePointer2,
   Check,
   ShieldAlert,
-  Zap,
-  Cpu,
 } from "lucide-react";
 import Image from "next/image";
 import { useProjectModal } from "@/components/ProjectModalContext";
@@ -140,7 +138,7 @@ export default function UXAuditsPage() {
             </h1>
 
             <p className="font-sans font-light text-lg text-white/40 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-8 mb-16">
-              We audit for empathy. Our UX experts deconstruct your product screen by screen, interaction by interaction — to reveal the hidden frustrations preventing your users from falling in love with your brand and costing you conversions you'll never see in your analytics.
+              We audit for empathy. Our UX experts deconstruct your product screen by screen, interaction by interaction — to reveal the hidden frustrations preventing your users from falling in love with your brand and costing you conversions you&apos;ll never see in your analytics.
             </p>
 
             <button
@@ -190,7 +188,7 @@ export default function UXAuditsPage() {
               <span className="italic text-[#6324FC]">Friction.</span>
             </h2>
             <p className="font-sans font-light text-lg text-white/40 max-w-sm leading-relaxed">
-              A great user experience is invisible. When it's working, users don't notice it — they just convert. We find the visible problems and turn them into seamless interactions.
+              A great user experience is invisible. When it&apos;s working, users don&apos;t notice it — they just convert. We find the visible problems and turn them into seamless interactions.
             </p>
           </div>
 
@@ -245,7 +243,7 @@ export default function UXAuditsPage() {
                 </h2>
               </div>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#FF2D55]/40 pl-8 lg:mt-8">
-                UX isn't a design preference — it's a revenue lever. Every friction point in your product is a conversion that didn't happen, a user who didn't return, and a sale your competitor got instead.
+                UX isn&apos;t a design preference — it&apos;s a revenue lever. Every friction point in your product is a conversion that didn&apos;t happen, a user who didn&apos;t return, and a sale your competitor got instead.
               </p>
             </div>
 
@@ -495,7 +493,7 @@ export default function UXAuditsPage() {
                   UX problems rarely announce themselves. They hide in your analytics as unexplained drop-offs, in your support queue as repeated questions, and in your churn data as users who left without saying why.
                 </p>
                 <p className="font-sans font-light text-base text-[#00FFA3] pl-8">
-                  If three or more of these describe your product, a UX audit will find revenue you didn't know you were losing.
+                  If three or more of these describe your product, a UX audit will find revenue you didn&apos;t know you were losing.
                 </p>
               </div>
             </div>
@@ -542,7 +540,7 @@ export default function UXAuditsPage() {
             Design For <span className="italic text-[#6324FC]">Delight.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to fix the friction? Let's run a surgical UX audit and build an experience that your users will never want to leave — and that converts at every step of the journey.
+            Ready to fix the friction? Let&apos;s run a surgical UX audit and build an experience that your users will never want to leave — and that converts at every step of the journey.
           </p>
           <button
             onClick={() => openModal()}

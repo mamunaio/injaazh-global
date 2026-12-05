@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Code, Paintbrush, Search, TrendingUp, PenTool, LayoutDashboard, CheckCircle2 } from "lucide-react";
 
@@ -37,14 +37,23 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
   const [details, setDetails] = useState<string>("");
   const [contact, setContact] = useState({ name: "", email: "" });
 
-  // Handle initialization when modal opens
-  useEffect(() => {
+  const [previousRequest, setPreviousRequest] = useState({ isOpen: false, defaultService });
+
+  // Keep the draft and update the service selection when its entry point changes.
+  if (previousRequest.isOpen !== isOpen || previousRequest.defaultService !== defaultService) {
+    setPreviousRequest({ isOpen, defaultService });
     if (isOpen) {
-      setStep(1);
-      setError(null);
-      setIsSubmitting(false);
+      if (!previousRequest.isOpen) {
+        setStep(1);
+        setError(null);
+        setIsSubmitting(false);
+      }
+      const retained = selectedServices.filter((service) =>
+        !seoAuditServices.some((audit) => audit === service && audit !== defaultService)
+      );
+      setSelectedServices(defaultService && !retained.includes(defaultService) ? [defaultService] : retained);
     }
-  }, [isOpen]);
+  }
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -93,17 +102,6 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
       prev.includes(service) ? prev.filter(s => s !== service) : [...prev, service]
     );
   };
-
-  // Sync default service
-  useEffect(() => {
-    if (!isOpen) return;
-    setSelectedServices((previous) => {
-      const retained = previous.filter((service) =>
-        !seoAuditServices.some((audit) => audit === service && audit !== defaultService)
-      );
-      return defaultService && !retained.includes(defaultService) ? [defaultService] : retained;
-    });
-  }, [isOpen, defaultService]);
 
   // Handle Escape key modal dismiss
   useEffect(() => {

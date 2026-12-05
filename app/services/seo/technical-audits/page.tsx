@@ -4,9 +4,7 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   Check,
-  X,
   Sparkles,
   Activity,
   Binary,
@@ -16,9 +14,6 @@ import {
   FileText,
   Code,
   TrendingUp,
-  Shield,
-  Eye,
-  BookOpen,
 } from "lucide-react";
 
 import ArchitectureDiagram from "@/components/services/ArchitectureDiagram";

@@ -13,7 +13,6 @@ import {
   Rocket,
   BarChart4,
   DollarSign,
-  AlertCircle,
   Globe,
 } from "lucide-react";
 import Image from "next/image";
@@ -488,9 +487,9 @@ export default function PPCCampaignsPage() {
                 <span className="italic text-[#6324FC]">Burning Budget?</span>
               </h2>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
-                If you're running paid campaigns and your ROAS is under 3x, your
+                If you&apos;re running paid campaigns and your ROAS is under 3x, your
                 cost-per-lead is rising month over month, or you have no clear
-                attribution — you don't have a spend problem. You have a
+                attribution — you don&apos;t have a spend problem. You have a
                 strategy problem.
               </p>
             </div>
@@ -541,7 +540,7 @@ export default function PPCCampaignsPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-20">
             <div>
               <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize">
-                You're Paying For <br />
+                You&apos;re Paying For <br />
                 <span className="italic text-[#6324FC]">
                   Impressions, Not Revenue.
                 </span>
@@ -550,7 +549,7 @@ export default function PPCCampaignsPage() {
             <p className="font-sans font-light text-lg text-white/40 max-w-md leading-relaxed border-l-2 border-[#6324FC]/20 pl-8">
               Most PPC agencies optimize for metrics that look good in reports
               — CTR, impressions, traffic. We optimize for the only metric
-              that matters: revenue. Here's how we're different.
+              that matters: revenue. Here&apos;s how we&apos;re different.
             </p>
           </div>
 
@@ -676,11 +675,11 @@ export default function PPCCampaignsPage() {
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
             Ready to stop burning money and start generating high-margin
-            revenue? Let's build a PPC strategy that actually scales.
+            revenue? Let&apos;s build a PPC strategy that actually scales.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
+          <Link
+            href="/contact"
+            className="group relative w-fit p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -692,7 +691,7 @@ export default function PPCCampaignsPage() {
               </span>
               <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </main>

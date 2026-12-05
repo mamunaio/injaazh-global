@@ -8,12 +8,9 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   ArrowRight,
-  Plus,
-  Minus,
   Zap,
   ShoppingBag,
   Code,
-  Link as LinkIcon,
   Cpu,
   Globe,
   Database,
@@ -31,12 +28,8 @@ import {
   ChevronRight,
   Boxes,
   Sparkles,
-  HardDrive,
   Wifi,
-  Lock,
   Workflow,
-  Check,
-  Code2,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
 import Counter from "@/components/Counter";
@@ -631,7 +624,7 @@ export default function WebDevClient() {
           </h1>
 
           <p className="font-sans font-normal text-lg sm:text-xl text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl mb-10 border-l-2 border-[#6324FC] pl-6">
-            We don't build generic websites that crumble under traffic spikes. We engineer
+            We don&apos;t build generic websites that crumble under traffic spikes. We engineer
             high-concurrency Next.js 15 architectures, decoupled headless commerce, and mission-critical
             cloud platforms guaranteed to load in under a second and rank at the top of Google.
           </p>
@@ -1055,7 +1048,7 @@ export default function WebDevClient() {
 
                   <div className="space-y-2 text-[12px] leading-relaxed">
                     <div className="text-neutral-500">
-                      // Connecting to edge node cluster... TLS 1.3 / HTTP/3
+                      {"//"} Connecting to edge node cluster... TLS 1.3 / HTTP/3
                     </div>
                     {simulatedLogs.map((log, idx) => (
                       <div
@@ -1133,7 +1126,7 @@ export default function WebDevClient() {
                     border: `1px solid ${protocolStages[activeTab].color}30`,
                   }}
                 >
-                  STAGE {protocolStages[activeTab].id} // PROTOCOL
+                  STAGE {protocolStages[activeTab].id} {"//"} PROTOCOL
                 </div>
                 <h3 className="font-heading text-3xl sm:text-4xl text-neutral-900 dark:text-white mb-2">
                   {protocolStages[activeTab].title}

@@ -9,7 +9,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
-  Plus,
   Zap,
   TrendingUp,
   Target,
@@ -19,19 +18,13 @@ import {
   XCircle,
   Activity,
   FileText,
-  Link as LinkIcon,
   ShieldAlert,
   ShieldCheck,
   Sliders,
   Sparkles,
-  Layers,
-  BarChart3,
   Binary,
-  Compass,
   MapPin,
   Star,
-  ExternalLink,
-  Code2,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
 import Counter from "@/components/Counter";
@@ -317,7 +310,7 @@ export default function SeoClient() {
     let clicks = Math.round(targetSearchVolume * selectedPreset.ctrAvg);
     let top3Count = Math.round(volumeFactor * 75 * selectedPreset.top3Ratio);
     let ppcSavings = Math.round(clicks * selectedPreset.ppcAvgCpc);
-    let crawlRate = selectedPreset.crawlHealth;
+    const crawlRate = selectedPreset.crawlHealth;
 
     if (isLegacy) {
       clicks = Math.max(120, Math.round(targetSearchVolume * 0.015));
@@ -1072,7 +1065,7 @@ export default function SeoClient() {
                     border: `1px solid ${protocolStages[activeProtocolTab].color}30`,
                   }}
                 >
-                  STAGE {protocolStages[activeProtocolTab].id} // EXECUTION PROTOCOL
+                  STAGE {protocolStages[activeProtocolTab].id} {"//"} EXECUTION PROTOCOL
                 </div>
                 <h3 className="font-heading text-3xl sm:text-4xl text-neutral-900 dark:text-white mb-2">
                   {protocolStages[activeProtocolTab].title}

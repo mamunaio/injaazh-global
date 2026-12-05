@@ -1,22 +1,18 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
-  MapPin,
-  Clock,
   CheckCircle2,
   Copy,
   Check,
-  Send,
   Sparkles,
   ArrowUpRight,
   ShieldCheck,
   Zap,
   MessageSquare,
   Building2,
-  User,
   ChevronDown,
   Globe2,
   Calendar,
@@ -258,7 +254,7 @@ export default function ContactClient() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
               <h1 className="font-heading text-5xl md:text-7xl  tracking-tighter leading-[0.9] capitalize">
-                LET'S ARCHITECT <br />
+                LET&apos;S ARCHITECT <br />
                 <span className="text-[#6324FC] italic">THE FUTURE</span> TOGETHER.
               </h1>
             </div>

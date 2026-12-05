@@ -3,16 +3,10 @@
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  PenTool,
-  Zap,
-  Shield,
-  Globe,
   Target,
   MessageSquare,
   Flame,
-  Sparkles,
   MousePointer2,
-  Percent,
   CheckCircle2,
 } from "lucide-react";
 import Image from "next/image";
@@ -319,9 +313,9 @@ export default function CopywritingPage() {
             Ready to turn your website into a high-performance sales machine?
             Let&apos;s write the copy that converts your visitors into revenue.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
+          <Link
+            href="/contact"
+            className="group relative w-fit p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -332,7 +326,7 @@ export default function CopywritingPage() {
                 START COPY AUDIT</span>
               <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </main>

@@ -8,15 +8,8 @@ import {
   PieChart,
   Target,
   TrendingUp,
-  Layers,
-  Check,
   ShieldAlert,
-  Zap,
-  Cpu,
   Database,
-  BarChart2,
-  LineChart,
-  Activity,
   SlidersHorizontal,
 } from "lucide-react";
 import Image from "next/image";
@@ -169,7 +162,7 @@ export default function BusinessIntelligencePage() {
             </h1>
 
             <p className="font-sans font-light text-lg text-white/40 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-8 mb-16">
-              We turn data into dominance. Our intelligence systems provide the surgical clarity needed to make high-stakes decisions with absolute confidence — not gut feeling, not guesswork, not legacy reports that are outdated before they're read.
+              We turn data into dominance. Our intelligence systems provide the surgical clarity needed to make high-stakes decisions with absolute confidence — not gut feeling, not guesswork, not legacy reports that are outdated before they&apos;re read.
             </p>
 
             <button
@@ -279,7 +272,7 @@ export default function BusinessIntelligencePage() {
                 </h2>
               </div>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8 lg:mt-8">
-                We build on the world's most reliable analytics and visualization platforms — configured specifically for your data architecture, not dropped in from a template.
+                We build on the world&apos;s most reliable analytics and visualization platforms — configured specifically for your data architecture, not dropped in from a template.
               </p>
             </div>
 
@@ -323,7 +316,7 @@ export default function BusinessIntelligencePage() {
                 </h2>
               </div>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#FF2D55]/40 pl-8 lg:mt-8">
-                Most businesses make million-dollar decisions on thousand-dollar data. Here's what operating without a proper intelligence system actually costs.
+                Most businesses make million-dollar decisions on thousand-dollar data. Here&apos;s what operating without a proper intelligence system actually costs.
               </p>
             </div>
 
@@ -431,7 +424,7 @@ export default function BusinessIntelligencePage() {
               </h2>
 
               <p className="font-sans font-light text-xl text-white/40 mb-12 leading-relaxed">
-                Stop guessing. We build the data pipelines, intelligence frameworks, and analytics systems that tell you exactly what is working, what isn't, and where your next big opportunity is hidden — in real time.
+                Stop guessing. We build the data pipelines, intelligence frameworks, and analytics systems that tell you exactly what is working, what isn&apos;t, and where your next big opportunity is hidden — in real time.
               </p>
 
               <div className="space-y-8">
@@ -556,7 +549,7 @@ export default function BusinessIntelligencePage() {
             Own The <span className="italic text-[#6324FC]">Numbers.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to lead with data? Let's build an intelligence system that gives you the competitive edge in an increasingly complex market — and makes every decision you make a data-backed one.
+            Ready to lead with data? Let&apos;s build an intelligence system that gives you the competitive edge in an increasingly complex market — and makes every decision you make a data-backed one.
           </p>
           <button
             onClick={() => openModal()}

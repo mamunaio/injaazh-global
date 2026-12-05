@@ -56,7 +56,7 @@ export async function GET(request: Request) {
       },
       isSimulated: false
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Audit API Error:", error);
     // Ultimate fallback to ensure the UI never breaks
     return NextResponse.json(generateFallbackData(targetUrl));
@@ -66,7 +66,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { name, email, url, performance, seo, roi, gaps, goal, metrics } = body;
+    const { name, email, url, performance, seo, roi, goal, metrics } = body;
 
     // 1. INPUT VALIDATION & LEAD LOGGING
     if (!email) {
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
     if (resendApiKey) {
       try {
         const resend = new Resend(resendApiKey);
-        const { data, error: resendError } = await resend.emails.send({
+        const { error: resendError } = await resend.emails.send({
           from: "Injaazh Global <onboarding@resend.dev>",
           to: email, // Note: Resend only allows sending to the owner's email for unverified domains
           subject: `Your AI Performance Audit: ${url}`,

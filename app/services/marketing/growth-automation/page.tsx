@@ -12,10 +12,7 @@ import {
   Cpu,
   Database,
   Terminal,
-  Settings,
   Mail,
-  UserPlus,
-  BarChart2,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -270,7 +267,7 @@ export default function GrowthAutomationPage() {
             <p className="font-sans font-light text-xl text-white/50 max-w-md leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
               Efficiency is the ultimate competitive advantage. We build the
               systems that allow your team to focus on strategy, not repetitive
-              tasks — and your pipeline to fill itself while you're offline.
+              tasks — and your pipeline to fill itself while you&apos;re offline.
             </p>
           </div>
 
@@ -322,7 +319,7 @@ export default function GrowthAutomationPage() {
 
               <p className="font-sans font-light text-xl text-white/40 mb-12 leading-relaxed">
                 We connect your entire tech stack into a unified,
-                high-performance growth machine using the world's most advanced
+                high-performance growth machine using the world&apos;s most advanced
                 automation platforms — chosen for your specific workflow, not for
                 convenience.
               </p>
@@ -429,14 +426,14 @@ export default function GrowthAutomationPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-12 mb-20">
             <div>
               <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter text-white capitalize">
-                If It's Repetitive, <br />
+                If It&apos;s Repetitive, <br />
                 <span className="italic text-[#6324FC]">
-                  It Shouldn't Be Manual.
+                  It Shouldn&apos;t Be Manual.
                 </span>
               </h2>
             </div>
             <p className="font-sans font-light text-lg text-white/40 max-w-md leading-relaxed border-l-2 border-[#6324FC]/20 pl-8">
-              Automation isn't just email sequences. It's every task your team
+              Automation isn&apos;t just email sequences. It&apos;s every task your team
               does more than twice — captured, systematized, and removed from
               the human workload permanently.
             </p>
@@ -483,7 +480,7 @@ export default function GrowthAutomationPage() {
               </h2>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
                 If your team is spending hours on tasks a system could handle in
-                seconds — you're not scaling, you're staffing. Automation is the
+                seconds — you&apos;re not scaling, you&apos;re staffing. Automation is the
                 difference between a business that grows linearly and one that
                 grows exponentially.
               </p>
@@ -540,8 +537,8 @@ export default function GrowthAutomationPage() {
               </h2>
             </div>
             <p className="font-sans font-light text-lg text-white/40 max-w-md leading-relaxed border-l-2 border-[#6324FC]/20 pl-8">
-              Every repetitive task you automate is a task you don't need to
-              hire for. Here's what that comparison looks like in practice.
+              Every repetitive task you automate is a task you don&apos;t need to
+              hire for. Here&apos;s what that comparison looks like in practice.
             </p>
           </div>
 
@@ -584,7 +581,7 @@ export default function GrowthAutomationPage() {
           <div className="p-8 rounded-2xl bg-white/[0.02] border border-white/5 text-center max-w-4xl mx-auto">
             <p className="font-sans font-light text-lg text-white/70">
               <strong className="font-heading text-white">Bottom Line:</strong>{" "}
-              Automation doesn't replace your team. It removes the work beneath
+              Automation doesn&apos;t replace your team. It removes the work beneath
               them — so they spend 100% of their time on the tasks only a human
               can do.
             </p>
@@ -607,12 +604,12 @@ export default function GrowthAutomationPage() {
             Free The <span className="italic text-[#6324FC]">Engine.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to stop doing the work and start managing the system? Let's
+            Ready to stop doing the work and start managing the system? Let&apos;s
             build an automation engine that scales your brand effortlessly.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
+          <Link
+            href="/contact"
+            className="group relative w-fit p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -624,7 +621,7 @@ export default function GrowthAutomationPage() {
               </span>
               <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </main>

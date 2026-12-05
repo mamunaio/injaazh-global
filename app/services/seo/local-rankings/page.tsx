@@ -4,7 +4,6 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   Check,
   X,
   Sparkles,
@@ -12,7 +11,6 @@ import {
   Navigation,
   Building2,
   Star,
-  Map,
 } from "lucide-react";
 
 import ArchitectureDiagram from "@/components/services/ArchitectureDiagram";

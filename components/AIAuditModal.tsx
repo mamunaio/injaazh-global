@@ -2,13 +2,21 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowRight, Cpu, Globe, Search, BarChart3, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
+import { X, ArrowRight, Cpu, Globe, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
+
+interface AuditResult {
+  performance: number;
+  seo: number;
+  roiPotential: string;
+  gapsFound: number;
+  metrics: { lcp: string; tbt: string; cls: string; speedIndex: string };
+}
 
 export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
   const [step, setStep] = useState(1);
   const [url, setUrl] = useState("");
   const [progress, setProgress] = useState(0);
-  const [results, setResults] = useState<any>(null);
+  const [results, setResults] = useState<AuditResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -24,6 +32,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
   };
 
   const handleSubmit = async () => {
+    if (!results) return;
     setIsSubmitting(true);
     setError(null);
     try {
@@ -57,81 +66,82 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
     }
   };
 
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setStep(1);
       setUrl("");
       setProgress(0);
       setResults(null);
       setError(null);
+      setIsSubmitting(false);
       setFormData({ name: "", email: "", goal: "Increase Organic Traffic" });
     }
-  }, [isOpen]);
+  }
 
-  // Real API Data Fetching with Realistic Timing
   useEffect(() => {
-    if (step === 2) {
-      const runAudit = async () => {
-        const startTime = Date.now();
-        try {
-          // 1. Start the real API call in parallel
-          const apiPromise = fetch(`/api/analyze?url=${encodeURIComponent(url)}`);
+    if (!isOpen || step !== 2) return;
 
-          // 2. Realistic progress animation (minimum 8 seconds)
-          let currentProgress = 0;
-          const statusMessages = [
-            "Initializing Neural Link...",
-            "Querying Google PSI Servers...",
-            "Analyzing Mobile Responsiveness...",
-            "Measuring Largest Contentful Paint...",
-            "Checking Cumulative Layout Shift...",
-            "Identifying Technical SEO Gaps...",
-            "Calculating Growth Potential..."
-          ];
+    const controller = new AbortController();
+    const startTime = Date.now();
+    const statusMessages = [
+      "Initializing Neural Link...",
+      "Querying Google PSI Servers...",
+      "Analyzing Mobile Responsiveness...",
+      "Measuring Largest Contentful Paint...",
+      "Checking Cumulative Layout Shift...",
+      "Identifying Technical SEO Gaps...",
+      "Calculating Growth Potential...",
+    ];
+    let currentProgress = 0;
+    let finishTimer: ReturnType<typeof setTimeout> | undefined;
+    const interval = setInterval(() => {
+      currentProgress += Math.random() * 2;
+      if (currentProgress >= 98) {
+        clearInterval(interval);
+        return;
+      }
+      setProgress(Math.floor(currentProgress));
+      const messageIndex = Math.floor((currentProgress / 100) * statusMessages.length);
+      setError(statusMessages[messageIndex]);
+    }, 100);
 
-          const interval = setInterval(() => {
-            currentProgress += Math.random() * 2;
-            if (currentProgress >= 98) {
-              clearInterval(interval);
-              return;
-            }
-            setProgress(Math.floor(currentProgress));
+    const runAudit = async () => {
+      try {
+        const response = await fetch("/api/analyze?url=" + encodeURIComponent(url), { signal: controller.signal });
+        const data: AuditResult | { error: string } = await response.json();
+        if (controller.signal.aborted) return;
 
-            // Update status message based on progress
-            const msgIdx = Math.floor((currentProgress / 100) * statusMessages.length);
-            setError(statusMessages[msgIdx]); // Reusing error state temporarily for status msg
-          }, 100);
+        const remainingTime = Math.max(0, 8000 - (Date.now() - startTime));
+        finishTimer = setTimeout(() => {
+          clearInterval(interval);
+          if ("error" in data) {
+            setError("Audit failed. Check URL and try again.");
+            setStep(1);
+            return;
+          }
+          setResults(data);
+          setProgress(100);
+          setError(null);
+          finishTimer = setTimeout(() => setStep(3), 800);
+        }, remainingTime);
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        clearInterval(interval);
+        console.error("Audit fetch failed:", error);
+        setError("Neural link blocked or failed. Please disable ad-blockers and try again.");
+        setStep(1);
+      }
+    };
 
-          const response = await apiPromise;
-          const data = await response.json();
-
-          // 3. Ensure we wait at least 8 seconds total for credibility
-          const elapsedTime = Date.now() - startTime;
-          const remainingTime = Math.max(0, 8000 - elapsedTime);
-
-          setTimeout(() => {
-            clearInterval(interval);
-            if (data.error) {
-              setError("Audit failed. Check URL and try again.");
-              setStep(1);
-              return;
-            }
-            setResults(data);
-            setProgress(100);
-            setError(null); // Clear the status message
-            setTimeout(() => setStep(3), 800);
-          }, remainingTime);
-
-        } catch (err) {
-          console.error("Audit fetch failed:", err);
-          setError("Neural link blocked or failed. Please disable ad-blockers and try again.");
-          setStep(1);
-        }
-      };
-
-      runAudit();
-    }
-  }, [step, url]);
+    void runAudit();
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      clearTimeout(finishTimer);
+    };
+  }, [isOpen, step, url]);
 
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);

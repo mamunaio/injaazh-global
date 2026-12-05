@@ -1,12 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
-  ChevronDown,
-  Check,
-  X,
   Sparkles,
   Feather,
   Newspaper,
@@ -18,12 +14,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function EditorialWritingPage() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  const toggleFaq = (index: number) => {
-    setActiveIndex(activeIndex === index ? null : index);
-  };
-
   const features = [
     {
       title: "Thought Leadership",
@@ -226,7 +216,7 @@ export default function EditorialWritingPage() {
             <div className="absolute inset-0 p-12 flex flex-col justify-end bg-gradient-to-t from-black/80 to-transparent">
               <Quote className="w-12 h-12 text-[#6324FC] mb-6 opacity-30" />
               <div className="font-heading text-4xl text-white tracking-tighter italic leading-none max-w-xs">
-                "Words Are The Infrastructure Of Trust."
+                &quot;Words Are The Infrastructure Of Trust.&quot;
               </div>
             </div>
           </motion.div>
@@ -339,7 +329,7 @@ export default function EditorialWritingPage() {
               <p className="font-sans font-light text-xl text-white/40 mb-12 leading-relaxed">
                 We translate your technical complexity into compelling human
                 stories. Our writing is designed for resonance, retention, and
-                results — content that stays with the reader long after they've
+                results — content that stays with the reader long after they&apos;ve
                 left the page.
               </p>
 
@@ -403,7 +393,7 @@ export default function EditorialWritingPage() {
                 <span className="italic text-[#6324FC]">Editorial Authority.</span>
               </h2>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#6324FC]/40 pl-8">
-                Editorial writing isn't for everyone. It's for brands that are
+                Editorial writing isn&apos;t for everyone. It&apos;s for brands that are
                 ready to stop following the conversation — and start leading it.
               </p>
             </div>
@@ -434,7 +424,7 @@ export default function EditorialWritingPage() {
               <div className="relative w-full h-full px-12 py-6 rounded-full bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
                 <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                 <span className="relative z-10 font-heading text-xl tracking-widest text-white transition-colors duration-500 uppercase">
-                  This Is My Brand → Let's Talk
+                  This Is My Brand → Let&apos;s Talk
                 </span>
                 <ArrowRight className="relative z-10 w-5 h-5 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
               </div>
@@ -459,7 +449,7 @@ export default function EditorialWritingPage() {
               </h2>
             </div>
             <p className="font-sans font-light text-lg text-white/40 max-w-md leading-relaxed border-l-2 border-[#6324FC]/20 pl-8">
-              "Editorial Writing" can mean many things. Showing specific
+              &quot;Editorial Writing&quot; can mean many things. Showing specific
               formats removes ambiguity and helps visitors immediately
               understand the scope of work — reducing friction before the sales
               call.
@@ -505,7 +495,7 @@ export default function EditorialWritingPage() {
               </h2>
             </div>
             <p className="font-sans font-light text-lg text-white/40 max-w-md leading-relaxed border-l-2 border-[#6324FC]/20 pl-8">
-              Not all writing is equal. Here's the difference between content
+              Not all writing is equal. Here&apos;s the difference between content
               that fills space and content that commands it.
             </p>
           </div>
@@ -546,13 +536,13 @@ export default function EditorialWritingPage() {
             Command The <span className="italic text-[#6324FC]">Space.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to lead the industry conversation? Let's build an editorial
+            Ready to lead the industry conversation? Let&apos;s build an editorial
             strategy that positions your brand as the absolute standard — the
             source your market quotes, references, and trusts.
           </p>
-          <button
-            onClick={() => (window.location.href = "/contact")}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
+          <Link
+            href="/contact"
+            className="group relative w-fit p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105 mx-auto isolate"
           >
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
               <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
@@ -564,7 +554,7 @@ export default function EditorialWritingPage() {
               </span>
               <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-white group-hover:translate-x-1 transition-all duration-500" />
             </div>
-          </button>
+          </Link>
         </div>
       </div>
     </main>

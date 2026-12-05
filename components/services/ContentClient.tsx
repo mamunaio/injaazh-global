@@ -9,17 +9,13 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
-  Plus,
   Zap,
   TrendingUp,
   Target,
-  Globe,
   PenTool,
-  BookOpen,
   Feather,
   Heart,
   MessageSquare,
-  FileText,
   Sliders,
   Sparkles,
   Layers,
@@ -28,11 +24,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Quote,
-  Flame,
-  MousePointer2,
-  Check,
-  AlignLeft,
-  Copy,
   Clock,
   Award,
 } from "lucide-react";
@@ -345,9 +336,9 @@ export default function ContentClient() {
     const isCommodity = activePreset === "COMMODITY_MILL";
     const velocityFactor = publishingVelocity / 8;
 
-    let organicViews = Math.round(publishingVelocity * 3850);
-    let inboundLeads = Math.round(organicViews * (isCommodity ? 0.002 : 0.042));
-    let retentionScore = isCommodity ? 22 : Math.min(99, Math.round(92 + velocityFactor * 2));
+    const organicViews = Math.round(publishingVelocity * 3850);
+    const inboundLeads = Math.round(organicViews * (isCommodity ? 0.002 : 0.042));
+    const retentionScore = isCommodity ? 22 : Math.min(99, Math.round(92 + velocityFactor * 2));
 
     return {
       organicViews,
@@ -1070,7 +1061,7 @@ export default function ContentClient() {
                     border: `1px solid ${protocolStages[activeProtocolTab].color}30`,
                   }}
                 >
-                  STAGE {protocolStages[activeProtocolTab].id} // CRAFT PROTOCOL
+                  STAGE {protocolStages[activeProtocolTab].id} {"//"} CRAFT PROTOCOL
                 </div>
                 <h3 className="font-heading text-3xl sm:text-4xl text-neutral-900 dark:text-white mb-2">
                   {protocolStages[activeProtocolTab].title}

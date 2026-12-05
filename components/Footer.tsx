@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
@@ -13,7 +13,6 @@ export default function Footer() {
   const [, setUserRegion] = useState("US");
   const [mounted, setMounted] = useState(false);
   const { openModal } = useProjectModal();
-  const shouldReduceMotion = useReducedMotion() ?? false;
 
   // Newsletter Form State
   const [newsletterEmail, setNewsletterEmail] = useState("");

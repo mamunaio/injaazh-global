@@ -11,7 +11,6 @@ import {
   Layers,
   Check,
   ShieldAlert,
-  ArrowUpRight,
 } from "lucide-react";
 import Image from "next/image";
 import { useProjectModal } from "@/components/ProjectModalContext";
@@ -233,7 +232,7 @@ export default function DigitalTransformationPage() {
                 </h2>
               </div>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#FF2D55]/40 pl-8 lg:mt-8">
-                Legacy systems don't just slow you down — they actively cost you revenue, talent, and competitive position. Every day you delay modernization is a day these costs compound.
+                Legacy systems don&apos;t just slow you down — they actively cost you revenue, talent, and competitive position. Every day you delay modernization is a day these costs compound.
               </p>
             </div>
 
@@ -302,7 +301,7 @@ export default function DigitalTransformationPage() {
                 <div className="p-8 rounded-3xl bg-white/[0.02] border border-white/5">
                   <h3 className="font-heading text-xl text-[#FF2D55] mb-3">The Legacy Problem:</h3>
                   <p className="font-sans font-light text-white/60 leading-relaxed">
-                    Scalia was running a domain registrar on fragmented infrastructure — manual renewal processes, no automation, no real-time notifications, and a user dashboard that couldn't scale beyond a few hundred users without performance degradation.
+                    Scalia was running a domain registrar on fragmented infrastructure — manual renewal processes, no automation, no real-time notifications, and a user dashboard that couldn&apos;t scale beyond a few hundred users without performance degradation.
                   </p>
                 </div>
                 <div className="p-8 rounded-3xl bg-white/[0.02] border border-white/5">
@@ -507,7 +506,7 @@ export default function DigitalTransformationPage() {
                 </h2>
               </div>
               <p className="font-sans font-light text-xl text-white/50 leading-relaxed border-l-2 border-[#00E5FF]/40 pl-8 lg:mt-8">
-                Digital transformation isn't for every business at every stage. But if any of these describe your current situation, you're exactly where we need to talk.
+                Digital transformation isn&apos;t for every business at every stage. But if any of these describe your current situation, you&apos;re exactly where we need to talk.
               </p>
             </div>
 
@@ -553,7 +552,7 @@ export default function DigitalTransformationPage() {
             Evolve The <span className="italic text-[#6324FC]">Entity.</span>
           </h2>
           <p className="font-sans text-white/40 text-lg mb-16 max-w-2xl mx-auto leading-relaxed">
-            Ready to break free from legacy limitations? Let's build a digital ecosystem that grows with your vision, performs without limits, and dominates your market.
+            Ready to break free from legacy limitations? Let&apos;s build a digital ecosystem that grows with your vision, performs without limits, and dominates your market.
           </p>
           <button
             onClick={() => openModal()}

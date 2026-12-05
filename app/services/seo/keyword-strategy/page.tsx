@@ -4,9 +4,6 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
-  Check,
-  Sparkles,
   Brain,
   SlidersHorizontal,
   Target,

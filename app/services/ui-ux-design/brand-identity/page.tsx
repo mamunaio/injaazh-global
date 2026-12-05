@@ -5,11 +5,6 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Paintbrush,
-  Target,
-  Heart,
-  Sparkles,
-  PenTool,
   Type,
   Palette,
   Layout,

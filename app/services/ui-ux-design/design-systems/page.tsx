@@ -2,13 +2,9 @@
 
 import ServiceFaq from "@/components/services/ServiceFaq";
 
-import { useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  ArrowUpRight,
-  Plus,
-  Minus,
   Box,
   Layers,
   Layout,
@@ -17,10 +13,8 @@ import {
   Type,
   Check,
   X,
-  Shield,
   Code,
   BookOpen,
-  Eye,
   FileText,
   Activity,
   Sparkles,

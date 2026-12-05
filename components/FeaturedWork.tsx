@@ -7,7 +7,7 @@ import {
   useTransform,
 } from "framer-motion";
 import {
-  ArrowUpRight,
+  type LucideIcon,
   TrendingUp,
   Zap,
   Target,
@@ -18,14 +18,14 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 interface CaseMetric {
   label: string;
   val: number;
   suffix: string;
   prefix?: string;
-  icon: any;
+  icon: LucideIcon;
 }
 
 interface CaseItem {
@@ -513,7 +513,7 @@ export default function FeaturedWork() {
               ENTERPRISE STANDARDS
             </div>
             <div className="font-sans text-neutral-900 dark:text-white/90 text-lg sm:text-xl font-medium max-w-lg transition-colors">
-              "We don&apos;t just deliver web pages — we engineer high-speed digital assets that dominate search and drive revenue."
+              &quot;We don&apos;t just deliver web pages — we engineer high-speed digital assets that dominate search and drive revenue.&quot;
             </div>
           </div>
 

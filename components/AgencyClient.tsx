@@ -5,7 +5,6 @@ import {
   motion,
   useScroll,
   useTransform,
-  AnimatePresence,
   useMotionValue,
   useSpring,
 } from "framer-motion";
@@ -131,17 +130,6 @@ export default function AgencyClient() {
   const heroY = useTransform(scrollYProgress, [0, 0.2], [0, 200]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
 
-  const dragRef = useRef<HTMLDivElement>(null);
-  const [dragConstraints, setDragConstraints] = useState({ left: 0, right: 0 });
-
-  const updateConstraints = () => {
-    if (dragRef.current) {
-      const scrollWidth = dragRef.current.scrollWidth;
-      const offsetWidth = dragRef.current.offsetWidth;
-      setDragConstraints({ left: -(scrollWidth - offsetWidth), right: 0 });
-    }
-  };
-
   // Cursor tracking setup
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -157,14 +145,9 @@ export default function AgencyClient() {
     };
 
     window.addEventListener("mousemove", handleMouseMove);
-    updateConstraints();
-    const timer = setTimeout(updateConstraints, 500);
-    window.addEventListener("resize", updateConstraints);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
-      window.removeEventListener("resize", updateConstraints);
-      clearTimeout(timer);
     };
   }, [mouseX, mouseY]);
 
@@ -528,7 +511,7 @@ export default function AgencyClient() {
               </h2>
               <p className="font-sans font-light text-neutral-600 dark:text-white/40 max-w-md">
                 A glimpse into the digital products, headless commerce
-                platforms, and web applications we've engineered.
+                platforms, and web applications we&apos;ve engineered.
               </p>
             </div>
             <Link href="/work" className="font-heading text-[14px] text-[#6324FC] tracking-widest capitalize flex items-center gap-2 hover:text-neutral-900 dark:hover:text-white transition-colors font-semibold">
@@ -578,7 +561,7 @@ export default function AgencyClient() {
         <div className="absolute inset-0 bg-[url('/assets/noise.svg')] opacity-[0.03] mix-blend-overlay pointer-events-none" />
 
         <h2 className="font-heading text-5xl md:text-7xl lg:text-8xl mb-12 relative z-10 max-w-5xl capitalize tracking-tighter text-neutral-900 dark:text-white">
-          Let's engineer your <br />{" "}
+          Let&apos;s engineer your <br />{" "}
           <span className="italic text-[#6324FC]">digital growth.</span>
         </h2>
 

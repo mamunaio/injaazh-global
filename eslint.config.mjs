@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Local browser audit scripts are outside the application source.
+    "scratch/**",
   ]),
 ]);
 

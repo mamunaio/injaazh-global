@@ -5,34 +5,23 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   ArrowUpRight,
   Sparkles,
   TrendingUp,
   Target,
-  Layers,
-  LineChart,
   Globe,
   Mail,
   Search,
-  Zap,
   CheckCircle2,
   XCircle,
-  BarChart3,
-  ShieldCheck,
   Cpu,
   Calculator,
   Sliders,
   DollarSign,
-  PieChart,
-  Repeat,
   ChevronRight,
   Check,
-  Flame,
-  Activity,
-  Award,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
 import Counter from "@/components/Counter";
@@ -855,7 +844,7 @@ export default function MarketingClient() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {subArchitectures.map((sub, idx) => (
+            {subArchitectures.map((sub) => (
               <div
                 key={sub.slug}
                 className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/60 transition-all duration-500 motion-safe:hover:-translate-y-2 hover:shadow-[0_25px_60px_rgba(99,36,252,0.18)] flex flex-col justify-between overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"

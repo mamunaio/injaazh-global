@@ -17,11 +17,11 @@ export default function CustomCursor() {
   useEffect(() => {
     // Only show on desktop devices
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
-    setIsVisible(true);
 
     const moveCursor = (e: MouseEvent) => {
       cursorX.set(e.clientX);
       cursorY.set(e.clientY);
+      setIsVisible(true);
     };
 
     const handleMouseOver = (e: MouseEvent) => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { motion, useSpring, useTransform } from "framer-motion";
 import Image from "next/image";
 
@@ -31,9 +31,6 @@ export default function HeroSlider() {
   }, [mouseX, mouseY]);
 
   // Parallax transforms for different layers
-  const textX = useTransform(mouseX, [-1, 1], [-50, 50]);
-  const textY = useTransform(mouseY, [-1, 1], [-50, 50]);
-
   const img1X = useTransform(mouseX, [-1, 1], [-50, 50]);
   const img1Y = useTransform(mouseY, [-1, 1], [-50, 50]);
 

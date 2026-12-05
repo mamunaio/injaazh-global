@@ -5,12 +5,7 @@ import ServiceFaq from "@/components/services/ServiceFaq";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Play,
-  Zap,
-  Cpu,
-  Globe,
   Film,
-  Layers,
   MousePointer2,
   Box,
   Sparkles,

@@ -18,7 +18,7 @@ export default function Navbar() {
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [currentPane, setCurrentPane] = useState<"main" | "services" | "category">("main");
   const [activeCategory, setActiveCategory] = useState<number | null>(null);
-  const [activeMegaMenuService, setActiveMegaMenuService] = useState<string>("Web Dev");
+  const [previousPathname, setPreviousPathname] = useState(pathname);
 
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const hamburgerRef = useRef<HTMLButtonElement | null>(null);
@@ -252,15 +252,16 @@ export default function Navbar() {
     },
   ];
 
-  useEffect(() => {
-    const matched = services.find((s) => {
-      const catSlug = `/services/${s.title.toLowerCase().replace(/[\s\/]+/g, "-")}`;
-      return pathname === catSlug || pathname.startsWith(catSlug + "/");
-    });
-    if (matched) {
-      setActiveMegaMenuService(matched.title);
-    }
-  }, [pathname]);
+  const routeService = services.find((service) => {
+    const categoryPath = "/services/" + service.title.toLowerCase().replace(/[\s\/]+/g, "-");
+    return pathname === categoryPath || pathname.startsWith(categoryPath + "/");
+  })?.title;
+  const [activeMegaMenuService, setActiveMegaMenuService] = useState(routeService ?? "Web Dev");
+
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
+    if (routeService) setActiveMegaMenuService(routeService);
+  }
 
   return (
     <>

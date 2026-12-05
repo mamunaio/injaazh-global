@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import {
   Globe,
   Cpu,
-  Zap,
   ShoppingBag,
   Landmark,
   Building2,
