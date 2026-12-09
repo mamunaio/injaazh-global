@@ -1,7 +1,11 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { teamMembers } from "@/lib/teamData";
-import ProfileClient from "@/components/ProfileClient";
+import TeamMemberProfile from "@/components/TeamMemberProfile";
+
+const founderSlug = "md-mamun-hossain";
+const founderImage = "/assets/mamun-hossain-agency-headshot.webp";
+const founderDescription = "Md Mamun Hossain leads technical strategy, web architecture, and technical SEO at Injaazh.";
 
 export async function generateMetadata(
   props: { params: Promise<{ slug: string }> }
@@ -17,19 +21,19 @@ export async function generateMetadata(
 
   return {
     title: `${member.name} | ${member.role} | Injaazh`,
-    description: member.bio,
+    description: member.slug === founderSlug ? founderDescription : member.bio,
     alternates: {
       canonical: `https://injaazh.com/team/${member.slug}`,
     },
     openGraph: {
       title: `${member.name} | Injaazh`,
-      description: member.bio,
+      description: member.slug === founderSlug ? founderDescription : member.bio,
       url: `https://injaazh.com/team/${member.slug}`,
       images: [
         {
-          url: `https://injaazh.com${member.image}`,
-          width: 800,
-          height: 600,
+          url: `https://injaazh.com${member.slug === founderSlug ? founderImage : member.image}`,
+          width: member.slug === founderSlug ? 1100 : 800,
+          height: member.slug === founderSlug ? 1100 : 600,
           alt: member.name,
         },
       ],
@@ -63,7 +67,7 @@ export default async function TeamProfilePage(props: { params: Promise<{ slug: s
       url: "https://injaazh.com",
     },
     url: `https://injaazh.com/team/${member.slug}`,
-    image: `https://injaazh.com${member.image}`,
+    image: `https://injaazh.com${member.slug === founderSlug ? founderImage : member.image}`,
     sameAs: [
       member.socials?.linkedin,
       member.socials?.twitter,
@@ -78,7 +82,11 @@ export default async function TeamProfilePage(props: { params: Promise<{ slug: s
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ProfileClient member={member} />
+      <TeamMemberProfile
+        member={member}
+        image={member.slug === founderSlug ? founderImage : member.image}
+        bio={member.slug === founderSlug ? "Mamun leads Injaazh’s technical direction and works across digital strategy, web architecture, and technical SEO." : member.bio}
+      />
     </>
   );
 }
