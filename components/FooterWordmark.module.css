@@ -1,0 +1,108 @@
+.signature {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.7rem, 2.4vw, 2.25rem);
+  margin-bottom: clamp(0.75rem, 2vw, 2rem);
+  color: #6c5240;
+  font-size: clamp(1.75rem, 3.5vw, 3.5rem);
+  line-height: 1.16;
+  text-align: center;
+}
+
+:global(.dark) .signature {
+  color: #c3a986;
+}
+
+.signature::before,
+.signature::after {
+  width: clamp(0.8rem, 8vw, 7rem);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-accent));
+  opacity: 0.42;
+  content: "";
+}
+
+.signature::after {
+  transform: scaleX(-1);
+}
+
+.wordmark {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+}
+
+.wordmark::before {
+  position: absolute;
+  inset: 38% 4% 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 32% 100%, #00e5ff0d, transparent 64%),
+    radial-gradient(ellipse at 72% 100%, #6324fc14, transparent 64%);
+  content: "";
+  pointer-events: none;
+}
+
+.text {
+  display: grid;
+  grid-template-columns: 7fr 6fr;
+  gap: 4cqw;
+  margin: 0;
+  font-size: 11cqw;
+  font-weight: 800;
+  line-height: 1.02;
+}
+
+.resting {
+  color: color-mix(in srgb, var(--text-primary) 23%, transparent);
+}
+
+@media (forced-colors: none) {
+  .resting {
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--text-primary) 28%, transparent),
+      color-mix(in srgb, var(--text-primary) 11%, transparent)
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+.word {
+  display: flex;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+@container (max-width: 30rem) {
+  .text {
+    grid-template-columns: 1fr;
+    gap: 0;
+    font-size: 21cqw;
+  }
+}
+
+.highlight {
+  display: none;
+}
+
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .highlight {
+    display: grid;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(105deg, #00e5ff 14%, #0096bd 34%, var(--color-accent) 72%);
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    mask-image: radial-gradient(circle clamp(80px, 20cqw, 260px) at var(--wordmark-x, 50%) var(--wordmark-y, 50%), black 15%, transparent 100%);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+
+  .wordmark[data-pointer-active] .highlight {
+    opacity: 1;
+  }
+}

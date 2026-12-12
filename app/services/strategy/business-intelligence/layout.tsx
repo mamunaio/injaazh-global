@@ -1,29 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Business Intelligence & Data Architecture | Actionable Enterprise Analytics — Injaazh",
+  title: "Business Intelligence, Data Warehousing & Live Dashboards | INJAAZH",
   description:
-    "Transforming disparate datasets into real-time business intelligence dashboards and predictive models for high-confidence strategic decision-making.",
-  alternates: {
-    canonical: "https://injaazh.com/services/strategy/business-intelligence",
-  },
-  openGraph: {
-    title: "Business Intelligence & Data Architecture | Actionable Enterprise Analytics — Injaazh",
-    description:
-      "Transforming disparate datasets into real-time business intelligence dashboards and predictive models for high-confidence strategic decision-making.",
-    url: "https://injaazh.com/services/strategy/business-intelligence",
-    siteName: "INJAAZH",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Business Intelligence & Data Architecture | Actionable Enterprise Analytics — Injaazh",
-    description:
-      "Transforming disparate datasets into real-time business intelligence dashboards and predictive models for high-confidence strategic decision-making.",
-  },
+    "Unify GA4, ad spend, CRM pipeline, and Stripe billing into BigQuery or PostgreSQL with live executive BI dashboards.",
 };
 
-export default function SubServiceLayout({
+export default function BusinessIntelligenceLayout({
   children,
 }: {
   children: React.ReactNode;

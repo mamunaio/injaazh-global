@@ -6,7 +6,7 @@ import { ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
 import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
 import Image from "next/image";
-import RotatingEarth from "./RotatingEarth";
+import FooterWordmark from "./FooterWordmark";
 
 export default function Footer() {
   const [now, setNow] = useState(new Date());
@@ -374,7 +374,7 @@ export default function Footer() {
         </div>
 
         {/* 3. Existing Bottom Utility Row */}
-        <div className="py-8 pb-14 md:pb-20 flex flex-col lg:flex-row justify-between items-center gap-12">
+        <div className="pt-8 pb-5 md:pb-7 flex flex-col lg:flex-row justify-between items-center gap-12">
           {/* World Clocks */}
           <div className="flex flex-wrap justify-center gap-10 lg:gap-16">
             {[
@@ -436,8 +436,7 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Cinematic Rotating 3D Earth Signature (At the very bottom of the footer) */}
-      <RotatingEarth />
+      <FooterWordmark />
     </footer>
   );
 }

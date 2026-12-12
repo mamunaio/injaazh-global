@@ -1,29 +1,12 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Comprehensive UX Audits | Heuristic Evaluation & Usability Diagnostics — Injaazh",
+  title: "UX Audits, Heuristic Reviews & WCAG 2.2 AA Testing | INJAAZH",
   description:
-    "Deconstructing user interfaces through heuristic analysis, cognitive walkthroughs, and usability diagnostics to eradicate friction and boost conversions.",
-  alternates: {
-    canonical: "https://injaazh.com/services/strategy/ux-audits",
-  },
-  openGraph: {
-    title: "Comprehensive UX Audits | Heuristic Evaluation & Usability Diagnostics — Injaazh",
-    description:
-      "Deconstructing user interfaces through heuristic analysis, cognitive walkthroughs, and usability diagnostics to eradicate friction and boost conversions.",
-    url: "https://injaazh.com/services/strategy/ux-audits",
-    siteName: "INJAAZH",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Comprehensive UX Audits | Heuristic Evaluation & Usability Diagnostics — Injaazh",
-    description:
-      "Deconstructing user interfaces through heuristic analysis, cognitive walkthroughs, and usability diagnostics to eradicate friction and boost conversions.",
-  },
+    "10-day evidence-led UX audits combining heuristic evaluations, session replays, manual WCAG 2.2 AA checks, and Figma fix prototypes.",
 };
 
-export default function SubServiceLayout({
+export default function UxAuditsLayout({
   children,
 }: {
   children: React.ReactNode;

@@ -111,6 +111,8 @@ export function ArchiveLink({ accentColor, href }: { accentColor: string; href: 
   );
 }
 
+const caseStudyGutter = "px-6 lg:px-[max(3rem,calc((100%_-_1400px)/2_+_3rem))]";
+
 interface WorkDetailClientProps {
   project: ProjectDetail;
   archiveHref: string;
@@ -272,7 +274,7 @@ export default function WorkDetailClient({
         ref={heroRef}
         className="relative min-h-[92vh] pt-32 md:pt-40 pb-20 w-full flex flex-col items-center justify-center overflow-hidden border-b border-black/5 dark:border-white/5"
       >
-        <div className="px-6 lg:px-12 w-full relative z-10">
+        <div className={`w-full relative z-10 ${caseStudyGutter}`}>
 
           {/* Breadcrumb Navigation & Status Ribbon */}
           <motion.div
@@ -538,7 +540,7 @@ export default function WorkDetailClient({
       {/* ─────────────────────────────────────────────────────────────
           2. EXECUTIVE IMPACT BENTO GRID (KPI STATS)
       ───────────────────────────────────────────────────────────── */}
-      <section className="relative z-20 py-20 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+      <section className={`relative z-20 py-20 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <div className="flex items-center gap-3 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50 mb-3">
@@ -608,7 +610,7 @@ export default function WorkDetailClient({
       {/* ─────────────────────────────────────────────────────────────
           3. STRATEGIC NARRATIVE & BACKGROUND
       ───────────────────────────────────────────────────────────── */}
-      <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+      <section className={`py-24 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
 
           {/* Left Column: Context Sidebar (Sticky on Desktop) */}
@@ -782,7 +784,7 @@ export default function WorkDetailClient({
           4. FOUR-PHASE ENGINEERING EXECUTION ROADMAP
       ───────────────────────────────────────────────────────────── */}
       {project.roadmap && project.roadmap.length > 0 && (
-        <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+        <section className={`py-24 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
             <div>
               <div className="flex items-center gap-3 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50 mb-3">
@@ -853,7 +855,7 @@ export default function WorkDetailClient({
           5. BEFORE VS AFTER AUDIT BENCHMARKS (MEASURABLE ROI)
       ───────────────────────────────────────────────────────────── */}
       {project.beforeAfter && project.beforeAfter.length > 0 && (
-        <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+        <section className={`py-24 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
             <div>
               <div className="flex items-center gap-3 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50 mb-3">
@@ -907,7 +909,7 @@ export default function WorkDetailClient({
           6. ARCHITECTURAL DEEP-DIVE BENTO CARDS
       ───────────────────────────────────────────────────────────── */}
       {project.architectureHighlights && project.architectureHighlights.length > 0 && (
-        <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+        <section className={`py-24 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50">
               <span className="w-8 h-[1px]" style={{ backgroundColor: accentColor }} />
@@ -956,7 +958,7 @@ export default function WorkDetailClient({
       {/* ─────────────────────────────────────────────────────────────
           7. INTERACTIVE DUAL DEVICE SHOWCASE
       ───────────────────────────────────────────────────────────── */}
-      <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5 relative overflow-hidden">
+      <section className={`py-24 border-b border-black/5 dark:border-white/5 relative overflow-hidden ${caseStudyGutter}`}>
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
           <div className="inline-flex items-center gap-2 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50">
             <span className="w-8 h-[1px]" style={{ backgroundColor: accentColor }} />
@@ -1040,7 +1042,7 @@ export default function WorkDetailClient({
           7B. MULTI-SCREEN CLINICAL ARCHITECTURE GALLERY (IF PRESENT)
       ───────────────────────────────────────────────────────────── */}
       {project.gallery && project.gallery.length > 0 && (
-        <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5 relative overflow-hidden">
+        <section className={`py-24 border-b border-black/5 dark:border-white/5 relative overflow-hidden ${caseStudyGutter}`}>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
             <div>
               <div className="flex items-center gap-3 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50 mb-3">
@@ -1195,7 +1197,7 @@ export default function WorkDetailClient({
           8. SEO-RICH INTERACTIVE FAQ ACCORDION
       ───────────────────────────────────────────────────────────── */}
       {project.faq && project.faq.length > 0 && (
-        <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+        <section className={`py-24 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-4">
             <div className="inline-flex items-center gap-2 font-mono text-[14px] tracking-[0.4em] uppercase text-neutral-500 dark:text-white/50">
               <HelpCircle className="w-4 h-4" style={{ color: accentText }} />
@@ -1263,7 +1265,7 @@ export default function WorkDetailClient({
           9. STRATEGIC TAKEAWAYS FOR TECH LEADERS
       ───────────────────────────────────────────────────────────── */}
       {project.keyTakeaways && project.keyTakeaways.length > 0 && (
-        <section className="py-24 px-6 lg:px-12 border-b border-black/5 dark:border-white/5">
+        <section className={`py-24 border-b border-black/5 dark:border-white/5 ${caseStudyGutter}`}>
           <div className="p-5 sm:p-10 md:p-14 rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#12121E] dark:to-[#0A0A10] border border-black/10 dark:border-white/10 shadow-xl dark:shadow-2xl backdrop-blur-2xl">
             <div className="flex items-center gap-2 font-mono text-[14px] tracking-widest uppercase text-neutral-500 dark:text-white/50 mb-4">
               <Activity className="w-4 h-4" style={{ color: accentText }} />
@@ -1358,6 +1360,16 @@ export default function WorkDetailClient({
           </div>
         </Link>
       </section>
+      {project.slug === "the-ultrasound-source" && (
+        <section className="mx-auto max-w-[1200px] px-6 py-12 lg:px-12">
+          <Link
+            href="/services/b2b-website-development"
+            className={`inline-flex min-h-11 items-center font-semibold text-[#5220C6] underline underline-offset-4 dark:text-[#A78BFA] ${controlFocus}`}
+          >
+            Explore B2B website development for U.S. equipment suppliers
+          </Link>
+        </section>
+      )}
     </main>
   );
 }

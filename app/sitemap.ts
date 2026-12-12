@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { teamMembers } from "@/lib/teamData";
 import { getAllProjectSlugs } from "@/lib/projectsData";
+import { careerJobs } from "@/lib/careersData";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://injaazh.com";
@@ -42,6 +43,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 3. Granular Sub-Service Architectures (18 Deep Services)
   const subServices = [
     // Web Dev
+    "/services/b2b-website-development",
     "/services/web-dev/nextjs-architectures",
     "/services/web-dev/headless-commerce",
     "/services/web-dev/custom-web-apps",
@@ -80,11 +82,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  // 5. Dynamic Team Member Profiles
+  // 5. Dynamic Team Member Profiles & Career Role Applications
   const teamRoutes = teamMembers.map((member) => ({
     url: `${baseUrl}/team/${member.slug}`,
     lastModified,
     changeFrequency: "monthly" as const,
+    priority: 0.7,
+  }));
+
+  const careerRoleRoutes = careerJobs.map((job) => ({
+    url: `${baseUrl}/careers/apply/${job.id}`,
+    lastModified,
+    changeFrequency: "weekly" as const,
     priority: 0.7,
   }));
 
@@ -123,6 +132,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...subServices,
     ...workRoutes,
     ...teamRoutes,
+    ...careerRoleRoutes,
     ...insightArticles,
     ...legalRoutes,
   ];

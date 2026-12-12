@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
 
+const title = "Growth Automation, CRM Ops & Lifecycle Email | Injaazh";
+const description =
+  "Sub-2-minute lead routing, clean HubSpot/Pipedrive CRM automation, behavior-triggered email and SMS sequences, and error-monitored workflows built inside your own accounts.";
+
 export const metadata: Metadata = {
-  title: "Growth Automation & CRM Sequences | Algorithmic Lead Nurturing — Injaazh",
-  description:
-    "Automating full-funnel customer acquisition, lead scoring, and omnichannel CRM nurturing sequences to scale revenue without manual operational overhead.",
+  title,
+  description,
   alternates: {
     canonical: "https://injaazh.com/services/marketing/growth-automation",
   },
   openGraph: {
-    title: "Growth Automation & CRM Sequences | Algorithmic Lead Nurturing — Injaazh",
-    description:
-      "Automating full-funnel customer acquisition, lead scoring, and omnichannel CRM nurturing sequences to scale revenue without manual operational overhead.",
+    title,
+    description,
     url: "https://injaazh.com/services/marketing/growth-automation",
-    siteName: "INJAAZH",
+    siteName: "Injaazh",
     type: "website",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/marketing.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Injaazh Growth Automation and CRM Lifecycle Systems",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Growth Automation & CRM Sequences | Algorithmic Lead Nurturing — Injaazh",
-    description:
-      "Automating full-funnel customer acquisition, lead scoring, and omnichannel CRM nurturing sequences to scale revenue without manual operational overhead.",
+    title,
+    description,
+    images: ["https://injaazh.com/assets/services/marketing.jpg"],
   },
 };
 
-export default function SubServiceLayout({
+export default function GrowthAutomationLayout({
   children,
 }: {
   children: React.ReactNode;

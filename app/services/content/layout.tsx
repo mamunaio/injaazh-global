@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Content Writing Services | SEO Content & Copywriting — Injaazh",
-  description: "Injaazh writes SEO-optimized content for businesses across the US, UK & Australia. Blog articles, website copy, sales pages & technical writing. Content that ranks and converts.",
+  title: "Conversion Copywriting, Editorial Writing & Brand Narrative | Injaazh",
+  description:
+    "Human, interview-backed conversion copywriting, technical editorial guides, and sharp brand positioning frameworks built for B2B, SaaS, and growth brands.",
 };
 
 export default function ContentLayout({

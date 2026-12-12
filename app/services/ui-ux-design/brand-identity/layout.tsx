@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 const title = "Brand Identity Design & Visual Guidelines | INJAAZH";
-const description = "Develop or refresh a visual identity with INJAAZH, including logos, typography, color palettes, and brand usage guidelines.";
+const description =
+  "Develop or refresh your visual identity with INJAAZH: responsive logo suites, web-ready typography, WCAG AA light and dark color tokens, and practical brand guidelines.";
 
 export const metadata: Metadata = {
   title,
@@ -14,12 +15,21 @@ export const metadata: Metadata = {
     description,
     url: "https://injaazh.com/services/ui-ux-design/brand-identity",
     siteName: "INJAAZH",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/ui-ux-design.jpg",
+        width: 1200,
+        height: 675,
+        alt: "INJAAZH Brand Identity & Visual Guidelines",
+      },
+    ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["https://injaazh.com/assets/services/ui-ux-design.jpg"],
   },
 };
 

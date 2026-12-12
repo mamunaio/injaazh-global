@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const title = "Headless Commerce Development & Migrations | INJAAZH";
+const title = "Headless Commerce & Shopify Plus Storefronts | INJAAZH";
 const description =
-  "Build or migrate a headless storefront with INJAAZH. Plan Next.js development, platform integrations, checkout, and launch validation.";
+  "Decoupled Next.js and Shopify Hydrogen storefronts built for fast mobile browsing, instant faceted search, multi-currency retail, and zero-downtime migrations.";
 
 export const metadata: Metadata = {
   title,
@@ -15,12 +15,21 @@ export const metadata: Metadata = {
     description,
     url: "https://injaazh.com/services/web-dev/headless-commerce",
     siteName: "INJAAZH",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/web-dev.jpg",
+        width: 1200,
+        height: 675,
+        alt: "INJAAZH Headless Commerce & Shopify Plus Storefronts",
+      },
+    ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["https://injaazh.com/assets/services/web-dev.jpg"],
   },
 };
 

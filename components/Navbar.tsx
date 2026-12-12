@@ -47,6 +47,12 @@ export default function Navbar() {
   };
 
   useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setIsHovered(false);
@@ -266,10 +272,13 @@ export default function Navbar() {
   return (
     <>
       <motion.header
-        className={`fixed top-0 w-full z-[100] transition-all duration-500 ${isScrolled || isHovered
-          ? "bg-[#F5F5F0]/95 dark:bg-[#060608]/95 backdrop-blur-xl border-b border-primary/10 pt-0 pb-0"
-          : "bg-transparent backdrop-blur-none border-b border-transparent pt-4 pb-0"
-          }`}
+        className={`fixed top-0 w-full z-[100] transition-[background-color,border-color,padding] duration-300 ${
+          isScrolled ? "pt-0 pb-0" : "pt-4 pb-0"
+        } ${
+          isScrolled || isHovered
+            ? "bg-[#F5F5F0]/95 dark:bg-[#060608]/95 backdrop-blur-xl border-b border-primary/10"
+            : "bg-transparent backdrop-blur-none border-b border-transparent"
+        }`}
       >
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
           <Link href="/" className="relative z-[101] flex items-center h-12 w-auto">
@@ -292,45 +301,52 @@ export default function Navbar() {
               return (
                 <div
                   key={link.name}
-                  className="relative py-2 px-4 rounded-full flex items-center h-fit cursor-pointer group"
+                  className="relative h-full flex items-center"
                   onMouseEnter={() => {
                     setHoveredLink(link.name);
-                    if (link.isDropdown) handleMouseEnter();
+                    if (link.isDropdown) {
+                      handleMouseEnter();
+                    } else if (isHovered) {
+                      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+                      setIsHovered(false);
+                    }
                   }}
                   onMouseLeave={() => {
                     setHoveredLink(null);
                     if (link.isDropdown) handleMouseLeave();
                   }}
                 >
-                  <Link
-                    href={link.href}
-                    className={`relative z-10 text-sm font-sans tracking-wide transition-colors duration-300 flex items-center gap-1 ${isActive
-                      ? "text-[#6324FC] font-medium"
-                      : "text-primary/70 hover:text-[#6324FC]"
-                      }`}
-                  >
-                    {link.name}
-                    {link.isDropdown && (
-                      <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isHovered ? "rotate-180 text-[#6324FC]" : "text-primary/50"}`} />
+                  <div className="relative py-2 px-4 rounded-full flex items-center h-fit cursor-pointer group">
+                    <Link
+                      href={link.href}
+                      className={`relative z-10 text-sm font-sans tracking-wide transition-colors duration-300 flex items-center gap-1 ${isActive
+                        ? "text-[#6324FC] font-medium"
+                        : "text-primary/70 hover:text-[#6324FC]"
+                        }`}
+                    >
+                      {link.name}
+                      {link.isDropdown && (
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isHovered ? "rotate-180 text-[#6324FC]" : "text-primary/50"}`} />
+                      )}
+                    </Link>
+
+                    {/* Hover Pill Background */}
+                    {isHoveredOrDropdownOpen && (
+                      <motion.span
+                        layoutId="navbar-hover-pill"
+                        className="absolute inset-0 bg-primary/[0.05] dark:bg-white/[0.05] rounded-full -z-0"
+                        transition={{ type: "spring", stiffness: 350, damping: 28 }}
+                      />
                     )}
-                  </Link>
 
-                  {/* Hover Pill Background */}
-                  {isHoveredOrDropdownOpen && (
-                    <motion.span
-                      layoutId="navbar-hover-pill"
-                      className="absolute inset-0 bg-primary/[0.05] dark:bg-white/[0.05] rounded-full -z-0"
-                      transition={{ type: "spring", stiffness: 350, damping: 28 }}
-                    />
-                  )}
-
-                  {/* Active Indicator Under Link */}
-                  {isActive && (
-                    <motion.span
-                      layoutId="navbar-active-indicator"
-                      className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)]"
-                    />
-                  )}
+                    {/* Active Indicator Under Link */}
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-indicator"
+                        className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)]"
+                      />
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -404,12 +420,12 @@ export default function Navbar() {
           {isHovered && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              animate={{ opacity: 1, height: "auto", pointerEvents: "auto" }}
+              exit={{ opacity: 0, height: 0, pointerEvents: "none" }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
-              className="absolute top-[100%] left-0 w-full bg-background/95 backdrop-blur-3xl border-b border-primary/10 shadow-2xl overflow-hidden"
+              className="absolute top-[100%] -mt-px left-0 w-full bg-[#F5F5F0]/[0.98] dark:bg-[#08080C]/[0.98] backdrop-blur-3xl border-b border-primary/10 shadow-2xl overflow-hidden"
             >
               <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-12">
                 <div className="grid grid-cols-12 gap-8">
@@ -447,7 +463,7 @@ export default function Navbar() {
                                   <Link
                                     href={item.link}
                                     onClick={() => setIsHovered(false)}
-                                    className={`w-full font-sans text-sm tracking-wide transition-all duration-300 flex items-center justify-between py-1.5 px-3 -mx-3 rounded-xl ${isItemActive
+                                    className={`w-full normal-case font-sans text-sm tracking-wide transition-all duration-300 flex items-center justify-between py-1.5 px-3 -mx-3 rounded-xl ${isItemActive
                                       ? "text-[#6324FC] dark:text-[#00E5FF] font-medium bg-[#6324FC]/10 dark:bg-[#00E5FF]/10 border border-[#6324FC]/20 dark:border-[#00E5FF]/20 shadow-[0_0_15px_rgba(99,36,252,0.12)] dark:shadow-[0_0_15px_rgba(0,229,255,0.12)]"
                                       : "text-primary/60 hover:text-primary hover:bg-white/[0.04] font-light"
                                       }`}

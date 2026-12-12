@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
-const title = "Technical SEO Audits, Crawlability & Page Experience | INJAAZH";
-const description = "Request a technical SEO audit with INJAAZH. Review crawlability, indexing, rendering, and page experience with a prioritized fix plan.";
+const title = "Technical SEO Audits, Crawlability & Core Web Vitals | Injaazh";
+const description =
+  "Request an engineering-led technical SEO audit with Injaazh. Fix crawl traps, Next.js/React SSR rendering issues, Core Web Vitals bottlenecks, and JSON-LD schema with a prioritized dev backlog.";
 
 export const metadata: Metadata = {
   title,
@@ -13,17 +14,26 @@ export const metadata: Metadata = {
     title,
     description,
     url: "https://injaazh.com/services/seo/technical-audits",
-    siteName: "INJAAZH",
+    siteName: "Injaazh",
     type: "website",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/seo.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Injaazh Technical SEO Audits and Core Web Vitals Engineering",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["https://injaazh.com/assets/services/seo.jpg"],
   },
 };
 
-export default function SubServiceLayout({
+export default function TechnicalAuditsLayout({
   children,
 }: {
   children: React.ReactNode;

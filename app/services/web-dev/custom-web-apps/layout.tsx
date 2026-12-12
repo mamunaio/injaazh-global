@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
-const title = "Custom Web App Development | SaaS & Internal Tools | INJAAZH";
+const title = "Custom Web App Development | SaaS, Portals & Internal Tools | INJAAZH";
 const description =
-  "Plan and build a custom web app with INJAAZH, from SaaS products and client portals to internal tools and system integrations.";
+  "Full-stack custom web apps, multi-tenant SaaS products, client portals, and internal ops tools built with TypeScript, Next.js, Node.js, PostgreSQL, and Docker.";
 
 export const metadata: Metadata = {
   title,
@@ -15,12 +15,21 @@ export const metadata: Metadata = {
     description,
     url: "https://injaazh.com/services/web-dev/custom-web-apps",
     siteName: "INJAAZH",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/web-dev.jpg",
+        width: 1200,
+        height: 675,
+        alt: "INJAAZH Custom Web Apps & Multi-Tenant SaaS Engineering",
+      },
+    ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["https://injaazh.com/assets/services/web-dev.jpg"],
   },
 };
 

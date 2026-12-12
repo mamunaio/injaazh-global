@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Digital Marketing Services | Google, Meta Ads & Growth — Injaazh",
-  description: "Injaazh delivers data-driven digital marketing for businesses across the US, UK & Australia. Google Ads, Meta Ads, social media & full-funnel campaigns. Get a free proposal today.",
+  title: "Performance Marketing, PPC, CRO & Growth Automation | Injaazh",
+  description:
+    "Full-funnel performance marketing across Google Ads, Meta Ads, conversion rate optimization, server-side tracking, and CRM growth automation.",
 };
 
 export default function MarketingLayout({

@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
 
+const title = "PPC Campaign Management | Google, Meta & LinkedIn Ads — Injaazh";
+const description =
+  "Profit-led Google Search, Shopping, Meta, and LinkedIn ad campaigns with server-side GTM, Meta CAPI, offline CRM conversion sync, and live Looker Studio ROAS tracking.";
+
 export const metadata: Metadata = {
-  title: "PPC Campaign Management | Google Ads & Meta Performance Marketing — Injaazh",
-  description:
-    "ROI-focused Google Ads, Performance Max, and Meta advertising campaigns engineered for maximum return on ad spend and rapid global customer acquisition.",
+  title,
+  description,
   alternates: {
     canonical: "https://injaazh.com/services/marketing/ppc-campaigns",
   },
   openGraph: {
-    title: "PPC Campaign Management | Google Ads & Meta Performance Marketing — Injaazh",
-    description:
-      "ROI-focused Google Ads, Performance Max, and Meta advertising campaigns engineered for maximum return on ad spend and rapid global customer acquisition.",
+    title,
+    description,
     url: "https://injaazh.com/services/marketing/ppc-campaigns",
-    siteName: "INJAAZH",
+    siteName: "Injaazh",
     type: "website",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/marketing.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Injaazh PPC Campaign Management and Paid Acquisition",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "PPC Campaign Management | Google Ads & Meta Performance Marketing — Injaazh",
-    description:
-      "ROI-focused Google Ads, Performance Max, and Meta advertising campaigns engineered for maximum return on ad spend and rapid global customer acquisition.",
+    title,
+    description,
+    images: ["https://injaazh.com/assets/services/marketing.jpg"],
   },
 };
 
-export default function SubServiceLayout({
+export default function PpcCampaignsLayout({
   children,
 }: {
   children: React.ReactNode;

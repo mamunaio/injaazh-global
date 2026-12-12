@@ -1,23 +1,25 @@
 import UiUxDesignClient from "@/components/services/UiUxDesignClient";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Premium UI/UX Design Agency | INJAAZH",
-  description: "Data-driven wireframing and prototyping that convert users into loyal customers without sacrificing aesthetic luxury.",
+  title: "Product UI/UX Design, Brand Identity & Figma Design Systems | INJAAZH",
+  description:
+    "Product UI/UX design, tokenized Figma component libraries, interactive prototypes, and motion systems built for clarity, WCAG AA accessibility, and clean engineering handoff.",
   alternates: {
     canonical: "https://injaazh.com/services/ui-ux-design",
   },
   openGraph: {
-    title: "Premium UI/UX Design Agency | INJAAZH",
-    description: "Data-driven wireframing and prototyping that convert users into loyal customers without sacrificing aesthetic luxury.",
+    title: "Product UI/UX Design, Brand Identity & Figma Design Systems | INJAAZH",
+    description:
+      "Product UI/UX design, tokenized Figma component libraries, interactive prototypes, and motion systems built for clarity, WCAG AA accessibility, and clean engineering handoff.",
     url: "https://injaazh.com/services/ui-ux-design",
     siteName: "INJAAZH",
     images: [
       {
-        url: "https://injaazh.com/assets/b2b_saas_dashboard_1780213845016.png",
+        url: "https://injaazh.com/assets/services/ui-ux-design.jpg",
         width: 1200,
-        height: 630,
-        alt: "INJAAZH Premium UI/UX Design Services",
+        height: 675,
+        alt: "INJAAZH Product UI/UX Design & Figma Design Systems",
       },
     ],
     locale: "en_US",
@@ -25,92 +27,95 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Premium UI/UX Design Agency | INJAAZH",
-    description: "Data-driven wireframing and prototyping that convert users into loyal customers without sacrificing aesthetic luxury.",
-    images: ["https://injaazh.com/assets/b2b_saas_dashboard_1780213845016.png"],
+    title: "Product UI/UX Design, Brand Identity & Figma Design Systems | INJAAZH",
+    description:
+      "Product UI/UX design, tokenized Figma component libraries, interactive prototypes, and motion systems built for clarity and clean engineering handoff.",
+    images: ["https://injaazh.com/assets/services/ui-ux-design.jpg"],
   },
 };
 
 export default function UiUxDesignPage() {
-  const serviceSchema = {
+  const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Service",
-    "name": "Cinematic UI/UX Design & Design Systems",
-    "serviceType": "UI/UX Design, Figma Token Systems & Motion Graphics",
-    "provider": {
-      "@type": "Organization",
-      "name": "INJAAZH",
-      "url": "https://injaazh.com"
-    },
-    "description": "Awwwards-caliber UI/UX design systems, tokenized component libraries, and interactive prototyping engineered for maximum conversion velocity.",
-    "url": "https://injaazh.com/services/ui-ux-design",
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "UI/UX Design Sub-Architectures",
-      "itemListElement": [
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Brand Identity & Visual Language",
-            "url": "https://injaazh.com/services/ui-ux-design/brand-identity"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Enterprise Design Systems & Figma",
-            "url": "https://injaazh.com/services/ui-ux-design/design-systems"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Cinematic Motion & Micro-Interactions",
-            "url": "https://injaazh.com/services/ui-ux-design/motion-graphics"
-          }
-        }
-      ]
-    }
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
+    "@graph": [
       {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://injaazh.com"
+        "@type": "Service",
+        "@id": "https://injaazh.com/services/ui-ux-design#service",
+        name: "Product UI/UX Design & Figma Design Systems",
+        serviceType: "UI/UX Design, Brand Identity, Design Systems & Motion Design",
+        provider: {
+          "@type": "Organization",
+          name: "INJAAZH",
+          url: "https://injaazh.com",
+        },
+        description:
+          "Product UI/UX design, tokenized Figma component libraries, interactive prototypes, and motion choreography built for clear usability and smooth developer handoff.",
+        url: "https://injaazh.com/services/ui-ux-design",
+        areaServed: ["US", "UK", "CA", "AU", "Worldwide"],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Product Design Tracks",
+          itemListElement: [
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Brand Identity & Visual Language",
+                url: "https://injaazh.com/services/ui-ux-design/brand-identity",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Design Systems & Figma Libraries",
+                url: "https://injaazh.com/services/ui-ux-design/design-systems",
+              },
+            },
+            {
+              "@type": "Offer",
+              itemOffered: {
+                "@type": "Service",
+                name: "Motion Design & Micro-Interactions",
+                url: "https://injaazh.com/services/ui-ux-design/motion-graphics",
+              },
+            },
+          ],
+        },
       },
       {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Services",
-        "item": "https://injaazh.com/services"
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://injaazh.com",
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Services",
+            item: "https://injaazh.com/services",
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: "Product & UI/UX Design",
+            item: "https://injaazh.com/services/ui-ux-design",
+          },
+        ],
       },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "UI/UX Design",
-        "item": "https://injaazh.com/services/ui-ux-design"
-      }
-    ]
+    ],
   };
 
   return (
     <>
-      {/* Schema.org Service & Breadcrumbs */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+        }}
       />
       <UiUxDesignClient />
     </>

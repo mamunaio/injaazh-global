@@ -4,7 +4,7 @@ import ServicesClient from "@/components/ServicesClient";
 export const metadata: Metadata = {
   title: "Enterprise Digital Services & Next.js Architectures | INJAAZH",
   description:
-    "Explore INJAAZH's enterprise capability suite across 6 core pillars and 18 specialized digital architectures: Next.js Web Development, UI/UX Design Systems, Algorithmic Technical SEO, Growth Marketing, Strategic Content, and Digital Transformation.",
+    "Explore INJAAZH's 6 core practices and 18 focused tracks: Next.js web engineering, UI/UX design systems, technical SEO, paid acquisition, editorial content, and technical audits.",
   keywords: [
     "Enterprise Next.js Development",
     "Digital Services INJAAZH",
@@ -20,12 +20,12 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Enterprise Digital Services & Next.js Architectures | INJAAZH",
     description:
-      "Explore INJAAZH's enterprise capability suite across 6 core pillars and 18 specialized digital architectures: Next.js Web Development, UI/UX Design Systems, Algorithmic Technical SEO, Growth Marketing, Strategic Content, and Digital Transformation.",
+      "Explore INJAAZH's 6 core practices and 18 focused tracks: Next.js web engineering, UI/UX design systems, technical SEO, paid acquisition, editorial content, and technical audits.",
     url: "https://injaazh.com/services",
     siteName: "INJAAZH",
     images: [
       {
-        url: "https://injaazh.com/assets/enterprise_ecommerce_1780213870802.png",
+        url: "https://injaazh.com/assets/services/web-dev.jpg",
         width: 1200,
         height: 630,
         alt: "INJAAZH Enterprise Digital Services Suite",
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Enterprise Digital Services & Next.js Architectures | INJAAZH",
     description:
-      "Explore INJAAZH's enterprise capability suite across 6 core pillars and 18 specialized digital architectures built for absolute velocity, security, and conversion.",
-    images: ["https://injaazh.com/assets/enterprise_ecommerce_1780213870802.png"],
+      "Explore INJAAZH's 6 core practices across web engineering, product design, technical SEO, paid acquisition, editorial content, and technical audits.",
+    images: ["https://injaazh.com/assets/services/web-dev.jpg"],
   },
 };
 
@@ -59,7 +59,7 @@ export default function ServicesPage() {
                 "url": "https://injaazh.com/services",
                 "name": "Enterprise Digital Services & Next.js Architectures | INJAAZH",
                 "description":
-                  "Explore INJAAZH's enterprise capability suite across 6 core pillars and 18 specialized digital architectures.",
+                  "Explore INJAAZH's 6 core practices across web engineering, product design, technical SEO, paid acquisition, editorial content, and technical audits.",
                 "isPartOf": {
                   "@id": "https://injaazh.com/#website",
                 },
@@ -161,7 +161,7 @@ export default function ServicesPage() {
                 },
               },
             ],
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <ServicesClient />

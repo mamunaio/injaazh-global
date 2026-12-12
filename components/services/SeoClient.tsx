@@ -1,1310 +1,2140 @@
 "use client";
 
-import ServiceFaq from "@/components/services/ServiceFaq";
-
-import { useState, useMemo } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import Link from "next/link";
 import {
+  Activity,
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  ChevronRight,
-  Zap,
-  TrendingUp,
-  Target,
-  Globe,
-  Search,
+  BarChart3,
   CheckCircle2,
-  XCircle,
-  Activity,
-  FileText,
+  ChevronDown,
+  Code2,
+  FileSearch,
+  Gauge,
+  Globe,
+  Layers,
+  MapPin,
+  Search,
   ShieldAlert,
   ShieldCheck,
-  Sliders,
   Sparkles,
-  Binary,
-  MapPin,
-  Star,
+  Target,
+  TrendingUp,
+  XCircle,
+  Zap,
 } from "lucide-react";
+import ServiceBackLink from "@/components/services/ServiceBackLink";
+import ServiceAuditCta from "@/components/services/ServiceAuditCta";
+import ServiceFaq from "@/components/services/ServiceFaq";
+import { CardSpotlight } from "@/components/ui/CardSpotlight";
 import { useProjectModal } from "@/components/ProjectModalContext";
-import Counter from "@/components/Counter";
 
 // -------------------------------------------------------------
-// Helper: Color to RGBA
+// Hydration-Safe Animated Counter
 // -------------------------------------------------------------
-function hexToRgba(hex: string, alpha: number) {
-  const c = hex.replace("#", "");
-  const num = parseInt(c, 16);
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-// -------------------------------------------------------------
-// Interactive Metric Spotlight Card (Dynamic Hover & Spotlight)
-// -------------------------------------------------------------
-function MetricSpotlightCard({
-  stat,
-  idx,
+function AnimatedSeoCounter({
+  from = 0,
+  to,
+  decimals = 0,
+  prefix = "",
+  suffix = "",
+  duration = 1.9,
 }: {
-  stat: {
-    value: string;
-    label: string;
-    desc: string;
-    badge: string;
-    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-    color: string;
-  };
-  idx: number;
+  from?: number;
+  to: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  duration?: number;
 }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const Icon = stat.icon;
+  const [value, setValue] = useState(from);
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.25 });
 
-  const colorRgba = useMemo(() => hexToRgba(stat.color, 0.18), [stat.color]);
-  const colorBorder = useMemo(() => hexToRgba(stat.color, 0.6), [stat.color]);
-  const colorShadow = useMemo(() => hexToRgba(stat.color, 0.22), [stat.color]);
+  useEffect(() => {
+    if (!isInView) return;
 
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const controls = animate(from, to, {
+      duration: reduceMotion ? 0 : duration,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate(latest) {
+        if (decimals > 0) {
+          const factor = Math.pow(10, decimals);
+          setValue(Math.round(latest * factor) / factor);
+        } else {
+          setValue(Math.round(latest));
+        }
+      },
+    });
+
+    return () => controls.stop();
+  }, [from, to, decimals, duration, isInView]);
+
+  const formattedTarget = decimals > 0 ? to.toFixed(decimals) : to.toLocaleString();
+  const formattedCurrent = decimals > 0 ? value.toFixed(decimals) : value.toLocaleString();
 
   return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
-      style={{
-        borderColor: isHovered ? colorBorder : undefined,
-        boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
-      }}
+    <span
+      ref={ref}
+      aria-label={`${prefix}${formattedTarget}${suffix}`}
+      className="tabular-nums"
     >
-      <motion.div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-        style={{
-          background: useTransform(
-            [mouseX, mouseY],
-            ([x, y]) =>
-              `radial-gradient(350px circle at ${x}px ${y}px, ${colorRgba}, transparent 70%)`
-          ),
-        }}
-      />
-
-      <div
-        className="absolute top-0 right-0 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background: `radial-gradient(circle, ${hexToRgba(stat.color, 0.2)} 0%, transparent 70%)`,
-        }}
-      />
-
-      <div className="relative z-20 flex items-center justify-between mb-4">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
-          style={{
-            backgroundColor: isHovered ? stat.color : `${stat.color}15`,
-            border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
-            boxShadow: isHovered ? `0 0 15px ${hexToRgba(stat.color, 0.4)}` : undefined,
-          }}
-        >
-          <Icon
-            className="w-5 h-5 transition-colors duration-500"
-            style={{ color: isHovered ? "#ffffff" : stat.color }}
-          />
-        </div>
-        <span
-          className="font-heading text-[12px] tracking-widest px-2.5 py-1 rounded-full border uppercase transition-colors duration-300"
-          style={{
-            backgroundColor: isHovered ? `${stat.color}20` : "transparent",
-            borderColor: isHovered ? stat.color : "rgba(128,128,128,0.2)",
-            color: isHovered ? stat.color : "inherit",
-          }}
-        >
-          {stat.badge}
-        </span>
-      </div>
-
-      <div className="relative z-20 mb-2">
-        <div className="font-heading text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-baseline gap-1">
-          <Counter value={stat.value} />
-        </div>
-        <div
-          className="font-heading text-[14px] tracking-wider uppercase mt-1 transition-colors duration-300"
-          style={{ color: isHovered ? stat.color : undefined }}
-        >
-          {stat.label}
-        </div>
-      </div>
-
-      <p className="relative z-20 text-[14px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans mt-2 border-t border-black/5 dark:border-white/5 pt-3">
-        {stat.desc}
-      </p>
-
-      {/* Decorative corner borders on hover */}
-      <div
-        className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ borderColor: stat.color }}
-      />
-      <div
-        className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ borderColor: stat.color }}
-      />
-    </motion.div>
+      <span aria-hidden="true">
+        {prefix}
+        {formattedCurrent}
+        {suffix}
+      </span>
+    </span>
   );
 }
 
 // -------------------------------------------------------------
-// SEO Simulator Types & Presets
+// 1. Hero Telemetry Stats
 // -------------------------------------------------------------
-type SeoStrategyType = "ENTERPRISE_SAAS" | "GLOBAL_ECOMMERCE" | "LOCAL_MULTI_LOCATION" | "UNOPTIMIZED_LEGACY";
-
-interface SeoPreset {
-  id: SeoStrategyType;
-  name: string;
-  tagline: string;
-  badge: string;
+interface SeoMetric {
+  id: string;
+  tag: string;
+  from: number;
+  to: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+  desc: string;
+  status: string;
   accent: string;
-  market: string;
-  ctrAvg: number; // e.g. 0.12 (12%)
-  ppcAvgCpc: number; // e.g. $4.50 CPC
-  top3Ratio: number; // % of target terms reaching top 3
-  crawlHealth: number; // %
-  serpSnippet: {
-    url: string;
-    breadcrumb: string;
-    title: string;
-    rating: string;
-    reviewCount: string;
-    description: string;
-    sitelinks: string[];
-    faqQuestion: string;
-    faqAnswer: string;
-  };
+  lightAccent: string;
+  icon: typeof TrendingUp;
 }
 
-const SEO_PRESETS: Record<SeoStrategyType, SeoPreset> = {
-  ENTERPRISE_SAAS: {
-    id: "ENTERPRISE_SAAS",
-    name: "Enterprise SaaS & B2B Tech",
-    tagline: "High-ACV Commercial Intent Capture & Programmatic Landing Hubs",
-    badge: "TIER 1 // HIGH ACV",
+const heroMetrics: SeoMetric[] = [
+  {
+    id: "01",
+    tag: "PIPELINE GROWTH",
+    from: 0,
+    to: 3.2,
+    decimals: 1,
+    suffix: "x",
+    label: "Qualified Organic Leads",
+    desc: "Compounding non-branded traffic focused on buyer-intent pages rather than empty top-of-funnel blog clicks.",
+    status: "12-Month Median Lift",
     accent: "#6324FC",
-    market: "United States, UK & Canada (Global Tech Hubs)",
-    ctrAvg: 0.14,
-    ppcAvgCpc: 12.5,
-    top3Ratio: 0.38,
-    crawlHealth: 99.6,
-    serpSnippet: {
-      url: "https://injaazh.com/solutions/enterprise-saas",
-      breadcrumb: "injaazh.com > solutions > enterprise-software",
-      title: "Enterprise Cloud Architecture & SaaS Engineering | INJAAZH",
-      rating: "4.9",
-      reviewCount: "148 verified client reviews",
-      description:
-        "High-performance cloud platforms, React Server Components, and multi-tenant SaaS engines built for absolute enterprise scale with 99/100 Core Web Vitals.",
-      sitelinks: ["Live Architecture Demo", "Pricing & Sprints", "SOC-2 Compliance", "Client Case Studies"],
-      faqQuestion: "How quickly can high-intent B2B terms rank on Page 1?",
-      faqAnswer: "Targeted bottom-of-funnel comparison keywords typically enter Top 3 positions within 90-120 days.",
-    },
+    lightAccent: "#5220C6",
+    icon: TrendingUp,
   },
-  GLOBAL_ECOMMERCE: {
-    id: "GLOBAL_ECOMMERCE",
-    name: "Global E-Commerce & Retail",
-    tagline: "Faceted Indexation, Automated Product Schema & Category Dominance",
-    badge: "HIGH CONVERSION RETAIL",
+  {
+    id: "02",
+    tag: "INDEXATION",
+    from: 0,
+    to: 98,
+    suffix: "%+",
+    label: "Clean Crawl Coverage",
+    desc: "Fix canonical conflicts, orphan URLs, and JS rendering blockers so Google indexes the pages that actually convert.",
+    status: "Log-File Verified",
     accent: "#00E5FF",
-    market: "US, UK & Australia (Omnichannel Shoppers)",
-    ctrAvg: 0.18,
-    ppcAvgCpc: 3.8,
-    top3Ratio: 0.44,
-    crawlHealth: 99.2,
-    serpSnippet: {
-      url: "https://injaazh.com/services/web-dev/headless-commerce",
-      breadcrumb: "injaazh.com > services > headless-commerce",
-      title: "Sub-Second Headless Commerce & Shopify Plus Stores | INJAAZH",
-      rating: "5.0",
-      reviewCount: "210 brand evaluations",
-      description:
-        "Decoupled Shopify Plus and Hydrogen storefronts. Sub-300ms product filters, instant micro-cart checkouts, and an average 38%+ lift in organic conversion rates.",
-      sitelinks: ["Shopify Plus Migration", "PageSpeed 99 Guarantee", "Hydrogen Storefronts", "Request Quote"],
-      faqQuestion: "Does headless commerce improve organic search rankings?",
-      faqAnswer: "Yes. Google heavily prioritizes Core Web Vitals; sub-second LCP directly increases mobile search impressions.",
-    },
+    lightAccent: "#087889",
+    icon: FileSearch,
   },
-  LOCAL_MULTI_LOCATION: {
-    id: "LOCAL_MULTI_LOCATION",
-    name: "Multi-Location & Local Brands",
-    tagline: "Google Maps 3-Pack Supremacy & Geo-Targeted City Pages",
-    badge: "LOCAL DOMINANCE",
+  {
+    id: "03",
+    tag: "CORE WEB VITALS",
+    from: 0,
+    to: 95,
+    suffix: "+",
+    label: "Mobile Passing Score",
+    desc: "Fast LCP, zero layout shift, and clean SSR markup aligned directly with Google's page-experience thresholds.",
+    status: "CrUX Field Tested",
     accent: "#00FFA3",
-    market: "Regional Metro Centers (US, UK & AU Local Hubs)",
-    ctrAvg: 0.22,
-    ppcAvgCpc: 6.2,
-    top3Ratio: 0.58,
-    crawlHealth: 98.8,
-    serpSnippet: {
-      url: "https://injaazh.com/services/seo/local-rankings",
-      breadcrumb: "injaazh.com > services > local-seo-rankings",
-      title: "Top-Ranked Local SEO & Google Business Optimization | INJAAZH",
-      rating: "4.9",
-      reviewCount: "320 local client ratings",
-      description:
-        "Dominate the Google Local 3-Pack and near-me queries. Certified local citation networks, verified review velocity systems, and hyper-targeted city landing hubs.",
-      sitelinks: ["Google Map Pack Strategy", "Local Review Funnel", "City Hub Architecture", "Free Local Audit"],
-      faqQuestion: "How do you rank in multiple city map packs?",
-      faqAnswer: "We deploy geo-targeted location silos with exact schema coordinates and localized citation clusters.",
-    },
+    lightAccent: "#087C59",
+    icon: Gauge,
   },
-  UNOPTIMIZED_LEGACY: {
-    id: "UNOPTIMIZED_LEGACY",
-    name: "Legacy Unoptimized Domain",
-    tagline: "Broken Crawl Budget, Missing Schema & Google Algorithm Penalties",
-    badge: "LEGACY DEFICIT",
-    accent: "#FF2D55",
-    market: "Generic Search (Failing Core Web Vitals)",
-    ctrAvg: 0.02,
-    ppcAvgCpc: 8.0,
-    top3Ratio: 0.04,
-    crawlHealth: 34.0,
-    serpSnippet: {
-      url: "https://example.com/page-id=8492",
-      breadcrumb: "example.com > uncategorized > page-id=8492",
-      title: "Home - My Business Website (Under Construction)",
-      rating: "3.1",
-      reviewCount: "4 outdated reviews",
-      description:
-        "Welcome to our website. We offer products and services for various industries. Click here to read more about our background and company details.",
-      sitelinks: ["Home", "About Us", "Contact"],
-      faqQuestion: "Why is our website invisible on Google?",
-      faqAnswer: "Google cannot parse your content due to missing canonical tags, 404 crawl loops, and slow load times.",
-    },
+  {
+    id: "04",
+    tag: "LOCAL & GLOBAL",
+    from: 0,
+    to: 4,
+    suffix: " Markets",
+    label: "US, UK, CA & AU Reach",
+    desc: "Regional search intent, hreflang architecture, and local Map Pack setups tailored to English-speaking buyer markets.",
+    status: "Multi-Region Ready",
+    accent: "#F59E0B",
+    lightAccent: "#985600",
+    icon: Globe,
+  },
+];
+
+// -------------------------------------------------------------
+// 2. Unified Split Console — 3 Core SEO Tracks
+// -------------------------------------------------------------
+interface SeoTrack {
+  id: string;
+  num: string;
+  tag: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  href: string;
+  accent: string;
+  lightAccent: string;
+  icon: typeof FileSearch;
+  kpis: { value: string; label: string }[];
+  deliverables: string[];
+  stack: string[];
+}
+
+const seoTracks: SeoTrack[] = [
+  {
+    id: "technical-audits",
+    num: "01",
+    tag: "CRAWL, SPEED & SCHEMA",
+    title: "Technical SEO Audits",
+    tagline: "Crawl budget, JavaScript rendering, Core Web Vitals, and structured data cleanup.",
+    summary:
+      "Great content cannot rank on a broken foundation. We inspect server logs, SSR/hydration output, internal link equity, and JSON-LD schema to hand your developers a prioritized ticket backlog they can actually ship.",
+    href: "/services/seo/technical-audits",
+    accent: "#6324FC",
+    lightAccent: "#5220C6",
+    icon: FileSearch,
+    kpis: [
+      { value: "140+", label: "Technical Checks" },
+      { value: "95+", label: "CWV Target" },
+      { value: "2 Wks", label: "Audit Turnaround" },
+    ],
+    deliverables: [
+      "Full Screaming Frog crawl & server log-file review",
+      "JavaScript rendering & Next.js / React SSR diagnostics",
+      "Canonical, redirect-chain, and index-bloat cleanup",
+      "Validated JSON-LD schema graph (Service, Product, FAQ)",
+    ],
+    stack: ["Search Console", "Screaming Frog", "CrUX", "JSON-LD", "Next.js SSR"],
+  },
+  {
+    id: "keyword-strategy",
+    num: "02",
+    tag: "INTENT & CONTENT ARCHITECTURE",
+    title: "Keyword & Content Strategy",
+    tagline: "Commercial-intent topic maps, competitor gap analysis, and conversion page briefs.",
+    summary:
+      "Chasing high-volume vanity keywords brings readers who never buy. We map every search query to a real buying stage, build clean topic clusters, and write clear page briefs that win both traditional SERPs and AI summaries.",
+    href: "/services/seo/keyword-strategy",
+    accent: "#00E5FF",
+    lightAccent: "#087889",
+    icon: Target,
+    kpis: [
+      { value: "Bottom", label: "Funnel First" },
+      { value: "100%", label: "Intent Mapped" },
+      { value: "0", label: "Cannibalization" },
+    ],
+    deliverables: [
+      "Commercial vs. informational search intent matrix",
+      "Competitor ranking & content-gap breakdown",
+      "Hub-and-spoke internal linking architecture",
+      "Writer-ready briefs with entities, headings & FAQs",
+    ],
+    stack: ["Ahrefs", "Semrush", "GSC Query Data", "Entity Mapping", "Editorial Briefs"],
+  },
+  {
+    id: "local-rankings",
+    num: "03",
+    tag: "MAP PACK & GEO VISIBILITY",
+    title: "Local SEO & Map Rankings",
+    tagline: "Google Business Profile optimization, local landing pages, and clean citation parity.",
+    summary:
+      "When local buyers search on Google Maps, the top three results take the vast majority of calls. We tune your Google Business Profile, fix NAP inconsistencies, and build city-level pages that convert local searchers into booked jobs.",
+    href: "/services/seo/local-rankings",
+    accent: "#00FFA3",
+    lightAccent: "#087C59",
+    icon: MapPin,
+    kpis: [
+      { value: "Top 3", label: "Map Pack Focus" },
+      { value: "100%", label: "NAP Consistency" },
+      { value: "Multi", label: "City & Branch Ready" },
+    ],
+    deliverables: [
+      "Google Business Profile category, service & media tuning",
+      "Local citation audit & duplicate listing suppression",
+      "Geo-targeted service pages without thin doorway copy",
+      "Review velocity workflow & LocalBusiness JSON-LD",
+    ],
+    stack: ["Google Business Profile", "LocalBusiness Schema", "Geo-Grid Tracking", "Call Tracking"],
+  },
+];
+
+// -------------------------------------------------------------
+// 3. Homepage-Style Interactive Benchmark Studio
+// -------------------------------------------------------------
+type SearchTrackKey = "technical" | "content" | "local" | "legacy";
+
+interface SearchPlaybook {
+  id: SearchTrackKey;
+  shortLabel: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  accent: string;
+  lightAccent: string;
+  icon: typeof FileSearch;
+  flow: { step: string; label: string; value: string }[];
+  baseVisibility: string;
+  baseVisibilityLabel: string;
+  baseCrawlHealth: number;
+  bars: { label: string; value: string; percent: number }[];
+  footerNote: string;
+}
+
+const MARKET_SCALES = [
+  { id: "local", label: "Local / Niche", caption: "< 500 URLs", mult: 0.92 },
+  { id: "growth", label: "Growth B2B", caption: "500–10K URLs", mult: 1.0 },
+  { id: "enterprise", label: "Multi-Market", caption: "10K+ URLs", mult: 1.05 },
+] as const;
+
+const SEARCH_PLAYBOOKS: Record<SearchTrackKey, SearchPlaybook> = {
+  technical: {
+    id: "technical",
+    shortLabel: "Technical SEO",
+    eyebrow: "POSTURE 01 // ENGINEERING-LED",
+    title: "Clean Crawl & SSR Architecture",
+    summary:
+      "Every key commercial page renders cleanly on the server, loads within Google's green Core Web Vitals band, and passes authority through a deliberate internal link graph.",
+    accent: "#A78BFA",
+    lightAccent: "#5220C6",
+    icon: Code2,
+    flow: [
+      { step: "01", label: "CRAWL", value: "Log & Index Audit" },
+      { step: "02", label: "RENDER", value: "SSR & CWV Fix" },
+      { step: "03", label: "SCHEMA", value: "Entity JSON-LD" },
+      { step: "04", label: "MONITOR", value: "GSC Alerts" },
+    ],
+    baseVisibility: "98%",
+    baseVisibilityLabel: "INDEX EFFICIENCY",
+    baseCrawlHealth: 96,
+    bars: [
+      { label: "VALID INDEX COVERAGE", value: "98.4%", percent: 98 },
+      { label: "CORE WEB VITALS PASS", value: "96 / 100", percent: 96 },
+      { label: "SCHEMA VALIDATION", value: "100% Clean", percent: 100 },
+      { label: "INTERNAL LINK EQUITY", value: "Max 3 Clicks", percent: 94 },
+    ],
+    footerNote: "Zero index bloat & clean server-side HTML",
+  },
+  content: {
+    id: "content",
+    shortLabel: "Intent & Content",
+    eyebrow: "POSTURE 02 // COMMERCIAL DEMAND",
+    title: "Buyer-Intent Topic Clusters",
+    summary:
+      "Instead of publishing generic AI articles, we target comparison, solution, and problem-aware queries that directly bring qualified demos, sign-ups, and inbound inquiries.",
+    accent: "#00E5FF",
+    lightAccent: "#087889",
+    icon: Target,
+    flow: [
+      { step: "01", label: "RESEARCH", value: "Intent Mapping" },
+      { step: "02", label: "CLUSTER", value: "Hub & Spokes" },
+      { step: "03", label: "PUBLISH", value: "Expert Copy" },
+      { step: "04", label: "REFRESH", value: "CTR & Decay Ops" },
+    ],
+    baseVisibility: "3.2x",
+    baseVisibilityLabel: "NON-BRAND LEADS",
+    baseCrawlHealth: 94,
+    bars: [
+      { label: "COMMERCIAL KEYWORD SHARE", value: "Top-3 Focus", percent: 92 },
+      { label: "AI OVERVIEW CITATION FIT", value: "Structured Answers", percent: 95 },
+      { label: "CONTENT CANNIBALIZATION", value: "0 Conflicts", percent: 98 },
+      { label: "ORGANIC CONVERSION RATE", value: "+42% Lift", percent: 90 },
+    ],
+    footerNote: "Mapped to revenue & pipeline — not vanity clicks",
+  },
+  local: {
+    id: "local",
+    shortLabel: "Local Map Pack",
+    eyebrow: "POSTURE 03 // GEO-TARGETED CALLS",
+    title: "Google Maps & City Page Authority",
+    summary:
+      "Complete Google Business Profile management paired with authentic city landing pages, clean local citations, and structured review workflows that win high-intent phone calls.",
+    accent: "#00FFA3",
+    lightAccent: "#087C59",
+    icon: MapPin,
+    flow: [
+      { step: "01", label: "GBP", value: "Profile Tuning" },
+      { step: "02", label: "CITATIONS", value: "NAP Cleanup" },
+      { step: "03", label: "GEO PAGES", value: "City Hubs" },
+      { step: "04", label: "REVIEWS", value: "Trust Signals" },
+    ],
+    baseVisibility: "Top 3",
+    baseVisibilityLabel: "LOCAL MAP PACK",
+    baseCrawlHealth: 95,
+    bars: [
+      { label: "GOOGLE BUSINESS SIGNALS", value: "100% Tuned", percent: 97 },
+      { label: "NAP CITATION ACCURACY", value: "99% Match", percent: 99 },
+      { label: "LOCAL SCHEMA COVERAGE", value: "Verified", percent: 96 },
+      { label: "DIRECTION & CALL CLICKS", value: "+68% Lift", percent: 93 },
+    ],
+    footerNote: "Built for multi-city & service-area businesses",
+  },
+  legacy: {
+    id: "legacy",
+    shortLabel: "Legacy SEO",
+    eyebrow: "BASELINE // WHAT WE REPLACE",
+    title: "Outdated Checklist & Spam SEO",
+    summary:
+      "Automated PDF audits, thin AI blog spam, and low-quality directory backlinks that burn budget and leave your domain exposed whenever Google ships a core update.",
+    accent: "#F43F5E",
+    lightAccent: "#BE123C",
+    icon: ShieldAlert,
+    flow: [
+      { step: "01", label: "PDF DUMP", value: "No Dev Fixes" },
+      { step: "02", label: "AI SPAM", value: "Thin Blogs" },
+      { step: "03", label: "LINKS", value: "PBN / Spam" },
+      { step: "04", label: "DECAY", value: "Update Hit" },
+    ],
+    baseVisibility: "38%",
+    baseVisibilityLabel: "WASTED CRAWL",
+    baseCrawlHealth: 41,
+    bars: [
+      { label: "VALID INDEX COVERAGE", value: "44% Bloated", percent: 44 },
+      { label: "CORE WEB VITALS PASS", value: "48 / 100", percent: 48 },
+      { label: "COMMERCIAL INTENT MATCH", value: "29% Weak", percent: 29 },
+      { label: "CORE UPDATE RESILIENCE", value: "High Risk", percent: 25 },
+    ],
+    footerNote: "Why generic monthly retainers stall after month 3",
   },
 };
 
 // -------------------------------------------------------------
-// Main Component
+// 4. 4-Stage SEO Execution Lifecycle
+// -------------------------------------------------------------
+const lifecycleStages = [
+  {
+    id: "crawl",
+    step: "01",
+    duration: "WEEKS 1–2",
+    title: "Technical Crawl & Baseline",
+    summary:
+      "We crawl every URL, inspect Google Search Console and server logs, and separate real ranking blockers from noisy automated tool warnings.",
+    outputs: [
+      "Prioritized engineering ticket list (impact vs. effort)",
+      "Indexation, canonical & redirect cleanup plan",
+      "Analytics, GSC & conversion tracking verification",
+    ],
+    accent: "#6324FC",
+    lightAccent: "#5220C6",
+  },
+  {
+    id: "architecture",
+    step: "02",
+    duration: "WEEKS 3–4",
+    title: "Intent Map & Site Architecture",
+    summary:
+      "We map your commercial services, comparison terms, and regional markets to dedicated URLs so every important search query has one clear destination page.",
+    outputs: [
+      "Full keyword-to-URL blueprint (zero cannibalization)",
+      "Internal linking & hub-page hierarchy",
+      "Validated JSON-LD structured data templates",
+    ],
+    accent: "#00E5FF",
+    lightAccent: "#087889",
+  },
+  {
+    id: "velocity",
+    step: "03",
+    duration: "MONTHS 2–4",
+    title: "Content & Authority Execution",
+    summary:
+      "We upgrade existing money pages first for faster wins, publish expert-reviewed cluster pages, and earn relevant industry citations — never shady link farms.",
+    outputs: [
+      "High-intent service & comparison page upgrades",
+      "Editorial briefs & on-page optimization",
+      "Digital PR & clean industry authority links",
+    ],
+    accent: "#00FFA3",
+    lightAccent: "#087C59",
+  },
+  {
+    id: "attribution",
+    step: "04",
+    duration: "ONGOING",
+    title: "Revenue Attribution & Iteration",
+    summary:
+      "Monthly reporting ties organic landing pages directly to qualified leads, demos, or sales — and we refresh decaying pages before rankings slip.",
+    outputs: [
+      "Live Looker Studio dashboard (leads, not just clicks)",
+      "CTR & SERP title/meta testing on Page 1–2 terms",
+      "Quarterly content refresh & AI-search visibility review",
+    ],
+    accent: "#F59E0B",
+    lightAccent: "#985600",
+  },
+];
+
+// -------------------------------------------------------------
+// 5. Comparison Battlecards
+// -------------------------------------------------------------
+const seoComparison = {
+  generic: [
+    "Hands you a 90-page automated PDF audit that never gets implemented in code",
+    "Publishes generic AI-written blog posts chasing vanity traffic with zero buying intent",
+    "Reports on raw impressions and random keyword counts instead of qualified leads",
+    "Buys cheap directory or guest-post links that risk manual actions and core-update drops",
+  ],
+  injaazh: [
+    "Engineers work directly with your codebase (Next.js, React, Shopify, WordPress) to ship fixes",
+    "Targets bottom-of-funnel service, comparison, and local buyer queries first for faster ROI",
+    "Tracks real pipeline impact — form submissions, booked calls, and revenue per landing page",
+    "Builds durable technical health, clear entity schema, and original content built for Google & AI search",
+  ],
+};
+
+// -------------------------------------------------------------
+// 6. SEO Tooling & Diagnostics Stack
+// -------------------------------------------------------------
+const seoTooling = [
+  { name: "Google Search Console", role: "Indexation & Query Telemetry" },
+  { name: "Screaming Frog", role: "Full-Site Crawl & Architecture" },
+  { name: "Ahrefs & Semrush", role: "Competitor & Intent Intelligence" },
+  { name: "CrUX & Lighthouse", role: "Real-User Core Web Vitals" },
+  { name: "Schema.org JSON-LD", role: "Structured Entity Graphs" },
+  { name: "Server Log Analysis", role: "Googlebot Crawl Budget" },
+  { name: "Looker Studio", role: "Live Pipeline Attribution" },
+  { name: "Next.js SSR & Edge", role: "Zero-Lag Technical Delivery" },
+];
+
+// -------------------------------------------------------------
+// 7. Candid FAQs
+// -------------------------------------------------------------
+const SEO_FAQS = [
+  {
+    q: "How long does it realistically take to see measurable SEO results?",
+    a: "Technical fixes and existing money-page upgrades often produce visible movement in Google Search Console within 4 to 8 weeks. Building compounding non-branded pipeline from new content clusters and authority typically takes 3 to 6 months, depending on your domain history and market competitiveness.",
+  },
+  {
+    q: "Do you only hand over recommendations, or do you actually implement technical fixes?",
+    a: "Because we are also a web engineering team, we do both. If you have an internal dev team, we deliver clean, prioritized pull-request-ready tickets. If you want us to ship the Next.js metadata, JSON-LD schema, redirects, and Core Web Vitals fixes directly in your repo, we handle that end to end.",
+  },
+  {
+    q: "How do you optimize for Google AI Overviews and AI search engines?",
+    a: "AI search engines still rely heavily on clean crawlable HTML, authoritative entity schema, clear direct answers, and original first-hand expertise. We structure pages with crisp semantic headings, validated JSON-LD, and verifiable facts so both traditional search and AI summaries cite your brand.",
+  },
+  {
+    q: "Should we start with a Technical Audit, Keyword Strategy, or Local SEO?",
+    a: "If your site has indexation drops, slow mobile speeds, or a recent redesign/migration, start with a Technical Audit. If your site is technically healthy but missing buyer-intent pages, start with Keyword Strategy. If you rely on regional phone calls and Google Maps, start with Local Rankings.",
+  },
+  {
+    q: "How do you measure and report ROI each month?",
+    a: "We skip vanity metrics. Every client gets a live Looker Studio dashboard tracking non-branded organic traffic, Page 1 commercial rankings, Core Web Vitals health, and actual conversions (form fills, booked calls, or checkout revenue) tied back to specific landing pages.",
+  },
+] as const;
+
+// -------------------------------------------------------------
+// Main Client Component
 // -------------------------------------------------------------
 export default function SeoClient() {
   const { openModal } = useProjectModal();
 
-  // Simulator State
-  const [activePreset, setActivePreset] = useState<SeoStrategyType>("ENTERPRISE_SAAS");
-  const [targetSearchVolume, setTargetSearchVolume] = useState<number>(65000); // monthly queries
-  const [activeProtocolTab, setActiveProtocolTab] = useState<number>(0);
+  const [activeTrackIndex, setActiveTrackIndex] = useState(0);
+  const [activePlaybook, setActivePlaybook] = useState<SearchTrackKey>("technical");
+  const [marketScaleIdx, setMarketScaleIdx] = useState(1);
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+  const [mobileOpenTrack, setMobileOpenTrack] = useState<number | null>(0);
+  const [mobileOpenStage, setMobileOpenStage] = useState<number | null>(0);
 
-  const selectedPreset = SEO_PRESETS[activePreset];
+  function handleTrackSelect(idx: number) {
+    setActiveTrackIndex(idx);
+    setMobileOpenTrack((prev) => (prev === idx ? null : idx));
+  }
 
-  // Dynamic Telemetry Calculations
-  const dynamicTelemetry = useMemo(() => {
-    const isLegacy = activePreset === "UNOPTIMIZED_LEGACY";
-    const volumeFactor = targetSearchVolume / 65000;
+  function handleStageSelect(idx: number) {
+    setActiveStageIdx(idx);
+    setMobileOpenStage((prev) => (prev === idx ? null : idx));
+  }
 
-    let clicks = Math.round(targetSearchVolume * selectedPreset.ctrAvg);
-    let top3Count = Math.round(volumeFactor * 75 * selectedPreset.top3Ratio);
-    let ppcSavings = Math.round(clicks * selectedPreset.ppcAvgCpc);
-    const crawlRate = selectedPreset.crawlHealth;
+  const selectedTrack = seoTracks[activeTrackIndex];
+  const SelectedTrackIcon = selectedTrack.icon;
+  const selectedPlaybook = SEARCH_PLAYBOOKS[activePlaybook];
+  const selectedScale = MARKET_SCALES[marketScaleIdx];
+  const selectedStage = lifecycleStages[activeStageIdx];
 
-    if (isLegacy) {
-      clicks = Math.max(120, Math.round(targetSearchVolume * 0.015));
-      top3Count = Math.max(1, Math.round(volumeFactor * 3));
-      ppcSavings = Math.round(clicks * 4.5);
-    }
+  // 3D Tilt Telemetry Card Motion Values
+  const cardMouseX = useMotionValue(0);
+  const cardMouseY = useMotionValue(0);
+  const cardRotateX = useSpring(useTransform(cardMouseY, [-0.5, 0.5], [7, -7]), {
+    stiffness: 150,
+    damping: 22,
+  });
+  const cardRotateY = useSpring(useTransform(cardMouseX, [-0.5, 0.5], [-7, 7]), {
+    stiffness: 150,
+    damping: 22,
+  });
 
-    return {
-      clicks,
-      top3Count,
-      ppcSavings,
-      crawlRate,
-    };
-  }, [activePreset, targetSearchVolume, selectedPreset]);
-
-  // Top 4 Metrics
-  const stats = [
-    {
-      value: "340%",
-      label: "AVG ORGANIC TRAFFIC SURGE",
-      desc: "Client domains average a 3.4x surge in qualified commercial search impressions within 6 months.",
-      badge: "PROVEN LIFT",
-      icon: TrendingUp,
-      color: "#00FFA3",
-    },
-    {
-      value: "Top 3",
-      label: "AVERAGE SEARCH RANKING",
-      desc: "Target commercial and high-intent buyer keywords locked into Google's top 3 organic spots.",
-      badge: "PAGE 1 DOMINANCE",
-      icon: Target,
-      color: "#00E5FF",
-    },
-    {
-      value: "99.4%",
-      label: "CRAWL & INDEXATION EFFICIENCY",
-      desc: "Zero crawl budget waste, pristine XML sitemaps, and instant Googlebot rendering.",
-      badge: "CORE ACCELERATION",
-      icon: Activity,
-      color: "#6324FC",
-    },
-    {
-      value: "98%",
-      label: "CLIENT ANNUAL RETENTION",
-      desc: "Long-term compounding search equity across the US, UK, Canada, and Australian markets.",
-      badge: "WESTERN MARKETS",
-      icon: Globe,
-      color: "#FACC15",
-    },
-  ];
-
-  // 3 Core Sub-Services
-  const subServices = [
-    {
-      id: "01",
-      title: "Technical SEO & Core Web Vitals",
-      slug: "/services/seo/technical-audits",
-      tagline: "Crawl Budget Engineering, Schema Graph Architecture & JavaScript Rendering",
-      badge: "SUB-SERVICE 01 // FOUNDATION",
-      accent: "#6324FC",
-      icon: Binary,
-      description:
-        "No amount of content will rank on a broken technical foundation. We engineer pristine crawl architectures, resolve JavaScript hydration bottlenecks, and deploy advanced Schema.org entity graphs that Google AI search models love.",
-      highlights: [
-        "Core Web Vitals remediation (LCP < 0.8s, CLS < 0.02, INP < 100ms)",
-        "Zero-waste crawl budget mapping and orphan page eradication",
-        "Deep JSON-LD Schema graph networks with rich entity attributes",
-        "JavaScript rendering & dynamic hydration audits for React / Next.js",
-      ],
-      techPills: ["CORE WEB VITALS", "SCHEMA.ORG", "SCREAMING FROG", "ROBOTS.TXT", "GSC API"],
-    },
-    {
-      id: "02",
-      title: "Semantic Keyword Strategy & Search Intent",
-      slug: "/services/seo/keyword-strategy",
-      tagline: "Commercial Buyer Intent Mapping & High-Converting Topic Clusters",
-      badge: "SUB-SERVICE 02 // REVENUE ENGINE",
-      accent: "#00E5FF",
-      icon: Search,
-      description:
-        "We don't chase vanity traffic that bounces. We map high-converting, commercial-intent search queries where potential buyers are actively comparing solutions and ready to swipe their credit cards.",
-      highlights: [
-        "Buyer intent categorization (Informational vs Commercial vs Transactional)",
-        "Semantic topic clustering & competitive content gap intelligence",
-        "Programmatic landing page architecture for high-volume searches",
-        "Continuous algorithmic keyword tracking with daily position surveillance",
-      ],
-      techPills: ["SEMRUSH PRO", "AHREFS ENTERPRISE", "SEARCH INTENT", "TOPIC CLUSTERS"],
-    },
-    {
-      id: "03",
-      title: "Local Rankings & Google Maps Dominance",
-      slug: "/services/seo/local-rankings",
-      tagline: "Google Business Profile 3-Pack Supremacy & Hyper-Local Citation Networks",
-      badge: "SUB-SERVICE 03 // GEO CONVERSIONS",
-      accent: "#00FFA3",
-      icon: MapPin,
-      description:
-        "Own the top 3 spots in the Google Local Map Pack. We execute hyper-localized citation building, geo-targeted landing page networks, and structured review generation systems that drive high-intent local inbound calls.",
-      highlights: [
-        "Google Business Profile (GBP) category & service menu optimization",
-        "High-authority NAP (Name, Address, Phone) citation syndication",
-        "Geo-targeted city & neighborhood landing page hubs",
-        "Automated review acquisition funnels with sentiment filtering",
-      ],
-      techPills: ["GOOGLE MAP PACK", "LOCAL CITATIONS", "GEO-SCHEMA", "REVIEW FUNNELS"],
-    },
-  ];
-
-  // 4-Stage Algorithmic SEO Protocol
-  const protocolStages = [
-    {
-      id: "01",
-      title: "Deep Technical Crawl & Entity Graph Audit",
-      subtitle: "Full-Spectrum Infrastructure Diagnostics",
-      description:
-        "We dissect your website the exact same way Googlebot does: server response codes, rendering bottlenecks, crawl trap detection, canonical discrepancies, and Schema.org structured data integrity.",
-      deliverables: ["100+ Point Technical Crawl Audit", "Core Web Vitals Speed Analysis", "Crawl Budget Allocation Matrix", "Entity Graph Schema Map"],
-      icon: Binary,
-      color: "#6324FC",
-    },
-    {
-      id: "02",
-      title: "High-Intent Keyword Architecture",
-      subtitle: "Semantic Clustering & Competitor Exploitation",
-      description:
-        "Reverse-engineering the top organic competitors in your space. We identify the exact high-commercial queries driving 80% of their organic revenue and build cohesive topic clusters around them.",
-      deliverables: ["Commercial Intent Keyword Map", "Competitor Content Gap Matrix", "Information Architecture Blueprint", "Content Production Calendar"],
-      icon: Target,
-      color: "#00E5FF",
-    },
-    {
-      id: "03",
-      title: "Programmatic On-Page & Schema Deployment",
-      subtitle: "Algorithmic On-Page Precision",
-      description:
-        "Precision optimization of title tags, header hierarchies, contextual internal linking silos, and JSON-LD microdata — tailored specifically for Google's US, UK, and Australian ranking algorithms.",
-      deliverables: ["Complete Metadata Rewrite", "Internal Silo Link Structuring", "Rich JSON-LD Schema Injection", "Featured Snippet Formatting"],
-      icon: FileText,
-      color: "#00FFA3",
-    },
-    {
-      id: "04",
-      title: "Digital PR & Search Surveillance",
-      subtitle: "High-DA Authority Growth & 24/7 Monitoring",
-      description:
-        "Google ranks authority. We build it with ethical white-hat digital PR, editorial outreach, and high-DA backlink acquisition — monitored 24/7 to protect against unexpected algorithm updates.",
-      deliverables: ["Editorial Backlink Placements", "Digital PR Press Outreach", "Weekly Keyword Rank Tracking", "Executive Organic ROI Memo"],
-      icon: ShieldCheck,
-      color: "#FACC15",
-    },
-  ];
-
-  // Battlecard Comparison
-  const battlecardComparison = {
-    genericAgency: [
-      "Generic checklist SEO with generic AI-spun content that gets demoted",
-      "Spammy directory links and low-quality PBNs that risk manual penalties",
-      "Focuses on low-competition vanity keywords that drive zero paying customers",
-      "Ignores Core Web Vitals and JavaScript hydration, leaving site speeds sluggish",
-      "Rankings collapse every time Google releases a Core Algorithm Update",
-    ],
-    injaazhSEO: [
-      "Full-stack algorithmic engineering with deep technical & Schema foundations",
-      "100% white-hat digital PR and high-DA editorial backlinks that compound",
-      "High-commercial buyer intent targeting engineered for qualified pipeline & revenue",
-      "Guaranteed 99/100 Core Web Vitals optimization backed by Next.js edge tech",
-      "Future-proof entity graph architecture resilient against Google core algorithm updates",
-    ],
+  const handleCardMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    cardMouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    cardMouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  // SEO Tooling Stack
-  const seoTools = [
-    { name: "Ahrefs Enterprise", category: "Backlink Intelligence", desc: "Deep backlink profile auditing & competitor gap surveillance.", color: "#00FFA3" },
-    { name: "Semrush Pro", category: "Search Analytics", desc: "Keyword volume tracking, search intent filters & SERP position monitoring.", color: "#FF642D" },
-    { name: "Google Search Console", category: "Direct Telemetry", desc: "Real-time indexation status, mobile usability & organic impression trends.", color: "#4285F4" },
-    { name: "Screaming Frog", category: "Technical Spider", desc: "Enterprise crawl budget simulation & HTTP status code diagnostics.", color: "#199A00" },
-    { name: "SurferSEO", category: "Content Modeling", desc: "NLP entity density analysis & competitive content scoring.", color: "#EC4899" },
-    { name: "PostHog Analytics", category: "Conversion Tracking", desc: "Session replays and attribution mapping from organic search to checkout.", color: "#6324FC" },
-    { name: "Schema App Engine", category: "Structured Data", desc: "Deep Schema.org JSON-LD graph generation for AI search models.", color: "#00E5FF" },
-    { name: "Google PageSpeed API", category: "Vitals Benchmark", desc: "Automated Core Web Vitals latency telemetry & LCP regression testing.", color: "#FACC15" },
-  ];
+  const handleCardMouseLeave = () => {
+    cardMouseX.set(0);
+    cardMouseY.set(0);
+  };
 
-  // FAQs
-  const faqs = [
-    {
-      q: "How long does enterprise SEO take to show measurable revenue impact?",
-      a: "Legitimate enterprise SEO is a compounding growth engine. For technically sound websites, initial ranking movement on medium-competition commercial keywords appears within 60 to 90 days. Significant revenue-generating Page 1 rankings and organic revenue surges generally hit their stride between months 4 and 9. We provide transparent live dashboards from day one so you monitor every position shift.",
-    },
-    {
-      q: "Do you specialize in US, UK, and Australian search algorithms?",
-      a: "Yes. The vast majority of our enterprise clients operate across the United States, United Kingdom, Canada, and Australia. Search intent patterns, local SERP feature layouts, and commercial buyer language vary significantly between London, New York, and Sydney. We customize your hreflang tags, local entity schemas, and search intent clusters accordingly.",
-    },
-    {
-      q: "How do you protect websites against Google Core Algorithm updates?",
-      a: "We adhere 100% to Google's Search Essentials and white-hat guidelines. By focusing heavily on technical perfection (Core Web Vitals 99+), genuine high-DA digital PR editorial links, and deep semantic entity markup (Schema.org), our clients regularly see ranking increases during Google core updates while generic agencies using shortcuts suffer severe traffic drops.",
-    },
-    {
-      q: "Can you optimize Next.js, React, and headless websites for search engines?",
-      a: "That is our core architectural specialty. Many generic SEO agencies struggle with modern JavaScript frameworks, leading to client-side hydration delays and incomplete indexation. Because we are an engineering-led agency, we ensure your Next.js App Router, React Server Components (RSC), and headless stores are pre-rendered and served to Googlebot instantaneously.",
-    },
-    {
-      q: "What is the difference between SEO and Paid Ads (PPC) long-term?",
-      a: "Paid advertising stops delivering leads the exact second you pause ad spend, and CPC costs climb every year. SEO is a permanent digital real estate asset: once you capture the top 3 spots for high-intent keywords, you receive continuous, 24/7 inbound buyer traffic without paying Google a single cent per click. Over 70% of organic clicks go to non-paid listings.",
-    },
-  ];
+  function handleTrackKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const count = seoTracks.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      setActiveTrackIndex((prev) => (prev + 1) % count);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      setActiveTrackIndex((prev) => (prev - 1 + count) % count);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveTrackIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveTrackIndex(count - 1);
+    }
+  }
+
+  function scrollToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    window.history.replaceState(null, "", `#${sectionId}`);
+  }
+
+  const adjustedCrawlScore = Math.min(
+    100,
+    Math.round(selectedPlaybook.baseCrawlHealth * selectedScale.mult)
+  );
 
   return (
-    <main className="relative w-full min-h-screen bg-[#FAF9F6] dark:bg-[#060608] text-neutral-900 dark:text-white pt-28 md:pt-36 font-sans overflow-hidden transition-colors duration-500">
-      {/* Ambient Grid & Glow Textures */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+    <main className="w-full min-h-screen bg-[#F5F5F0] dark:bg-[#060608] text-neutral-900 dark:text-white relative font-sans selection:bg-[#6324FC] selection:text-white">
+      {/* Single inner wrapper protects light mode from globals.css homepage nth-child rules */}
+      <div className="relative overflow-x-clip">
+        {/* =========================================================
+            1. CINEMATIC HERO & INTEGRATED 4-METRIC TELEMETRY STRIP
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-hero-title"
+          className="relative w-full pt-28 sm:pt-32 md:pt-40 pb-16 md:pb-24 border-b border-black/10 dark:border-white/[0.08] overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_85%_60%_at_50%_0%,#000_65%,transparent_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 right-[-10%] w-[720px] h-[720px] bg-[radial-gradient(circle,rgba(0,229,255,0.14)_0%,transparent_68%)] dark:bg-[radial-gradient(circle,rgba(0,229,255,0.18)_0%,transparent_68%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[-15%] left-[-8%] w-[560px] h-[560px] bg-[radial-gradient(circle,rgba(99,36,252,0.14)_0%,transparent_68%)]"
+          />
 
-      {/* Floating Radial Ambient Orbs */}
-      <motion.div
-        animate={{
-          scale: [1, 1.08, 1],
-          opacity: [0.15, 0.25, 0.15],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute top-[-8%] left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-gradient-to-tr from-[#6324FC] via-[#00E5FF] to-[#00FFA3] blur-[160px] rounded-full pointer-events-none opacity-20 dark:opacity-25"
-      />
-      <motion.div
-        animate={{
-          y: [0, 20, 0],
-          x: [0, -15, 0],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute top-[45%] right-[-10%] w-[600px] h-[600px] bg-[#00FFA3]/10 blur-[140px] rounded-full pointer-events-none"
-      />
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+              <ServiceBackLink href="/services" label="All Services" />
 
-      {/* ========================================================= */}
-      {/* 1. HERO SECTION                                           */}
-      {/* ========================================================= */}
-      <section className="relative pb-16 md:pb-24 border-b border-black/10 dark:border-white/10 overflow-hidden">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          {/* Breadcrumb & Live Status Badges */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <Link
-              href="/services"
-              className="text-xs font-heading tracking-widest text-neutral-600 dark:text-neutral-400 hover:text-[#6324FC] transition-colors flex items-center gap-1.5"
-            >
-              SERVICES <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-            </Link>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/25 text-[#6324FC] text-[14px] font-heading tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>ALGORITHMIC DOMINANCE // V2.5</span>
-            </div>
-            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[14px] font-heading tracking-wider uppercase">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>CORE UPDATE IMMUNITY SLA</span>
-            </div>
-          </div>
-
-          <h1 className="font-heading text-5xl md:text-7xl  leading-[0.95] tracking-tight mb-8">
-            ENTERPRISE SEO SERVICES <br className="hidden md:block" />
-            THAT LOCK YOU ON PAGE ONE. <br className="hidden md:block" />
-            <span className="italic bg-gradient-to-r from-[#6324FC] via-[#00E5FF] to-[#00FFA3] bg-clip-text text-transparent">
-              AND KEEP YOU THERE.
-            </span>
-          </h1>
-
-          <p className="font-sans font-normal text-lg sm:text-xl text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl mb-10 border-l-2 border-[#6324FC] pl-6">
-            Most agencies promise rankings based on guesswork. We engineer organic market dominance.
-            By fusing deep technical SEO audits, high-intent keyword clustering, and authoritative digital PR,
-            we turn Google into your most profitable, compounding acquisition channel.
-          </p>
-
-          {/* Quick Assurance Pills */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-12">
-            {[
-              "Technical Core Web Vitals 99+",
-              "Commercial Intent Capture",
-              "100% White-Hat Digital PR",
-              "Google US, UK & AU Tuned",
-              "Schema Graph Architecture",
-              "Real-Time SERP Surveillance",
-            ].map((pill, i) => (
-              <span
-                key={i}
-                className="px-3.5 py-1.5 rounded-full text-[14px] font-heading tracking-wider bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 text-neutral-800 dark:text-neutral-200 shadow-sm"
-              >
-                ✓ {pill}
-              </span>
-            ))}
-          </div>
-
-          {/* Dual Action CTAs */}
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              onClick={() => openModal()}
-              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_35px_rgba(99,36,252,0.35)] motion-safe:hover:scale-105 inline-block isolate"
-            >
-              <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-              </div>
-              <div className="relative w-full h-full px-8 sm:px-10 py-4 sm:py-5 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
-                <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-base sm:text-lg tracking-wider text-neutral-900 dark:text-white uppercase text-center font-bold">
-                  CLAIM YOUR FREE SEO AUDIT
-                  <ArrowUpRight className="w-5 h-5 text-[#6324FC] group-hover:text-[#00FFA3] transition-all duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.03] border border-black/10 dark:border-white/10 font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#087889] dark:text-[#00E5FF] font-semibold">
+                  <Search aria-hidden="true" className="w-3.5 h-3.5" />
+                  SERVICE PILLAR 03 // SEO
+                </span>
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+                  TECHNICAL, INTENT &amp; LOCAL
                 </span>
               </div>
-            </button>
-
-            <a
-              href="#sub-services"
-              className="px-8 py-4 sm:py-5 rounded-full text-base font-heading tracking-wider border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-all duration-300 flex items-center gap-2.5 font-semibold text-neutral-800 dark:text-neutral-200"
-            >
-              EXPLORE 3 CORE SEO DIVISIONS
-              <ArrowRight className="w-4 h-4 text-[#6324FC]" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 2. STATS STRIP (Interactive Metric Spotlight Cards)       */}
-      {/* ========================================================= */}
-      <section className="w-full py-16 md:py-20 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {stats.map((stat, i) => (
-              <MetricSpotlightCard key={i} stat={stat} idx={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 3. CORE SUB-SERVICES SHOWCASE (3 Direct Route Battlecards)*/}
-      {/* ========================================================= */}
-      <section id="sub-services" className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-8 h-[2px] bg-[#6324FC]" />
-                <span className="font-heading text-[14px] tracking-[0.3em] text-[#6324FC] uppercase">
-                  SPECIALIZED SEARCH DIVISIONS
-                </span>
-              </div>
-              <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.9] tracking-tight">
-                OUR 3 CORE SEO CAPABILITIES
-              </h2>
             </div>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 max-w-md text-base leading-relaxed">
-              Explore our three dedicated search disciplines engineered for technical indexation,
-              high-commercial keyword capture, and local map pack dominance.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {subServices.map((sub, i) => {
-              const Icon = sub.icon;
-              return (
-                <div
-                  key={i}
-                  className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 transition-all duration-500 flex flex-col justify-between shadow-sm hover:shadow-2xl motion-safe:hover:-translate-y-2 overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 lg:gap-14 mb-10 md:mb-12">
+              <div className="max-w-3xl">
+                <h1
+                  id="seo-hero-title"
+                  className="font-heading text-5xl sm:text-6xl md:text-8xl lg:text-[6.25rem] leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white"
                 >
-                  <div
-                    className="absolute top-0 left-0 right-0 h-1.5 transition-all duration-500 group-hover:h-2"
-                    style={{ backgroundColor: sub.accent }}
-                  />
+                  SEARCH <br />
+                  <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.3)] mr-4 sm:mr-6">
+                    THAT
+                  </span>
+                  <span className="stroke-text opacity-95">COMPOUNDS.</span>
+                </h1>
+              </div>
 
-                  <div>
-                    {/* Badge & Icon */}
-                    <div className="flex items-center justify-between mb-6">
+              <div className="max-w-md lg:border-l-2 lg:border-[#6324FC]/50 lg:pl-8 space-y-5">
+                <p className="font-sans font-normal dark:font-light text-base sm:text-lg text-neutral-700 dark:text-white/75 leading-relaxed">
+                  Rankings only matter when they bring buyers. We pair
+                  engineering-level technical SEO with commercial-intent content
+                  architecture and local Map Pack execution so organic search
+                  becomes your most reliable acquisition channel.
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs sm:text-[13px] text-neutral-600 dark:text-white/50">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Code2
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#5220C6] dark:text-[#A78BFA]"
+                    />
+                    Technical &amp; SSR SEO
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Target
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#087889] dark:text-[#00E5FF]"
+                    />
+                    Buyer-Intent Clusters
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#087C59] dark:text-[#00FFA3]"
+                    />
+                    Google Map Pack
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 mb-10">
+              {[
+                "Technical Crawl & Log Audits",
+                "Core Web Vitals Engineering",
+                "Commercial Keyword Architecture",
+                "JSON-LD Schema Graphs",
+                "Local Map Pack Optimization",
+                "AI Search & Citation Readiness",
+              ].map((pill) => (
+                <span
+                  key={pill}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] font-mono text-xs text-neutral-700 dark:text-white/80 shadow-xs dark:shadow-none"
+                >
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-[#087889] dark:text-[#00E5FF]"
+                  />
+                  {pill}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-14 md:mb-16">
+              <ServiceAuditCta onClick={() => openModal("Technical & Growth SEO Audit")}>
+                Request Free SEO Audit
+              </ServiceAuditCta>
+
+              <a
+                href="#seo-tracks"
+                onClick={(e) => scrollToSection(e, "seo-tracks")}
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 px-6 py-3.5 rounded-full border border-black/15 dark:border-white/15 bg-white/85 dark:bg-white/[0.03] font-heading text-sm font-semibold uppercase tracking-[0.14em] text-neutral-900 dark:text-white hover:border-[#6324FC] hover:text-[#6324FC] dark:hover:border-[#00E5FF] dark:hover:text-[#00E5FF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]"
+              >
+                <span>Explore 3 SEO Tracks</span>
+                <ArrowDown aria-hidden="true" className="w-4 h-4" />
+              </a>
+            </div>
+
+            {/* 4-Card Telemetry Strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-8 border-t border-black/10 dark:border-white/[0.08]">
+              {heroMetrics.map((metric, idx) => {
+                const Icon = metric.icon;
+                return (
+                  <motion.div
+                    key={metric.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.1 + idx * 0.08,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="h-full"
+                  >
+                    <CardSpotlight
+                      color={metric.accent}
+                      elevation="lift"
+                      className="h-full rounded-3xl bg-white dark:bg-[#0A0A0E] dark:bg-gradient-to-b dark:from-white/[0.04] dark:to-white/[0.01] border border-black/10 dark:border-white/[0.08] p-6 shadow-sm dark:shadow-2xl flex flex-col justify-between"
+                    >
                       <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 shadow-sm"
-                        style={{
-                          backgroundColor: `${sub.accent}15`,
-                          border: `1px solid ${sub.accent}30`,
-                        }}
-                      >
-                        <Icon className="w-6 h-6" style={{ color: sub.accent }} />
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-black/15 dark:via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20"
+                      />
+
+                      <div className="relative z-10">
+                        <div className="flex items-center justify-between gap-3 mb-5">
+                          <div
+                            className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-500 motion-safe:group-hover:scale-110 shadow-xs"
+                            style={{
+                              backgroundColor: `${metric.accent}15`,
+                              border: `1px solid ${metric.accent}35`,
+                            }}
+                          >
+                            <Icon
+                              aria-hidden="true"
+                              className="w-5 h-5 text-[color:var(--s-ic-light)] dark:text-[color:var(--s-ic-dark)]"
+                              style={
+                                {
+                                  "--s-ic-light": metric.lightAccent,
+                                  "--s-ic-dark": metric.accent,
+                                } as CSSProperties
+                              }
+                            />
+                          </div>
+
+                          <span className="font-mono text-[11px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#F5F5F0]/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] text-neutral-600 dark:text-white/55">
+                            {metric.id} {"//"} {metric.tag}
+                          </span>
+                        </div>
+
+                        <div
+                          className="font-heading normal-case text-4xl sm:text-5xl font-bold tracking-tight text-[color:var(--s-val-light)] dark:text-[color:var(--s-val-dark)] mb-2 leading-none"
+                          style={
+                            {
+                              "--s-val-light": metric.lightAccent,
+                              "--s-val-dark": metric.accent,
+                            } as CSSProperties
+                          }
+                        >
+                          <AnimatedSeoCounter
+                            from={metric.from}
+                            to={metric.to}
+                            decimals={metric.decimals}
+                            prefix={metric.prefix}
+                            suffix={metric.suffix}
+                          />
+                        </div>
+
+                        <div className="font-mono text-xs uppercase tracking-[0.18em] font-bold text-neutral-900 dark:text-white mb-1.5">
+                          {metric.label}
+                        </div>
+
+                        <p className="font-sans text-xs sm:text-[13px] text-neutral-600 dark:text-white/55 leading-relaxed">
+                          {metric.desc}
+                        </p>
                       </div>
-                      <span
-                        className="font-heading text-[12px] tracking-widest px-3 py-1 rounded-full border uppercase"
-                        style={{
-                          borderColor: `${sub.accent}40`,
-                          color: sub.accent,
-                          backgroundColor: `${sub.accent}08`,
+
+                      <div className="relative z-10 mt-5 pt-3.5 border-t border-black/10 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                        <span
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[color:var(--s-st-light)] dark:text-[color:var(--s-st-dark)]"
+                          style={
+                            {
+                              "--s-st-light": metric.lightAccent,
+                              "--s-st-dark": metric.accent,
+                            } as CSSProperties
+                          }
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="w-1.5 h-1.5 rounded-full motion-safe:animate-pulse shrink-0 bg-[var(--s-dot-light)] dark:bg-[var(--s-dot-dark)]"
+                            style={
+                              {
+                                "--s-dot-light": metric.lightAccent,
+                                "--s-dot-dark": metric.accent,
+                              } as CSSProperties
+                            }
+                          />
+                          {metric.status}
+                        </span>
+                      </div>
+                    </CardSpotlight>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            2. UNIFIED SPLIT CONSOLE — OUR 3 CORE SEO TRACKS
+            ========================================================= */}
+        <section
+          id="seo-tracks"
+          aria-labelledby="seo-tracks-heading"
+          className="relative w-full py-16 md:py-24 scroll-mt-24 border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 md:mb-12 gap-6">
+              <div>
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-[1px] bg-gradient-to-r from-[#6324FC] to-[#00E5FF]" />
+                  <span className="font-mono text-xs sm:text-[13px] tracking-[0.35em] text-[#5220C6] dark:text-[#A78BFA] uppercase font-semibold flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] motion-safe:animate-pulse" />
+                    SPECIALIZED SEARCH DIVISIONS
+                  </span>
+                </div>
+                <h2
+                  id="seo-tracks-heading"
+                  className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white"
+                >
+                  OUR 3 CORE{" "}
+                  <span className="italic text-[#6324FC] drop-shadow-[0_0_30px_rgba(99,36,252,0.3)]">
+                    SEO
+                  </span>{" "}
+                  <span className="stroke-text opacity-95">TRACKS.</span>
+                </h2>
+              </div>
+
+              <p className="font-sans font-normal dark:font-light text-neutral-700 dark:text-white/70 max-w-md text-sm sm:text-base leading-relaxed border-l-2 border-[#6324FC]/60 pl-5">
+                Hover or select a track below to inspect its benchmarks,
+                deliverables, and tooling — or open its full service breakdown.
+              </p>
+            </div>
+
+            <div className="relative rounded-3xl bg-white dark:bg-[#0B0B11] border border-black/10 dark:border-white/[0.09] shadow-xl dark:shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] z-30 transition-all duration-500"
+                style={{
+                  background: `linear-gradient(90deg, ${selectedTrack.accent}, #6324FC 55%, transparent)`,
+                }}
+              />
+
+              {/* Left 5 Columns: Recessed Selector Rail */}
+              <div className="lg:col-span-5 bg-[#FAF9F6] dark:bg-[#08080D] border-b lg:border-b-0 lg:border-r border-black/10 dark:border-white/[0.08] p-3.5 sm:p-5 flex flex-col">
+                <div className="flex items-center justify-between px-2 pb-3 mb-2 border-b border-black/[0.07] dark:border-white/[0.07] font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-white/45">
+                  <span>01–03 // SEO TRACKS</span>
+                  <span className="text-[#5220C6] dark:text-[#A78BFA] font-semibold">
+                    HOVER TO INSPECT
+                  </span>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="SEO service tracks"
+                  onKeyDown={handleTrackKeyDown}
+                  className="flex flex-col gap-2.5 flex-1"
+                >
+                  {seoTracks.map((track, idx) => {
+                    const TrackIcon = track.icon;
+                    const isSelected = idx === activeTrackIndex;
+                    const isMobileOpen = mobileOpenTrack === idx;
+
+                    return (
+                      <div key={track.id} className="flex-1 flex flex-col">
+                        <button
+                          type="button"
+                          role="tab"
+                          id={`seo-track-tab-${track.id}`}
+                          aria-selected={isSelected}
+                          aria-controls="seo-track-panel"
+                          onPointerEnter={(e) => {
+                            if (e.pointerType === "mouse") setActiveTrackIndex(idx);
+                          }}
+                          onClick={() => handleTrackSelect(idx)}
+                          className={`group/tab relative w-full text-left rounded-2xl p-4 sm:p-5 border transition-all duration-300 cursor-pointer touch-manipulation flex-1 flex flex-col justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF] ${
+                            isSelected
+                              ? `bg-white dark:bg-[#12121A] border-black/15 dark:border-white/15 shadow-md dark:shadow-xl ${
+                                  isMobileOpen ? "rounded-b-none lg:rounded-b-2xl" : ""
+                                }`
+                              : "bg-transparent border-transparent hover:bg-white/75 dark:hover:bg-white/[0.03] hover:border-black/10 dark:hover:border-white/[0.08]"
+                          }`}
+                        >
+                          {isSelected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-3.5 bottom-3.5 w-[3px] rounded-r-full"
+                              style={{ backgroundColor: track.accent }}
+                            />
+                          )}
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-start gap-3.5 min-w-0">
+                              <div
+                                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover/tab:scale-105"
+                                style={{
+                                  backgroundColor: isSelected
+                                    ? `${track.accent}18`
+                                    : "rgba(128,128,140,0.08)",
+                                  border: isSelected
+                                    ? `1px solid ${track.accent}40`
+                                    : "1px solid transparent",
+                                }}
+                              >
+                                <TrackIcon
+                                  aria-hidden="true"
+                                  className="w-4 h-4 text-[color:var(--st-light)] dark:text-[color:var(--st-dark)]"
+                                  style={
+                                    {
+                                      "--st-light": isSelected ? track.lightAccent : "#52525b",
+                                      "--st-dark": isSelected ? track.accent : "#a1a1aa",
+                                    } as CSSProperties
+                                  }
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="font-mono text-[10px] uppercase tracking-[0.2em] font-bold text-neutral-500 dark:text-white/45 mb-0.5">
+                                  TRACK {track.num} {"//"} {track.tag}
+                                </div>
+                                <div className="font-heading normal-case text-base sm:text-lg font-bold text-neutral-900 dark:text-white leading-snug">
+                                  {track.title}
+                                </div>
+                                <p className="font-sans text-xs text-neutral-600 dark:text-white/55 leading-relaxed mt-1 line-clamp-2">
+                                  {track.tagline}
+                                </p>
+                              </div>
+                            </div>
+                            <ArrowUpRight
+                              aria-hidden="true"
+                              className={`hidden lg:block w-4 h-4 shrink-0 mt-1 transition-all duration-300 ${
+                                isSelected
+                                  ? "text-[#6324FC] dark:text-[#00E5FF] translate-x-0.5 -translate-y-0.5"
+                                  : "text-neutral-400 dark:text-white/25 group-hover/tab:translate-x-0.5"
+                              }`}
+                            />
+                            <ChevronDown
+                              aria-hidden="true"
+                              className={`lg:hidden w-5 h-5 shrink-0 mt-1 text-neutral-500 dark:text-white/55 transition-transform duration-300 ${
+                                isMobileOpen ? "rotate-180 text-[#6324FC] dark:text-[#A78BFA]" : ""
+                              }`}
+                            />
+                          </div>
+                        </button>
+
+                        {/* Mobile & Tablet (< lg): Inline Expanded Track Details */}
+                        <AnimatePresence initial={false}>
+                          {isMobileOpen && (
+                            <motion.div
+                              key={`mobile-seo-track-${track.id}`}
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                              className="lg:hidden overflow-hidden rounded-b-2xl -mt-3 pt-3 bg-white dark:bg-[#11111A] border-x border-b border-black/10 dark:border-white/10 shadow-sm"
+                            >
+                              <div className="px-4 sm:px-5 pb-5 pt-3 space-y-4 border-t border-black/[0.06] dark:border-white/[0.07]">
+                                <div className="grid grid-cols-3 gap-2">
+                                  {track.kpis.map((kpi) => (
+                                    <div
+                                      key={kpi.label}
+                                      className="px-2.5 py-2.5 rounded-xl bg-[#F5F5F0]/85 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.07]"
+                                    >
+                                      <div
+                                        className="font-heading normal-case text-base font-bold leading-none text-[color:var(--m-kpi-light)] dark:text-[color:var(--m-kpi-dark)]"
+                                        style={
+                                          {
+                                            "--m-kpi-light": track.lightAccent,
+                                            "--m-kpi-dark": track.accent,
+                                          } as CSSProperties
+                                        }
+                                      >
+                                        {kpi.value}
+                                      </div>
+                                      <div className="font-mono text-[9px] uppercase tracking-wider text-neutral-600 dark:text-white/50 mt-1 truncate">
+                                        {kpi.label}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <p className="font-sans text-sm text-neutral-700 dark:text-white/75 leading-relaxed">
+                                  {track.summary}
+                                </p>
+
+                                <div className="space-y-2">
+                                  {track.deliverables.map((item) => (
+                                    <div
+                                      key={item}
+                                      className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F5F5F0]/75 dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07] text-xs text-neutral-800 dark:text-white/85"
+                                    >
+                                      <CheckCircle2
+                                        aria-hidden="true"
+                                        className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--m-ck-light)] dark:text-[color:var(--m-ck-dark)]"
+                                        style={
+                                          {
+                                            "--m-ck-light": track.lightAccent,
+                                            "--m-ck-dark": track.accent,
+                                          } as CSSProperties
+                                        }
+                                      />
+                                      <span className="leading-snug">{item}</span>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {track.stack.map((tool) => (
+                                    <span
+                                      key={tool}
+                                      className="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-[#F5F5F0]/90 dark:bg-white/[0.04] text-neutral-700 dark:text-white/75 border border-black/10 dark:border-white/[0.07] normal-case"
+                                    >
+                                      {tool}
+                                    </span>
+                                  ))}
+                                </div>
+
+                                <Link
+                                  href={track.href}
+                                  className="normal-case w-full inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#6324FC] text-white hover:bg-[#521bd6] font-heading text-xs font-semibold uppercase tracking-[0.14em] shadow-md shadow-[#6324FC]/20 transition-all"
+                                >
+                                  <span>Explore Track Details</span>
+                                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                                </Link>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right 7 Columns (Desktop Only): Integrated Spec Panel */}
+              <div
+                id="seo-track-panel"
+                role="tabpanel"
+                aria-labelledby={`seo-track-tab-${selectedTrack.id}`}
+                className="hidden lg:flex lg:col-span-7"
+              >
+                <CardSpotlight
+                  color={selectedTrack.accent}
+                  elevation="none"
+                  showBrackets={false}
+                  className="w-full p-6 sm:p-8 lg:p-10 bg-white dark:bg-[#0B0B11] flex flex-col justify-between"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={selectedTrack.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex flex-col h-full justify-between space-y-7"
+                    >
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: `${selectedTrack.accent}18`,
+                              border: `1px solid ${selectedTrack.accent}40`,
+                            }}
+                          >
+                            <SelectedTrackIcon
+                              aria-hidden="true"
+                              className="w-6 h-6 text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)]"
+                              style={
+                                {
+                                  "--tr-light": selectedTrack.lightAccent,
+                                  "--tr-dark": selectedTrack.accent,
+                                } as CSSProperties
+                              }
+                            />
+                          </div>
+                          <div>
+                            <div
+                              className="font-mono text-[11px] uppercase tracking-[0.22em] font-bold text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)]"
+                              style={
+                                {
+                                  "--tr-light": selectedTrack.lightAccent,
+                                  "--tr-dark": selectedTrack.accent,
+                                } as CSSProperties
+                              }
+                            >
+                              TRACK {selectedTrack.num} {"//"} {selectedTrack.tag}
+                            </div>
+                            <h3 className="font-heading normal-case text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white leading-tight mt-0.5">
+                              {selectedTrack.title}
+                            </h3>
+                          </div>
+                        </div>
+
+                        {/* 3-KPI Strip */}
+                        <div className="grid grid-cols-3 gap-3">
+                          {selectedTrack.kpis.map((kpi) => (
+                            <div
+                              key={kpi.label}
+                              className="rounded-2xl bg-[#F5F5F0]/80 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08] p-3.5 sm:p-4"
+                            >
+                              <div
+                                className="font-heading normal-case text-lg sm:text-2xl font-bold text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)] leading-none"
+                                style={
+                                  {
+                                    "--tr-light": selectedTrack.lightAccent,
+                                    "--tr-dark": selectedTrack.accent,
+                                  } as CSSProperties
+                                }
+                              >
+                                {kpi.value}
+                              </div>
+                              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500 dark:text-white/50 mt-1.5">
+                                {kpi.label}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <p className="font-sans font-normal dark:font-light text-sm sm:text-base text-neutral-700 dark:text-white/75 leading-relaxed">
+                          {selectedTrack.summary}
+                        </p>
+
+                        {/* 2x2 Deliverables Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {selectedTrack.deliverables.map((item) => (
+                            <div
+                              key={item}
+                              className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#F5F5F0]/70 dark:bg-white/[0.025] border border-black/[0.07] dark:border-white/[0.07]"
+                            >
+                              <CheckCircle2
+                                aria-hidden="true"
+                                className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)]"
+                                style={
+                                  {
+                                    "--tr-light": selectedTrack.lightAccent,
+                                    "--tr-dark": selectedTrack.accent,
+                                  } as CSSProperties
+                                }
+                              />
+                              <span className="font-sans text-xs sm:text-[13px] text-neutral-800 dark:text-white/85 leading-snug">
+                                {item}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Tool Chips + Deep Spec Link */}
+                      <div className="pt-6 border-t border-black/10 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-wrap gap-2">
+                          {selectedTrack.stack.map((tool) => (
+                            <span
+                              key={tool}
+                              className="px-3 py-1 rounded-full bg-[#F5F5F0]/90 dark:bg-white/[0.05] border border-black/10 dark:border-white/10 font-mono text-[11px] text-neutral-700 dark:text-white/75 normal-case"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+
+                        <Link
+                          href={selectedTrack.href}
+                          className="normal-case inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#6324FC] hover:bg-[#521bd6] text-white font-heading text-xs font-semibold uppercase tracking-[0.14em] transition-colors shadow-md shadow-[#6324FC]/25"
+                        >
+                          <span>Explore Track Details</span>
+                          <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </CardSpotlight>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            3. HOMEPAGE-STYLE SEARCH BENCHMARK STUDIO
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-studio-heading"
+          className="relative w-full py-20 md:py-28 bg-white/60 dark:bg-[#08080C] border-b border-black/10 dark:border-white/[0.06] overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[520px] bg-[radial-gradient(circle,rgba(0,229,255,0.08)_0%,transparent_70%)]"
+          />
+
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="text-center max-w-3xl mx-auto mb-10 md:mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[#087889] dark:text-[#00E5FF] text-xs sm:text-[13px] font-mono font-semibold tracking-widest uppercase mb-5">
+                <Activity aria-hidden="true" className="w-3.5 h-3.5" />
+                <span>SEARCH PERFORMANCE BENCHMARK</span>
+              </div>
+              <h2
+                id="seo-studio-heading"
+                className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.9] tracking-tighter uppercase text-neutral-900 dark:text-white mb-4"
+              >
+                ORGANIC{" "}
+                <span className="italic text-[#6324FC]">GROWTH</span>{" "}
+                <span className="stroke-text opacity-95">STUDIO.</span>
+              </h2>
+              <p className="font-sans font-normal dark:font-light text-neutral-700 dark:text-white/70 text-sm sm:text-lg leading-relaxed">
+                Hover between search disciplines and site scales to compare how
+                engineering-led SEO performs against outdated monthly retainers.
+              </p>
+            </div>
+
+            {/* Spinning Conic-Gradient Pill Switcher (2x2 Grid on Mobile, Pill Row on Desktop) */}
+            <div className="w-full flex justify-center mb-10 md:mb-16">
+              <div className="relative p-[1.5px] rounded-2xl sm:rounded-full overflow-hidden w-full max-w-md sm:max-w-full sm:w-auto inline-flex items-center justify-center isolate shadow-lg shadow-[#6324FC]/10">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-2xl sm:rounded-full"
+                >
+                  <div className="w-[160%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] motion-safe:animate-[spin_7s_linear_infinite] rounded-full" />
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Compare SEO postures"
+                  className="relative w-full sm:w-auto p-1.5 bg-white/95 dark:bg-[#0A0A10]/95 backdrop-blur-xl rounded-2xl sm:rounded-full grid grid-cols-2 sm:flex sm:flex-nowrap items-center justify-center gap-1.5 sm:gap-1 z-10"
+                >
+                  {(Object.keys(SEARCH_PLAYBOOKS) as SearchTrackKey[]).map((key) => {
+                    const pb = SEARCH_PLAYBOOKS[key];
+                    const PbIcon = pb.icon;
+                    const isSelected = activePlaybook === key;
+                    const isLegacyKey = key === "legacy";
+
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        id={`seo-pb-tab-${key}`}
+                        aria-selected={isSelected}
+                        aria-controls="seo-pb-panel"
+                        onClick={() => setActivePlaybook(key)}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === "mouse") setActivePlaybook(key);
                         }}
+                        className={`normal-case relative z-20 min-h-11 py-2.5 sm:py-3 px-3 sm:px-6 rounded-xl sm:rounded-full font-heading text-xs sm:text-sm tracking-wide sm:tracking-wider font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF] ${
+                          isSelected
+                            ? isLegacyKey
+                              ? "bg-rose-600 text-white shadow-md shadow-rose-600/25"
+                              : "bg-[#6324FC] text-white shadow-md shadow-[#6324FC]/30"
+                            : "bg-black/[0.025] sm:bg-transparent dark:bg-white/[0.03] sm:dark:bg-transparent text-neutral-700 dark:text-white/65 hover:text-neutral-900 dark:hover:text-white"
+                        }`}
                       >
-                        {sub.badge}
+                        <span
+                          className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                          style={isSelected ? { color: "#ffffff" } : undefined}
+                        >
+                          <PbIcon
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
+                            style={
+                              isSelected
+                                ? { color: "#ffffff", stroke: "#ffffff" }
+                                : undefined
+                            }
+                          />
+                          <span>{pb.shortLabel}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* 2-Column Cinematic Split (Mobile: Telemetry Card FIRST) */}
+            <div
+              id="seo-pb-panel"
+              role="tabpanel"
+              aria-labelledby={`seo-pb-tab-${activePlaybook}`}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+            >
+              <div className="order-2 lg:order-1 lg:col-span-6 space-y-7">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={selectedPlaybook.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-8 h-[1.5px] bg-[var(--sb-bar-light)] dark:bg-[var(--sb-bar-dark)]"
+                        style={
+                          {
+                            "--sb-bar-light": selectedPlaybook.lightAccent,
+                            "--sb-bar-dark": selectedPlaybook.accent,
+                          } as CSSProperties
+                        }
+                      />
+                      <span
+                        className="font-mono text-xs tracking-[0.25em] uppercase font-bold text-[color:var(--sb-light)] dark:text-[color:var(--sb-dark)]"
+                        style={
+                          {
+                            "--sb-light": selectedPlaybook.lightAccent,
+                            "--sb-dark": selectedPlaybook.accent,
+                          } as CSSProperties
+                        }
+                      >
+                        {selectedPlaybook.eyebrow}
                       </span>
                     </div>
 
-                    <h3 className="font-heading text-2xl sm:text-3xl mb-2 text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors duration-300">
-                      {sub.title}
+                    <h3 className="font-heading normal-case text-3xl sm:text-5xl leading-[0.96] tracking-tight text-neutral-900 dark:text-white">
+                      {selectedPlaybook.title}
                     </h3>
-                    <p
-                      className="font-heading text-[14px] tracking-wider uppercase mb-5 font-semibold"
-                      style={{ color: sub.accent }}
-                    >
-                      {sub.tagline}
+
+                    <p className="font-sans font-normal dark:font-light text-base sm:text-lg text-neutral-600 dark:text-white/70 leading-relaxed border-l-2 border-[#6324FC]/45 pl-5">
+                      {selectedPlaybook.summary}
                     </p>
+                  </motion.div>
+                </AnimatePresence>
 
-                    <p className="font-sans text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">
-                      {sub.description}
-                    </p>
-
-                    {/* Highlights */}
-                    <div className="space-y-2.5 mb-8 border-t border-black/5 dark:border-white/5 pt-5">
-                      {sub.highlights.map((h, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-[14px] text-neutral-700 dark:text-neutral-300">
-                          <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: sub.accent }} />
-                          <span>{h}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Tech Pills */}
-                    <div className="flex flex-wrap gap-1.5 mb-8">
-                      {sub.techPills.map((pill, j) => (
-                        <span
-                          key={j}
-                          className="px-2.5 py-1 text-[12px] font-heading tracking-wider rounded-md bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-neutral-300 border border-black/5 dark:border-white/5"
-                        >
-                          {pill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Deep Route Link */}
-                  <Link
-                    href={sub.slug}
-                    className="w-full py-4 px-6 rounded-2xl flex items-center justify-between transition-all duration-300 font-heading text-[14px] tracking-wider uppercase font-bold text-neutral-900 dark:text-white border border-black/10 dark:border-white/10 hover:border-transparent group/btn relative overflow-hidden"
-                    style={{
-                      background: `linear-gradient(to right, ${sub.accent}12, transparent)`,
-                    }}
-                  >
-                    <span className="flex items-center gap-2">
-                      EXPLORE {sub.title.split(" ")[0]} DEEP CAPABILITY
+                {/* Market Scale Selector (Desktop — embedded inside Telemetry Card on mobile) */}
+                <div className="hidden lg:block">
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/50 mb-3">
+                    <span>SITE FOOTPRINT</span>
+                    <span className="text-[#5220C6] dark:text-[#A78BFA]">
+                      {selectedScale.caption}
                     </span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-300 motion-safe:group-hover/btn:translate-x-1" style={{ color: sub.accent }} />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 4. INTERACTIVE ORGANIC GROWTH & SEARCH VISIBILITY ENGINE   */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/50 dark:bg-[#08080c]/50">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FFA3]/10 border border-[#00FFA3]/30 text-emerald-600 dark:text-[#00FFA3] text-[14px] font-heading tracking-widest uppercase mb-4">
-              <Activity className="w-3.5 h-3.5" />
-              <span>ORGANIC REVENUE TELEMETRY</span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight mb-6">
-              ORGANIC VISIBILITY & SERP REVENUE SIMULATOR
-            </h2>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 text-base sm:text-lg leading-relaxed">
-              Model your prospective Page 1 keyword capture, monthly organic traffic flow, and equivalent
-              Google Ads spend replacement across different industry models.
-            </p>
-          </div>
-
-          {/* Simulator Cockpit */}
-          <div className="rounded-3xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 p-6 sm:p-10 shadow-2xl overflow-hidden">
-            {/* 1. Strategy Presets */}
-            <div className="mb-8">
-              <div className="text-xs font-heading tracking-widest text-neutral-600 dark:text-neutral-400 uppercase mb-3 flex items-center justify-between">
-                <span>SELECT SEARCH ENVIRONMENT & STRATEGY</span>
-                <span className="text-[#6324FC] font-semibold">{selectedPreset.badge}</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {(Object.keys(SEO_PRESETS) as SeoStrategyType[]).map((key) => {
-                  const preset = SEO_PRESETS[key];
-                  const isSelected = activePreset === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => setActivePreset(key)}
-                      className={`p-4 rounded-2xl border text-left transition-all duration-300 flex flex-col justify-between ${isSelected
-                        ? "bg-neutral-100 dark:bg-white/10 shadow-md scale-[1.02]"
-                        : "bg-white dark:bg-white/[0.02] border-black/10 dark:border-white/5 hover:border-black/25 dark:hover:border-white/20"
-                        }`}
-                      style={{
-                        borderColor: isSelected ? preset.accent : undefined,
-                      }}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: preset.accent }}
-                        />
-                        <span className="text-[10px] font-heading tracking-wider uppercase opacity-70">
-                          {key === "UNOPTIMIZED_LEGACY" ? "WARNING" : "PAGE 1"}
-                        </span>
-                      </div>
-                      <div className="font-heading text-sm font-bold text-neutral-900 dark:text-white">
-                        {preset.name}
-                      </div>
-                      <div className="text-[11px] text-neutral-600 dark:text-neutral-400 line-clamp-1 mt-1 font-sans">
-                        {preset.market}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. Target Keyword Monthly Search Volume Slider */}
-            <div className="p-6 rounded-2xl bg-neutral-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/5 mb-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#6324FC]" />
-                  <label htmlFor="seo-volume-slider" className="font-heading text-[14px] tracking-wider uppercase text-neutral-800 dark:text-neutral-200 cursor-pointer">
-                    MONTHLY TARGET KEYWORD SEARCH VOLUME:
-                  </label>
-                </div>
-                <div className="font-heading text-lg font-bold text-[#6324FC]">
-                  {targetSearchVolume.toLocaleString()} QUERIES / MO
-                </div>
-              </div>
-              <input
-                id="seo-volume-slider"
-                type="range"
-                min="10000"
-                max="300000"
-                step="5000"
-                value={targetSearchVolume}
-                onChange={(e) => setTargetSearchVolume(Number(e.target.value))}
-                aria-label="Monthly target keyword search volume"
-                aria-valuenow={targetSearchVolume}
-                aria-valuemin={10000}
-                aria-valuemax={300000}
-                aria-valuetext={`${targetSearchVolume.toLocaleString()} queries per month`}
-                className="w-full h-2 bg-neutral-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#6324FC]"
-              />
-              <div className="flex justify-between text-[12px] text-neutral-600 dark:text-neutral-400 font-heading mt-2">
-                <span>10K (Focused Niche)</span>
-                <span>65K (Growing Vertical)</span>
-                <span>300K+ (Enterprise Scale)</span>
-              </div>
-            </div>
-
-            {/* 3. Live Projected Telemetry Grid */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              {/* Top 3 Positions */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>PAGE 1 TOP-3 KEYWORDS</span>
-                  <Target className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div
-                  className="font-heading text-3xl font-bold"
-                  style={{
-                    color: dynamicTelemetry.top3Count > 10 ? "#00FFA3" : "#FF2D55",
-                  }}
-                >
-                  {dynamicTelemetry.top3Count} Positions
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  {dynamicTelemetry.top3Count > 10 ? "🏆 High-Intent Commercial Terms" : "⚠️ Invisible on Google"}
-                </div>
-              </div>
-
-              {/* Monthly Organic Clicks */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>MONTHLY ORGANIC CLICKS</span>
-                  <TrendingUp className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div
-                  className="font-heading text-3xl font-bold"
-                  style={{
-                    color: dynamicTelemetry.clicks > 1000 ? "#00E5FF" : "#FF2D55",
-                  }}
-                >
-                  {dynamicTelemetry.clicks.toLocaleString()}
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  {dynamicTelemetry.clicks > 1000 ? "✓ 100% Free Organic Visitors" : "❌ Zero Lead Flow"}
-                </div>
-              </div>
-
-              {/* PPC Value Replaced */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>EQUIVALENT GOOGLE ADS VALUE</span>
-                  <Zap className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div className="font-heading text-3xl font-bold text-[#6324FC]">
-                  ${dynamicTelemetry.ppcSavings.toLocaleString()}/mo
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  Saved vs paying Google AdWords CPC
-                </div>
-              </div>
-
-              {/* Crawl Health Score */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>CRAWL & INDEX HEALTH</span>
-                  <Activity className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div
-                  className="font-heading text-3xl font-bold"
-                  style={{
-                    color: dynamicTelemetry.crawlRate > 90 ? "#00FFA3" : "#FF2D55",
-                  }}
-                >
-                  {dynamicTelemetry.crawlRate}%
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  {dynamicTelemetry.crawlRate > 90 ? "🟢 Googlebot Fully Accelerated" : "🔴 Crawl Budget Wasted"}
-                </div>
-              </div>
-            </div>
-
-            {/* 4. Live Interactive Google SERP Snippet Preview */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-neutral-50 dark:bg-black/40 border border-black/5 dark:border-white/5">
-              <div className="flex items-center justify-between mb-5 pb-3 border-b border-black/5 dark:border-white/5">
-                <div className="flex items-center gap-2 text-[14px] font-heading tracking-widest text-neutral-600 dark:text-neutral-400 uppercase">
-                  <Search className="w-4 h-4 text-[#6324FC]" />
-                  <span>LIVE GOOGLE SEARCH RESULT SNIPPET (SERP PREVIEW)</span>
-                </div>
-                <span className="text-[10px] font-heading px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-                  ★ RANK #1 POSITION
-                </span>
-              </div>
-
-              <div className="max-w-3xl space-y-2 font-sans">
-                {/* SERP URL & Breadcrumb */}
-                <div className="flex items-center gap-2 text-[14px] text-neutral-600 dark:text-neutral-400">
-                  <div className="w-5 h-5 rounded-full bg-neutral-200 dark:bg-white/10 flex items-center justify-center text-[12px] font-bold">
-                    G
                   </div>
-                  <span className="line-clamp-1">{selectedPreset.serpSnippet.breadcrumb}</span>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {MARKET_SCALES.map((scale, idx) => {
+                      const active = idx === marketScaleIdx;
+                      return (
+                        <button
+                          key={scale.id}
+                          type="button"
+                          onPointerEnter={(e) => {
+                            if (e.pointerType === "mouse") setMarketScaleIdx(idx);
+                          }}
+                          onClick={() => setMarketScaleIdx(idx)}
+                          className={`normal-case rounded-2xl p-3.5 text-left border transition-all duration-300 cursor-pointer touch-manipulation ${
+                            active
+                              ? "bg-[#6324FC] border-[#6324FC] text-white shadow-md shadow-[#6324FC]/25"
+                              : "bg-white dark:bg-white/[0.03] border-black/10 dark:border-white/[0.08] text-neutral-800 dark:text-white/80 hover:border-[#6324FC]/45"
+                          }`}
+                        >
+                          <div
+                            className="font-heading text-sm font-bold leading-tight"
+                            style={active ? { color: "#ffffff" } : undefined}
+                          >
+                            {scale.label}
+                          </div>
+                          <div
+                            className={`font-mono text-[10px] uppercase tracking-wider mt-1 ${
+                              active ? "text-white/85" : "text-neutral-500 dark:text-white/45"
+                            }`}
+                            style={active ? { color: "rgba(255,255,255,0.85)" } : undefined}
+                          >
+                            {scale.caption}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {/* SERP Title */}
-                <h4 className="text-lg sm:text-xl font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
-                  {selectedPreset.serpSnippet.title}
-                </h4>
-
-                {/* SERP Star Rating & Reviews */}
-                <div className="flex items-center gap-2 text-[14px] text-amber-500">
-                  <div className="flex">
-                    {[...Array(5)].map((_, idx) => (
-                      <Star key={idx} className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                {/* 4-Node Search Pipeline Flow */}
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/50 mb-3">
+                    EXECUTION PIPELINE
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {selectedPlaybook.flow.map((node, nodeIdx) => (
+                      <div
+                        key={node.step}
+                        className="relative p-3.5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] flex flex-col justify-between transition-all duration-300 hover:border-[#6324FC]/45 hover:shadow-md motion-safe:hover:-translate-y-1"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span
+                            className="w-2 h-2 rounded-full bg-[var(--sf-light)] dark:bg-[var(--sf-dark)]"
+                            style={
+                              {
+                                "--sf-light": selectedPlaybook.lightAccent,
+                                "--sf-dark": selectedPlaybook.accent,
+                              } as CSSProperties
+                            }
+                          />
+                          <span className="font-mono text-[10px] text-neutral-400 dark:text-white/35">
+                            {node.step}
+                          </span>
+                        </div>
+                        <div className="font-mono text-[10px] uppercase tracking-wider font-bold text-neutral-500 dark:text-white/50">
+                          {node.label}
+                        </div>
+                        <div className="font-sans text-xs font-semibold text-neutral-900 dark:text-white leading-snug mt-0.5">
+                          {node.value}
+                        </div>
+                        {nodeIdx < 3 && (
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="hidden sm:block w-3.5 h-3.5 text-neutral-400 dark:text-white/30 absolute -right-3 top-1/2 -translate-y-1/2 z-10"
+                          />
+                        )}
+                      </div>
                     ))}
                   </div>
-                  <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                    Rating: {selectedPreset.serpSnippet.rating}
-                  </span>
-                  <span className="text-neutral-500 dark:text-neutral-400">
-                    · {selectedPreset.serpSnippet.reviewCount}
-                  </span>
-                </div>
-
-                {/* SERP Meta Description */}
-                <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                  {selectedPreset.serpSnippet.description}
-                </p>
-
-                {/* SERP Sitelinks */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
-                  {selectedPreset.serpSnippet.sitelinks.map((link, lIdx) => (
-                    <div
-                      key={lIdx}
-                      className="p-2 rounded-lg bg-white dark:bg-white/5 border border-black/5 dark:border-white/5 text-[14px] text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer"
-                    >
-                      {link}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Rich FAQ Accordion in SERP */}
-                <div className="mt-3 pt-3 border-t border-black/5 dark:border-white/5 text-xs">
-                  <div className="font-semibold text-neutral-800 dark:text-neutral-200 mb-1">
-                    Q: {selectedPreset.serpSnippet.faqQuestion}
-                  </div>
-                  <div className="text-neutral-600 dark:text-neutral-400">
-                    A: {selectedPreset.serpSnippet.faqAnswer}
-                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ========================================================= */}
-      {/* 5. 4-STAGE ALGORITHMIC SEO PROTOCOL TABS                  */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="mb-16">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-[2px] bg-[#6324FC]" />
-              <span className="font-heading text-[14px] tracking-[0.3em] text-[#6324FC] uppercase">
-                ALGORITHMIC PROTOCOL
-              </span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.9] tracking-tight">
-              HOW WE DOMINATE GOOGLE ALGORITHMS
-            </h2>
-          </div>
+              {/* Right 6 Columns (Desktop) / First (Mobile): 3D-Tilt Telemetry Card */}
+              <div className="order-1 lg:order-2 lg:col-span-6 relative group/card perspective-[1000px]">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-6 rounded-[2.5rem] opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 bg-[radial-gradient(ellipse_at_center,rgba(99,36,252,0.22)_0%,rgba(0,229,255,0.14)_45%,transparent_75%)]"
+                />
 
-          {/* Tabs */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
-            {protocolStages.map((stage, idx) => {
-              const isSelected = activeProtocolTab === idx;
-              return (
-                <button
-                  key={idx}
-                  onClick={() => setActiveProtocolTab(idx)}
-                  className={`p-5 rounded-2xl text-left border transition-all duration-300 flex flex-col justify-between ${isSelected
-                    ? "bg-white dark:bg-[#101018] shadow-lg border-[#6324FC] scale-[1.02]"
-                    : "bg-white/60 dark:bg-white/[0.02] border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/20"
-                    }`}
+                <motion.div
+                  onMouseMove={handleCardMouseMove}
+                  onMouseLeave={handleCardMouseLeave}
+                  style={{
+                    rotateX: cardRotateX,
+                    rotateY: cardRotateY,
+                    transformStyle: "preserve-3d",
+                  }}
                 >
-                  <span
-                    className="font-heading text-[14px] font-bold mb-2 tracking-widest"
-                    style={{ color: isSelected ? stage.color : undefined }}
+                  <CardSpotlight
+                    color={selectedPlaybook.accent}
+                    elevation="none"
+                    className="rounded-[1.75rem] lg:rounded-[2rem] bg-white dark:bg-[#0D0D14] border border-black/10 dark:border-white/10 p-5 sm:p-7 lg:p-10 shadow-xl dark:shadow-2xl overflow-hidden transition-colors duration-500 group-hover/card:border-[#6324FC]/35 dark:group-hover/card:border-white/20"
                   >
-                    STAGE {stage.id}
-                  </span>
-                  <span className="font-heading text-base font-bold text-neutral-900 dark:text-white line-clamp-1">
-                    {stage.title}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Tab Card */}
-          <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 shadow-xl relative overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8">
-                <div
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-heading tracking-widest uppercase mb-4"
-                  style={{
-                    backgroundColor: `${protocolStages[activeProtocolTab].color}15`,
-                    color: protocolStages[activeProtocolTab].color,
-                    border: `1px solid ${protocolStages[activeProtocolTab].color}30`,
-                  }}
-                >
-                  STAGE {protocolStages[activeProtocolTab].id} {"//"} EXECUTION PROTOCOL
-                </div>
-                <h3 className="font-heading text-3xl sm:text-4xl text-neutral-900 dark:text-white mb-2">
-                  {protocolStages[activeProtocolTab].title}
-                </h3>
-                <p className="font-heading text-sm text-[#6324FC] tracking-wider uppercase mb-6 font-semibold">
-                  {protocolStages[activeProtocolTab].subtitle}
-                </p>
-                <p className="font-sans text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed mb-8">
-                  {protocolStages[activeProtocolTab].description}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {protocolStages[activeProtocolTab].deliverables.map((del, dIdx) => (
                     <div
-                      key={dIdx}
-                      className="p-3.5 rounded-xl bg-neutral-50 dark:bg-white/5 border border-black/5 dark:border-white/5 flex items-center gap-3 text-sm text-neutral-800 dark:text-neutral-200"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#00FFA3] flex-shrink-0" />
-                      <span>{del}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#6324FC]/60 dark:via-[#00E5FF]/60 to-transparent -translate-x-full group-hover/card:translate-x-full transition-transform duration-1000 ease-out z-20"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(99,36,252,0.18)_0%,transparent_70%)]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(0,229,255,0.14)_0%,transparent_70%)]"
+                    />
 
-              <div className="lg:col-span-4 flex flex-col items-center justify-center p-8 rounded-2xl bg-neutral-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/5 text-center">
-                <div
-                  className="w-20 h-20 rounded-3xl flex items-center justify-center mb-6 shadow-lg"
-                  style={{
-                    backgroundColor: `${protocolStages[activeProtocolTab].color}20`,
-                    border: `1px solid ${protocolStages[activeProtocolTab].color}40`,
-                  }}
-                >
-                  {activeProtocolTab === 0 && <Binary className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                  {activeProtocolTab === 1 && <Target className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                  {activeProtocolTab === 2 && <FileText className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                  {activeProtocolTab === 3 && <ShieldCheck className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                </div>
-                <div className="font-heading text-xl font-bold text-neutral-900 dark:text-white mb-2">
-                  100% White-Hat Immunity
-                </div>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
-                  Every technical fix and digital PR link is engineered to thrive through Google Core Updates without penalty.
-                </p>
+                    <div className="relative z-10" style={{ transform: "translateZ(24px)" }}>
+                      {/* Mobile Compact Active Mode Header */}
+                      <div className="lg:hidden flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-black/[0.08] dark:border-white/[0.08]">
+                        <div className="min-w-0">
+                          <div className="font-mono text-[10px] tracking-[0.2em] uppercase font-bold text-[#5220C6] dark:text-[#A78BFA] truncate">
+                            {selectedPlaybook.eyebrow}
+                          </div>
+                          <div className="font-heading text-lg font-bold text-neutral-900 dark:text-white leading-tight truncate">
+                            {selectedPlaybook.title}
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#6324FC]/10 text-[#5220C6] dark:text-[#A78BFA] tabular-nums">
+                          {selectedScale.label}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 lg:gap-6 pb-4 lg:pb-7 mb-4 lg:mb-7 border-b border-black/10 dark:border-white/[0.08]">
+                        <div>
+                          <div className="font-heading normal-case text-4xl sm:text-5xl font-bold tracking-tighter text-neutral-900 dark:text-white tabular-nums leading-none">
+                            {selectedPlaybook.baseVisibility}
+                          </div>
+                          <div className="font-mono text-[11px] sm:text-xs tracking-[0.2em] uppercase font-bold text-[#6324FC] dark:text-[#00E5FF] mt-2">
+                            {selectedPlaybook.baseVisibilityLabel}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-heading normal-case text-4xl sm:text-5xl font-bold tracking-tighter text-neutral-900 dark:text-white tabular-nums leading-none">
+                            {adjustedCrawlScore}
+                            <span className="text-xl text-neutral-400 dark:text-white/40">
+                              /100
+                            </span>
+                          </div>
+                          <div className="font-mono text-[11px] sm:text-xs tracking-[0.2em] uppercase font-bold text-[#6324FC] dark:text-[#00E5FF] mt-2">
+                            TECHNICAL HEALTH
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3.5 lg:space-y-5">
+                        {selectedPlaybook.bars.map((bar) => (
+                          <div key={bar.label} className="space-y-2">
+                            <div className="flex items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
+                              <span className="text-neutral-600 dark:text-white/65">
+                                {bar.label}
+                              </span>
+                              <span className="font-bold text-neutral-900 dark:text-white tabular-nums normal-case">
+                                {bar.value}
+                              </span>
+                            </div>
+                            <div className="relative h-2 bg-neutral-200 dark:bg-white/[0.06] rounded-full overflow-hidden">
+                              <motion.div
+                                initial={false}
+                                animate={{ width: `${bar.percent}%` }}
+                                transition={{
+                                  duration: 0.75,
+                                  ease: [0.16, 1, 0.3, 1],
+                                }}
+                                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] shadow-[0_0_14px_rgba(99,36,252,0.45)]"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Mobile Inline Site Footprint Toggle */}
+                      <div className="lg:hidden mt-4 pt-4 border-t border-black/10 dark:border-white/[0.08]">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] font-semibold text-neutral-500 dark:text-white/50">
+                            SITE FOOTPRINT
+                          </span>
+                          <span className="font-mono text-[10px] font-bold text-[#5220C6] dark:text-[#A78BFA] tabular-nums">
+                            {selectedScale.caption}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {MARKET_SCALES.map((scale, idx) => {
+                            const active = idx === marketScaleIdx;
+                            return (
+                              <button
+                                key={`m-${scale.id}`}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setMarketScaleIdx(idx)}
+                                className={`normal-case py-2 px-2 rounded-xl border text-center transition-all duration-200 cursor-pointer touch-manipulation ${
+                                  active
+                                    ? "bg-[#6324FC] border-[#6324FC] shadow-sm"
+                                    : "bg-[#F5F5F0]/80 dark:bg-white/[0.04] border-black/10 dark:border-white/[0.08]"
+                                }`}
+                              >
+                                <span
+                                  className={`block font-heading text-xs font-bold leading-tight ${
+                                    active ? "text-white" : "text-neutral-900 dark:text-white"
+                                  }`}
+                                  style={active ? { color: "#ffffff" } : undefined}
+                                >
+                                  {scale.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 lg:mt-7 pt-4 lg:pt-5 border-t border-black/10 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                        <span className="font-mono text-xs text-neutral-600 dark:text-white/60">
+                          {selectedPlaybook.footerNote}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => openModal(`SEO Audit — ${selectedPlaybook.shortLabel}`)}
+                          className="normal-case shrink-0 inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#5220C6] dark:text-[#A78BFA] hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-colors cursor-pointer"
+                        >
+                          <span>Audit My Site</span>
+                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </CardSpotlight>
+                </motion.div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ========================================================= */}
-      {/* 6. SIDE-BY-SIDE ARCHITECTURE BATTLECARDS                  */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/40 dark:bg-[#07070b]/40">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[14px] font-heading tracking-widest uppercase mb-4">
-              <span>HEAD-TO-HEAD BATTLECARD</span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight mb-6">
-              GENERIC AGENCY SEO VS INJAAZH SEARCH ENGINEERING
-            </h2>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 text-base sm:text-lg">
-              Why high-growth brands abandon checklist SEO agencies and switch to Injaazh for permanent search dominance.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Left: Generic Agency */}
-            <div className="p-8 sm:p-10 rounded-3xl bg-rose-500/[0.03] dark:bg-rose-950/[0.12] border border-rose-500/20 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500">
-                      <ShieldAlert className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white">
-                      Generic Checklist Agency SEO
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-heading tracking-widest px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-500 uppercase font-bold">
-                    HIGH VULNERABILITY
-                  </span>
-                </div>
-
-                <div className="space-y-4 mb-8">
-                  {battlecardComparison.genericAgency.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-300">
-                      <XCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
+        {/* =========================================================
+            4. 4-STAGE SEO EXECUTION LIFECYCLE
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-lifecycle-heading"
+          className="relative w-full py-20 md:py-28 border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] font-mono text-xs uppercase tracking-[0.25em] text-[#5220C6] dark:text-[#A78BFA] font-semibold mb-5">
+                <span>EXECUTION CADENCE // 04 PHASES</span>
               </div>
-
-              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[14px] text-rose-600 dark:text-rose-300 font-heading tracking-wider uppercase font-semibold">
-                Outcome: Wasted retainer budgets, zero attribution to pipeline, and catastrophic algorithm drops.
-              </div>
-            </div>
-
-            {/* Right: Injaazh Search Engineering */}
-            <div className="p-8 sm:p-10 rounded-3xl bg-emerald-500/[0.04] dark:bg-emerald-950/[0.15] border border-emerald-500/30 flex flex-col justify-between shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-[#00FFA3]/10 rounded-full blur-3xl pointer-events-none" />
-
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-500">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white">
-                      Injaazh Algorithmic Search Engineering
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-heading tracking-widest px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-                    PERMANENT EQUITY
-                  </span>
-                </div>
-
-                <div className="space-y-4 mb-8">
-                  {battlecardComparison.injaazhSEO.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-3 text-sm text-neutral-800 dark:text-neutral-100 font-medium">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[14px] text-emerald-700 dark:text-emerald-300 font-heading tracking-wider uppercase font-semibold flex items-center justify-between">
-                <span>Outcome: Locked Page 1 rankings, compounding inbound pipeline, and zero PPC dependency.</span>
-                <Sparkles className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 7. SEARCH INTELLIGENCE TOOLING ECOSYSTEM                  */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-8 h-[2px] bg-[#6324FC]" />
-                <span className="font-heading text-[14px] tracking-[0.3em] text-[#6324FC] uppercase">
-                  SEARCH INTELLIGENCE
-                </span>
-              </div>
-              <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.9] tracking-tight">
-                OUR SEARCH TOOLING STACK
+              <h2
+                id="seo-lifecycle-heading"
+                className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white mb-4"
+              >
+                HOW WE{" "}
+                <span className="italic text-[#6324FC]">BUILD</span>{" "}
+                <span className="stroke-text opacity-95">RANKINGS.</span>
               </h2>
             </div>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 max-w-md text-base leading-relaxed">
-              We leverage enterprise crawling and telemetry software to audit competitors and track algorithm updates in real time.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {seoTools.map((tool, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/40 transition-all duration-300 group motion-safe:hover:-translate-y-1.5 shadow-sm hover:shadow-xl"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: tool.color }}
-                  />
-                  <span className="text-[10px] font-heading tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
-                    {tool.category}
-                  </span>
-                </div>
-                <h4 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white mb-2 group-hover:text-[#6324FC] transition-colors">
-                  {tool.name}
-                </h4>
-                <p className="font-sans text-[14px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  {tool.desc}
-                </p>
+            {/* Mobile & Tablet (< lg): Inline Expandable Accordion Lifecycle */}
+            <div className="lg:hidden space-y-3">
+              {lifecycleStages.map((stage, idx) => {
+                const isSelected = mobileOpenStage === idx;
+                return (
+                  <div
+                    key={stage.id}
+                    className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
+                      isSelected
+                        ? "bg-white dark:bg-[#0D0D14] border-[#6324FC] shadow-lg"
+                        : "bg-white/85 dark:bg-white/[0.02] border-black/10 dark:border-white/[0.08]"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isSelected}
+                      onClick={() => handleStageSelect(idx)}
+                      className="normal-case w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer touch-manipulation"
+                    >
+                      <div className="min-w-0">
+                        <span
+                          className="block font-mono text-[11px] font-bold mb-1 tracking-[0.2em] uppercase text-[color:var(--m-lc-light)] dark:text-[color:var(--m-lc-dark)]"
+                          style={
+                            {
+                              "--m-lc-light": isSelected ? stage.lightAccent : "#6B7280",
+                              "--m-lc-dark": isSelected ? stage.accent : "rgba(255,255,255,0.5)",
+                            } as CSSProperties
+                          }
+                        >
+                          {stage.step} {"//"} {stage.duration}
+                        </span>
+                        <span className="block font-heading text-lg font-bold text-neutral-900 dark:text-white leading-snug">
+                          {stage.title}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`w-5 h-5 shrink-0 text-neutral-500 dark:text-white/55 transition-transform duration-300 ${
+                          isSelected ? "rotate-180 text-[#6324FC] dark:text-[#A78BFA]" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.div
+                          key={`mobile-stage-${stage.id}`}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 pb-5 pt-2 border-t border-black/[0.06] dark:border-white/[0.07] space-y-4">
+                            <p className="font-sans text-sm text-neutral-600 dark:text-white/75 leading-relaxed">
+                              {stage.summary}
+                            </p>
+                            <div className="space-y-2">
+                              {stage.outputs.map((out) => (
+                                <div
+                                  key={out}
+                                  className="p-3 rounded-xl bg-[#F5F5F0]/80 dark:bg-white/[0.04] border border-black/5 dark:border-white/[0.07] flex items-start gap-2.5 text-xs sm:text-sm text-neutral-800 dark:text-white/85"
+                                >
+                                  <CheckCircle2
+                                    aria-hidden="true"
+                                    className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--m-out-light)] dark:text-[color:var(--m-out-dark)]"
+                                    style={
+                                      {
+                                        "--m-out-light": stage.lightAccent,
+                                        "--m-out-dark": stage.accent,
+                                      } as CSSProperties
+                                    }
+                                  />
+                                  <span>{out}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop (lg+): 4-Column Tab Bar */}
+            <div className="hidden lg:grid lg:grid-cols-4 gap-3 mb-8">
+              {lifecycleStages.map((stage, idx) => {
+                const isSelected = idx === activeStageIdx;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") setActiveStageIdx(idx);
+                    }}
+                    onClick={() => setActiveStageIdx(idx)}
+                    className={`normal-case text-left rounded-2xl p-4 sm:p-5 border transition-all duration-300 cursor-pointer ${
+                      isSelected
+                        ? "bg-white dark:bg-[#111119] border-[#6324FC]/50 dark:border-[#00E5FF]/50 shadow-lg"
+                        : "bg-white/60 dark:bg-white/[0.02] border-black/10 dark:border-white/[0.07] hover:bg-white dark:hover:bg-white/[0.04]"
+                    }`}
+                  >
+                    <div
+                      className="font-mono text-[11px] uppercase tracking-[0.2em] font-bold text-[color:var(--lc-light)] dark:text-[color:var(--lc-dark)] mb-1"
+                      style={
+                        {
+                          "--lc-light": stage.lightAccent,
+                          "--lc-dark": stage.accent,
+                        } as CSSProperties
+                      }
+                    >
+                      {stage.step} {"//"} {stage.duration}
+                    </div>
+                    <div className="font-heading text-base sm:text-lg font-bold text-neutral-900 dark:text-white leading-snug">
+                      {stage.title}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop (lg+): Active Stage Panel */}
+            <CardSpotlight
+              color={selectedStage.accent}
+              elevation="none"
+              className="hidden lg:block rounded-3xl bg-white dark:bg-[#0B0B11] border border-black/10 dark:border-white/[0.09] p-7 sm:p-10 shadow-lg dark:shadow-2xl"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={selectedStage.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24 }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                >
+                  <div className="lg:col-span-7 space-y-4">
+                    <div
+                      className="font-mono text-xs uppercase tracking-[0.24em] font-bold text-[color:var(--st-light)] dark:text-[color:var(--st-dark)]"
+                      style={
+                        {
+                          "--st-light": selectedStage.lightAccent,
+                          "--st-dark": selectedStage.accent,
+                        } as CSSProperties
+                      }
+                    >
+                      STAGE {selectedStage.step} {"//"} {selectedStage.duration}
+                    </div>
+                    <h3 className="font-heading normal-case text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white">
+                      {selectedStage.title}
+                    </h3>
+                    <p className="font-sans font-normal dark:font-light text-base sm:text-lg text-neutral-600 dark:text-white/70 leading-relaxed">
+                      {selectedStage.summary}
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-5 space-y-3">
+                    <div className="font-mono text-[11px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/45">
+                      CONCRETE DELIVERABLES
+                    </div>
+                    {selectedStage.outputs.map((out) => (
+                      <div
+                        key={out}
+                        className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F5F5F0]/80 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08]"
+                      >
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--st-light)] dark:text-[color:var(--st-dark)]"
+                          style={
+                            {
+                              "--st-light": selectedStage.lightAccent,
+                              "--st-dark": selectedStage.accent,
+                            } as CSSProperties
+                          }
+                        />
+                        <span className="font-sans text-sm text-neutral-800 dark:text-white/85">
+                          {out}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </CardSpotlight>
+          </div>
+        </section>
+
+        {/* =========================================================
+            5. COMPARISON BATTLECARDS: GENERIC SEO VS. TECHNICAL SEO
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-compare-heading"
+          className="relative w-full py-20 md:py-28 bg-[#EEECEA]/70 dark:bg-[#050507] border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-400 text-xs sm:text-[13px] font-mono font-semibold tracking-widest uppercase mb-5">
+                <span>THE DIFFERENCE IN EXECUTION</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <h2
+                id="seo-compare-heading"
+                className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.9] tracking-tighter uppercase text-neutral-900 dark:text-white mb-4"
+              >
+                GENERIC SEO{" "}
+                <span className="italic text-[#6324FC]">VS</span>{" "}
+                <span className="stroke-text opacity-95">ENGINEERING SEO.</span>
+              </h2>
+              <p className="font-sans font-normal dark:font-light text-neutral-700 dark:text-white/70 text-sm sm:text-lg leading-relaxed">
+                Most companies burn 6 to 12 months on monthly PDF reports before
+                realizing nothing in their codebase or conversion funnel ever
+                changed.
+              </p>
+            </div>
 
-      {/* ========================================================= */}
-      {/* 8. FAQ ACCORDION                                          */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/50 dark:bg-[#08080c]/50">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <ServiceFaq
-            idPrefix="seo-faq"
-            title="Frequently Asked"
-            accent="Questions"
-            description="Clear, transparent answers about our enterprise search strategies, timelines, and guarantees."
-            items={faqs}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+              <CardSpotlight
+                color="#F43F5E"
+                elevation="lift"
+                className="p-7 sm:p-10 rounded-3xl bg-white dark:bg-[#120A0D] border border-rose-500/25 flex flex-col justify-between shadow-md dark:shadow-xl"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-rose-500/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20"
+                />
+                <div className="relative z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400">
+                        <ShieldAlert aria-hidden="true" className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-heading normal-case text-2xl font-bold text-neutral-900 dark:text-white">
+                        Generic Retainer SEO
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-400 uppercase font-bold">
+                      VANITY TRAFFIC
+                    </span>
+                  </div>
+                  <div className="space-y-3.5 mb-8">
+                    {seoComparison.generic.map((point) => (
+                      <div
+                        key={point}
+                        className="flex items-start gap-3 text-sm sm:text-[15px] text-neutral-700 dark:text-white/75"
+                      >
+                        <XCircle
+                          aria-hidden="true"
+                          className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
+                        />
+                        <span className="leading-relaxed">{point}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative z-10 p-4 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs sm:text-[13px] text-rose-700 dark:text-rose-300 font-mono font-semibold">
+                  Traffic graphs look busy while qualified inbound demos stay
+                  flat.
+                </div>
+              </CardSpotlight>
+
+              <CardSpotlight
+                color="#00E5FF"
+                elevation="lift"
+                className="p-7 sm:p-10 rounded-3xl bg-white dark:bg-[#091215] border border-cyan-500/30 flex flex-col justify-between shadow-xl"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20"
+                />
+                <div className="relative z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-[#087889] dark:text-[#00E5FF]">
+                        <ShieldCheck aria-hidden="true" className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-heading normal-case text-2xl font-bold text-neutral-900 dark:text-white">
+                        Injaazh Technical &amp; Growth SEO
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-cyan-500/15 text-[#087889] dark:text-[#00E5FF] uppercase font-bold">
+                      REVENUE-TIED
+                    </span>
+                  </div>
+                  <div className="space-y-3.5 mb-8">
+                    {seoComparison.injaazh.map((point) => (
+                      <div
+                        key={point}
+                        className="flex items-start gap-3 text-sm sm:text-[15px] text-neutral-800 dark:text-white/90 font-medium"
+                      >
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className="w-4 h-4 text-[#087889] dark:text-[#00E5FF] shrink-0 mt-0.5"
+                        />
+                        <span className="leading-relaxed">{point}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative z-10 p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-xs sm:text-[13px] text-[#087889] dark:text-cyan-300 font-mono font-semibold flex items-center justify-between gap-3">
+                  <span>
+                    Durable organic growth backed by clean code, real search
+                    intent, and clear attribution.
+                  </span>
+                  <Sparkles
+                    aria-hidden="true"
+                    className="w-4 h-4 text-[#087889] dark:text-[#00E5FF] shrink-0"
+                  />
+                </div>
+              </CardSpotlight>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            6. SEO TOOLING & DIAGNOSTICS STACK
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-stack-heading"
+          className="relative w-full py-16 md:py-24 border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div>
+                <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#5220C6] dark:text-[#A78BFA] font-semibold mb-3">
+                  DIAGNOSTICS &amp; TELEMETRY
+                </div>
+                <h2
+                  id="seo-stack-heading"
+                  className="font-heading text-3xl sm:text-5xl leading-[0.9] tracking-tighter uppercase text-neutral-900 dark:text-white"
+                >
+                  OUR SEO{" "}
+                  <span className="italic text-[#6324FC]">STACK.</span>
+                </h2>
+              </div>
+              <p className="font-sans text-sm sm:text-base text-neutral-600 dark:text-white/65 max-w-md">
+                Every decision is backed by first-party Search Console data,
+                real-user Core Web Vitals, and direct crawl logs.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {seoTooling.map((tool) => (
+                <div
+                  key={tool.name}
+                  className="rounded-2xl bg-white dark:bg-[#0B0B11] border border-black/10 dark:border-white/[0.08] p-5 transition-all duration-300 hover:border-[#6324FC]/45 motion-safe:hover:-translate-y-1 shadow-xs"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <BarChart3
+                      aria-hidden="true"
+                      className="w-4 h-4 text-[#6324FC] dark:text-[#00E5FF]"
+                    />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  </div>
+                  <div className="font-heading normal-case text-base font-bold text-neutral-900 dark:text-white">
+                    {tool.name}
+                  </div>
+                  <div className="font-mono text-[11px] text-neutral-500 dark:text-white/50 mt-1">
+                    {tool.role}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            7. CANDID SEO FAQ
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-faq-heading"
+          className="relative w-full py-20 md:py-28 bg-white/60 dark:bg-[#08080C] border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1100px] mx-auto px-6 lg:px-12 relative z-10">
+            <ServiceFaq
+              idPrefix="seo-faq"
+              eyebrow="DIRECT ANSWERS"
+              title="SEO QUESTIONS,"
+              accent="ANSWERED."
+              items={SEO_FAQS}
+            />
+          </div>
+        </section>
+
+        {/* =========================================================
+            8. CLOSING CONVERSION CTA
+            ========================================================= */}
+        <section
+          aria-labelledby="seo-cta-heading"
+          className="relative w-full py-20 md:py-32 overflow-hidden bg-gradient-to-b from-[#F5F5F0] via-[#EAEAE5] to-[#F5F5F0] dark:from-[#060608] dark:via-[#0A0A10] dark:to-[#060608]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[520px] bg-[radial-gradient(circle,rgba(99,36,252,0.14)_0%,transparent_70%)]"
           />
-        </div>
-      </section>
 
-      {/* ========================================================= */}
-      {/* 9. BOTTOM CONVERSION CTA SECTION                          */}
-      {/* ========================================================= */}
-      <section className="w-full py-24 md:py-36 relative overflow-hidden text-center">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/30 text-[#6324FC] text-[14px] font-heading tracking-widest uppercase mb-8">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>START YOUR SEARCH AUDIT</span>
-          </div>
-
-          <h2 className="font-heading text-4xl sm:text-6xl md:text-8xl leading-[0.95] tracking-tight mb-8">
-            READY TO DOMINATE PAGE ONE <br className="hidden md:block" />
-            <span className="italic bg-gradient-to-r from-[#6324FC] via-[#00E5FF] to-[#00FFA3] bg-clip-text text-transparent">
-              AND OUTRANK YOUR COMPETITION?
-            </span>
-          </h2>
-
-          <p className="font-sans text-lg sm:text-xl text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto mb-12 leading-relaxed">
-            Send us your website domain and primary target keywords. Within 24 hours, our search engineers will return a complete technical crawl audit and keyword revenue opportunity roadmap.
-          </p>
-
-          <button
-            onClick={() => openModal()}
-            className="group relative p-[2px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_50px_rgba(99,36,252,0.45)] motion-safe:hover:scale-105 mx-auto isolate"
-          >
-            <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-              <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_5s_linear_infinite] rounded-full" />
+          <div className="max-w-[1200px] mx-auto px-6 lg:px-12 relative z-10 text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] font-mono text-xs sm:text-[13px] uppercase tracking-wider text-neutral-700 dark:text-white/75 mb-8 shadow-xs dark:shadow-none">
+              <Layers
+                aria-hidden="true"
+                className="w-3.5 h-3.5 text-[#6324FC] dark:text-[#00E5FF]"
+              />
+              <span>TECHNICAL &amp; ORGANIC GROWTH AUDIT</span>
             </div>
 
-            <div className="relative w-full h-full px-12 sm:px-16 py-6 sm:py-7 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
-              <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-xl sm:text-2xl tracking-widest text-neutral-900 dark:text-white uppercase text-center font-bold">
-                CLAIM YOUR FREE AUDIT
+            <h2
+              id="seo-cta-heading"
+              className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white mb-7"
+            >
+              TURN SEARCH INTO{" "}
+              <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)]">
+                COMPOUNDING
               </span>
-              <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-[#00FFA3] motion-safe:group-hover:translate-x-1.5 transition-all duration-300" />
+              <br />
+              <span className="stroke-text opacity-95">PIPELINE.</span>
+            </h2>
+
+            <p className="font-sans font-normal dark:font-light text-base sm:text-xl text-neutral-700 dark:text-white/70 max-w-2xl mx-auto leading-relaxed mb-10">
+              Send us your domain. Within 24 hours, a senior technical SEO lead
+              will review your crawl health, Core Web Vitals, and top commercial
+              ranking gaps — with zero sales fluff.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+              <ServiceAuditCta
+                onClick={() => openModal("Technical & Growth SEO Audit — Closing CTA")}
+              >
+                Request Free SEO Audit
+              </ServiceAuditCta>
+
+              <Link
+                href="/work"
+                className="w-full sm:w-auto inline-flex min-h-12 items-center justify-center gap-2.5 px-7 py-4 rounded-full font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-800 dark:text-white/85 bg-white/90 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-black/10 dark:border-white/15 hover:border-[#6324FC] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]"
+              >
+                <span>See Client Results</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#6324FC] dark:text-[#A78BFA]"
+                />
+              </Link>
             </div>
-          </button>
-        </div>
-      </section>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-[13px] font-mono text-neutral-600 dark:text-white/50 pt-8 border-t border-black/10 dark:border-white/[0.08]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#087C59] dark:text-[#00FFA3]"
+                />
+                No Long-Term Lock-In
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                •
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Gauge
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#087889] dark:text-[#00E5FF]"
+                />
+                Code-Level Implementation
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                •
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Zap
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#5220C6] dark:text-[#A78BFA]"
+                />
+                Live Pipeline Reporting
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

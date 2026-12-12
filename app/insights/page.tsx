@@ -4,15 +4,15 @@ import InsightsClient from "@/components/InsightsClient";
 import { getInsightCards } from "@/lib/insightsData";
 
 export const metadata: Metadata = {
-  title: "Insights & Strategy | Engineering Global Market Dominance | Injaazh",
-  description: "Explorations into the intersection of full-service digital strategy, engineering excellence, and global market dominance by Injaazh.",
+  title: "Insights on Design, Engineering & Strategy | Injaazh",
+  description: "Articles on web engineering, design, search, and digital strategy from Injaazh.",
   keywords: ["Digital Strategy", "Enterprise Engineering", "SEO Insights", "UI/UX Case Studies", "Headless Architecture"],
   alternates: {
     canonical: "https://injaazh.com/insights",
   },
   openGraph: {
     title: "Insights & Strategy | Injaazh",
-    description: "Explorations into the intersection of full-service digital strategy, engineering excellence, and global market dominance.",
+    description: "Articles on web engineering, design, search, and digital strategy from Injaazh.",
     url: "https://injaazh.com/insights",
     type: "website",
   },
@@ -30,7 +30,7 @@ export default async function InsightsPage() {
     "@context": "https://schema.org",
     "@type": "Blog",
     "name": "Injaazh Insights",
-    "description": "Expert insights on web development, SEO, digital marketing, and content strategy for businesses scaling in the US, UK & Australia.",
+    "description": "Articles on web engineering, design, search, and digital strategy from Injaazh.",
     "url": "https://injaazh.com/insights",
     "publisher": {
       "@type": "Organization",

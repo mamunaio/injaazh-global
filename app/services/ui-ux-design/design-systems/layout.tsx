@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
-const title = "Design Systems, Components & Tokens | INJAAZH";
-const description = "Plan a design system with INJAAZH, including design tokens, reusable components, accessibility checks, and documentation.";
+const title = "Design Systems, Figma Libraries & React Tokens | INJAAZH";
+const description =
+  "Build a shared UI foundation with INJAAZH: Figma Variables, Auto-Layout component kits, WCAG AA defaults, and optional React/Tailwind + Storybook code packages.";
 
 export const metadata: Metadata = {
   title,
@@ -14,12 +15,21 @@ export const metadata: Metadata = {
     description,
     url: "https://injaazh.com/services/ui-ux-design/design-systems",
     siteName: "INJAAZH",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/ui-ux-design.jpg",
+        width: 1200,
+        height: 675,
+        alt: "INJAAZH Design Systems, Figma Variables & React UI Kits",
+      },
+    ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
+    images: ["https://injaazh.com/assets/services/ui-ux-design.jpg"],
   },
 };
 

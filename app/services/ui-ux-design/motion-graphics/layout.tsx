@@ -1,29 +1,38 @@
 import type { Metadata } from "next";
 
-const title = "Motion Graphics, UI Animation & Explainers | INJAAZH";
-const description = "Plan motion graphics, interface animation, and explainers with INJAAZH, including storyboards, delivery formats, and reduced-motion alternatives.";
-
 export const metadata: Metadata = {
-  title,
-  description,
+  title: "Motion Graphics & UI Animation | Injaazh",
+  description:
+    "Purposeful UI micro-interactions, lightweight Rive & Lottie assets, logo motion systems, and clear product explainer videos engineered for 60fps performance and WCAG reduced-motion accessibility.",
   alternates: {
     canonical: "https://injaazh.com/services/ui-ux-design/motion-graphics",
   },
   openGraph: {
-    title,
-    description,
+    title: "Motion Graphics & UI Animation | Injaazh",
+    description:
+      "UI micro-interactions, Rive & Lottie vector animations, and clear software explainer reels built for 60fps web performance.",
     url: "https://injaazh.com/services/ui-ux-design/motion-graphics",
-    siteName: "INJAAZH",
+    siteName: "Injaazh",
     type: "website",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/ui-ux-design.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Injaazh Motion Graphics and UI Animation Studio",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title,
-    description,
+    title: "Motion Graphics & UI Animation | Injaazh",
+    description:
+      "UI micro-interactions, Rive & Lottie vector animations, and clear software explainer reels built for 60fps web performance.",
+    images: ["https://injaazh.com/assets/services/ui-ux-design.jpg"],
   },
 };
 
-export default function SubServiceLayout({
+export default function MotionGraphicsLayout({
   children,
 }: {
   children: React.ReactNode;

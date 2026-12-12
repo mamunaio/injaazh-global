@@ -1,1303 +1,2141 @@
 "use client";
 
-import ServiceFaq from "@/components/services/ServiceFaq";
-
-import { useState, useMemo } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+} from "react";
+import {
+  AnimatePresence,
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import Link from "next/link";
 import {
+  Activity,
+  ArrowDown,
   ArrowRight,
   ArrowUpRight,
-  ChevronRight,
-  Zap,
-  TrendingUp,
-  Target,
-  Compass,
   BarChart3,
   CheckCircle2,
-  XCircle,
+  ChevronDown,
+  Compass,
+  Cpu,
+  Database,
+  Eye,
+  Gauge,
+  Layers,
   ShieldAlert,
   ShieldCheck,
-  Sliders,
   Sparkles,
-  RefreshCw,
-  Eye,
-  Workflow,
-  Cpu,
-  DollarSign,
-  Check,
+  Target,
+  XCircle,
+  Zap,
 } from "lucide-react";
+import ServiceBackLink from "@/components/services/ServiceBackLink";
+import ServiceAuditCta from "@/components/services/ServiceAuditCta";
+import ServiceFaq from "@/components/services/ServiceFaq";
+import { CardSpotlight } from "@/components/ui/CardSpotlight";
 import { useProjectModal } from "@/components/ProjectModalContext";
-import Counter from "@/components/Counter";
 
 // -------------------------------------------------------------
-// Helper: Color to RGBA
+// Hydration-Safe Animated Counter
 // -------------------------------------------------------------
-function hexToRgba(hex: string, alpha: number) {
-  const c = hex.replace("#", "");
-  const num = parseInt(c, 16);
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-// -------------------------------------------------------------
-// Interactive Metric Spotlight Card (Dynamic Hover & Spotlight)
-// -------------------------------------------------------------
-function MetricSpotlightCard({
-  stat,
-  idx,
+function AnimatedStrategyCounter({
+  from = 0,
+  to,
+  decimals = 0,
+  prefix = "",
+  suffix = "",
+  duration = 1.9,
 }: {
-  stat: {
-    value: string;
-    label: string;
-    desc: string;
-    badge: string;
-    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-    color: string;
-  };
-  idx: number;
+  from?: number;
+  to: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  duration?: number;
 }) {
-  const [isHovered, setIsHovered] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const Icon = stat.icon;
+  const [value, setValue] = useState(from);
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true, amount: 0.25 });
 
-  const colorRgba = useMemo(() => hexToRgba(stat.color, 0.18), [stat.color]);
-  const colorBorder = useMemo(() => hexToRgba(stat.color, 0.6), [stat.color]);
-  const colorShadow = useMemo(() => hexToRgba(stat.color, 0.22), [stat.color]);
+  useEffect(() => {
+    if (!isInView) return;
 
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const controls = animate(from, to, {
+      duration: reduceMotion ? 0 : duration,
+      ease: [0.16, 1, 0.3, 1],
+      onUpdate(latest) {
+        if (decimals > 0) {
+          const factor = Math.pow(10, decimals);
+          setValue(Math.round(latest * factor) / factor);
+        } else {
+          setValue(Math.round(latest));
+        }
+      },
+    });
+
+    return () => controls.stop();
+  }, [from, to, decimals, duration, isInView]);
+
+  const formattedTarget = decimals > 0 ? to.toFixed(decimals) : to.toLocaleString();
+  const formattedCurrent = decimals > 0 ? value.toFixed(decimals) : value.toLocaleString();
 
   return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
-      style={{
-        borderColor: isHovered ? colorBorder : undefined,
-        boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
-      }}
+    <span
+      ref={ref}
+      aria-label={`${prefix}${formattedTarget}${suffix}`}
+      className="tabular-nums"
     >
-      <motion.div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-        style={{
-          background: useTransform(
-            [mouseX, mouseY],
-            ([x, y]) =>
-              `radial-gradient(350px circle at ${x}px ${y}px, ${colorRgba}, transparent 70%)`
-          ),
-        }}
-      />
-
-      <div
-        className="absolute top-0 right-0 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background: `radial-gradient(circle, ${hexToRgba(stat.color, 0.2)} 0%, transparent 70%)`,
-        }}
-      />
-
-      <div className="relative z-20 flex items-center justify-between mb-4">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
-          style={{
-            backgroundColor: isHovered ? stat.color : `${stat.color}15`,
-            border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
-            boxShadow: isHovered ? `0 0 15px ${hexToRgba(stat.color, 0.4)}` : undefined,
-          }}
-        >
-          <Icon
-            className="w-5 h-5 transition-colors duration-500"
-            style={{ color: isHovered ? "#ffffff" : stat.color }}
-          />
-        </div>
-        <span
-          className="font-heading text-[12px] tracking-widest px-2.5 py-1 rounded-full border uppercase transition-colors duration-300"
-          style={{
-            backgroundColor: isHovered ? `${stat.color}20` : "transparent",
-            borderColor: isHovered ? stat.color : "rgba(128,128,128,0.2)",
-            color: isHovered ? stat.color : "inherit",
-          }}
-        >
-          {stat.badge}
-        </span>
-      </div>
-
-      <div className="relative z-20 mb-2">
-        <div className="font-heading text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-baseline gap-1">
-          <Counter value={stat.value} />
-        </div>
-        <div
-          className="font-heading text-[14px] tracking-wider uppercase mt-1 transition-colors duration-300"
-          style={{ color: isHovered ? stat.color : undefined }}
-        >
-          {stat.label}
-        </div>
-      </div>
-
-      <p className="relative z-20 text-[14px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans mt-2 border-t border-black/5 dark:border-white/5 pt-3">
-        {stat.desc}
-      </p>
-
-      {/* Decorative corner borders on hover */}
-      <div
-        className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ borderColor: stat.color }}
-      />
-      <div
-        className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ borderColor: stat.color }}
-      />
-    </motion.div>
+      <span aria-hidden="true">
+        {prefix}
+        {formattedCurrent}
+        {suffix}
+      </span>
+    </span>
   );
 }
 
 // -------------------------------------------------------------
-// Simulator Types & Presets
+// 1. Hero Telemetry Stats
 // -------------------------------------------------------------
-type ScenarioType = "LEGACY_MODERNIZATION" | "MULTI_MARKET" | "PRODUCT_UX_CRO" | "DISCONNECTED_SILOS";
-
-interface StrategyPreset {
-  id: ScenarioType;
-  name: string;
-  tagline: string;
-  badge: string;
+interface StrategyMetric {
+  id: string;
+  tag: string;
+  from: number;
+  to: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+  desc: string;
+  status: string;
   accent: string;
-  infraSavingsRate: number; // percentage of budget saved in infra/tech debt
-  revenueGrowthMultiplier: number;
-  velocityMultiplier: string;
-  croLift: string;
-  roadmapPhases: {
-    phase: string;
-    month: string;
-    title: string;
-    tasks: string[];
-  }[];
+  lightAccent: string;
+  icon: typeof Compass;
 }
 
-const STRATEGY_PRESETS: Record<ScenarioType, StrategyPreset> = {
-  LEGACY_MODERNIZATION: {
-    id: "LEGACY_MODERNIZATION",
-    name: "Legacy Monolith Modernization",
-    tagline: "Deconstruct Bloated Systems, Eliminate Technical Debt & Migrate to Edge",
-    badge: "HIGH ROI // INFRA OVERHAUL",
+const heroMetrics: StrategyMetric[] = [
+  {
+    id: "01",
+    tag: "FAST CLARITY",
+    from: 0,
+    to: 14,
+    suffix: " Days",
+    label: "Diagnostic Turnaround",
+    desc: "Go from messy legacy systems, unclear dashboards, or UX debt to a concrete, impact-ranked roadmap in two weeks.",
+    status: "No 6-Month Discovery",
     accent: "#6324FC",
-    infraSavingsRate: 0.28,
-    revenueGrowthMultiplier: 0.32,
-    velocityMultiplier: "3.8x",
-    croLift: "+46%",
-    roadmapPhases: [
-      {
-        phase: "PHASE 01",
-        month: "MONTH 1",
-        title: "Technical Discovery & Legacy Deconstruction",
-        tasks: ["System audit & database schema mapping", "Identification of critical bottleneck services", "Zero-downtime migration architecture specification"],
-      },
-      {
-        phase: "PHASE 02",
-        month: "MONTH 2",
-        title: "Edge Engine Deployment & API Orchestration",
-        tasks: ["Next.js 15 App Router frontend decoupling", "Distributed Redis cache & GraphQL middleware", "Automated CI/CD testing & deployment pipelines"],
-      },
-      {
-        phase: "PHASE 03",
-        month: "MONTH 3",
-        title: "Decommissioning & Real-Time Telemetry",
-        tasks: ["Phased DNS cutover to 320+ Edge PoPs", "Legacy server shutdown (saving up to 60% hosting)", "Sentry & Datadog synthetic monitoring activation"],
-      },
-    ],
+    lightAccent: "#5220C6",
+    icon: Compass,
   },
-  MULTI_MARKET: {
-    id: "MULTI_MARKET",
-    name: "Multi-Market Expansion (US / UK / AU)",
-    tagline: "Omnichannel Geolocation, Localized Currency & Global BI Telemetry",
-    badge: "GLOBAL EXPANSION",
+  {
+    id: "02",
+    tag: "ADVISORY SCOPE",
+    from: 0,
+    to: 3,
+    suffix: " Tracks",
+    label: "Tech, Data & UX",
+    desc: "Digital modernization, executive business intelligence, and product UX audits led by engineers who actually ship.",
+    status: "Builder-Led",
     accent: "#00E5FF",
-    infraSavingsRate: 0.18,
-    revenueGrowthMultiplier: 0.48,
-    velocityMultiplier: "3.2x",
-    croLift: "+54%",
-    roadmapPhases: [
-      {
-        phase: "PHASE 01",
-        month: "MONTH 1",
-        title: "Market Intelligence & Competitor Whitespace",
-        tasks: ["Regional search intent & buyer persona audit", "Competitor positioning & pricing benchmark", "International regulatory & tax compliance map"],
-      },
-      {
-        phase: "PHASE 02",
-        month: "MONTH 2",
-        title: "Localized Edge Stores & Currency Routing",
-        tasks: ["Multi-currency checkout integration via Stripe", "Hreflang & localized geo-routing edge logic", "Unified central product catalog & inventory sync"],
-      },
-      {
-        phase: "PHASE 03",
-        month: "MONTH 3",
-        title: "Unified Global Looker Studio Dashboards",
-        tasks: ["Territory-specific conversion attribution modeling", "Automated currency translation reporting in GA4", "Continuous multi-market ad creative alignment"],
-      },
-    ],
+    lightAccent: "#087889",
+    icon: Layers,
   },
-  PRODUCT_UX_CRO: {
-    id: "PRODUCT_UX_CRO",
-    name: "Product UX Overhaul & Deep CRO",
-    tagline: "Heuristic Usability Audits, Friction Elimination & Micro-Copy Precision",
-    badge: "CONVERSION SUPREMACY",
+  {
+    id: "03",
+    tag: "EXECUTION FIT",
+    from: 0,
+    to: 100,
+    suffix: "%",
+    label: "Ticket-Ready Specs",
+    desc: "Every strategic recommendation translates into phased engineering milestones, data schemas, or Figma action items.",
+    status: "Jira / Linear Ready",
     accent: "#00FFA3",
-    infraSavingsRate: 0.12,
-    revenueGrowthMultiplier: 0.38,
-    velocityMultiplier: "4.0x",
-    croLift: "+62%",
-    roadmapPhases: [
-      {
-        phase: "PHASE 01",
-        month: "MONTH 1",
-        title: "Heuristic Evaluation & Heatmap Diagnostics",
-        tasks: ["Hotjar session replay analysis & drop-off mapping", "WCAG 2.1 AAA accessibility friction audit", "Form field abandonment telemetry tracking"],
-      },
-      {
-        phase: "PHASE 02",
-        month: "MONTH 2",
-        title: "Tokenized UI Design System & Prototype",
-        tasks: ["Conversion-focused UX component wireframing", "Frictionless 1-click checkout flow engineering", "Micro-copy & trust badge psychological alignment"],
-      },
-      {
-        phase: "PHASE 03",
-        month: "MONTH 3",
-        title: "Continuous A/B Variant Testing & Attribution",
-        tasks: ["Multivariate testing on high-intent landing pages", "PostHog funnel attribution verification", "Compounding month-over-month CRO sprint iterations"],
-      },
-    ],
+    lightAccent: "#087C59",
+    icon: Target,
   },
-  DISCONNECTED_SILOS: {
-    id: "DISCONNECTED_SILOS",
-    name: "Disconnected Operations & Tooling Silos",
-    tagline: "Manual Spreadsheets, Disjointed Tools & Zero Revenue Visibility",
-    badge: "OPERATIONAL DEFICIT",
-    accent: "#FF2D55",
-    infraSavingsRate: -0.15,
-    revenueGrowthMultiplier: 0.02,
-    velocityMultiplier: "0.6x",
-    croLift: "-14%",
-    roadmapPhases: [
-      {
-        phase: "PHASE 01",
-        month: "MONTH 1",
-        title: "Siloed Data & Inaccurate Metrics",
-        tasks: ["Analytics metrics disagree across different reports", "Team relies on manual CSV exports and gut feeling", "Engineering spent putting out urgent server fires"],
-      },
-      {
-        phase: "PHASE 02",
-        month: "MONTH 2",
-        title: "Bloated Software Spend & Duplicate Tools",
-        tasks: ["Paying for multiple unused SaaS subscriptions", "Zero automated attribution from ad click to revenue", "Friction-heavy customer onboarding journeys"],
-      },
-      {
-        phase: "PHASE 03",
-        month: "MONTH 3",
-        title: "Declining Market Share & Competitor Overtake",
-        tasks: ["Competitors execute faster with modern edge tech", "Customer acquisition costs escalate uncontrollably", "Technical debt compoundingly drains annual profits"],
-      },
+  {
+    id: "04",
+    tag: "ZERO FLUFF",
+    from: 10,
+    to: 0,
+    label: "Shelf-Ware Decks",
+    desc: "No 120-page theoretical consulting PDFs that sit unopened. Clear trade-offs, cost estimates, and sequence order.",
+    status: "Decision Focused",
+    accent: "#F59E0B",
+    lightAccent: "#985600",
+    icon: ShieldCheck,
+  },
+];
+
+// -------------------------------------------------------------
+// 2. Unified Split Console — 3 Core Strategy Tracks
+// -------------------------------------------------------------
+interface StrategyTrack {
+  id: string;
+  num: string;
+  tag: string;
+  title: string;
+  tagline: string;
+  summary: string;
+  href: string;
+  accent: string;
+  lightAccent: string;
+  icon: typeof Cpu;
+  kpis: { value: string; label: string }[];
+  deliverables: string[];
+  stack: string[];
+}
+
+const strategyTracks: StrategyTrack[] = [
+  {
+    id: "digital-transformation",
+    num: "01",
+    tag: "MODERNIZATION & ARCHITECTURE",
+    title: "Digital Transformation",
+    tagline: "Phased legacy modernization, API integration, and zero-downtime migration roadmaps.",
+    summary:
+      "Ripping out a legacy system all at once is how enterprise budgets burn. We audit your current stack, isolate the highest-cost bottlenecks, and design a phased modernization plan your team can ship safely.",
+    href: "/services/strategy/digital-transformation",
+    accent: "#6324FC",
+    lightAccent: "#5220C6",
+    icon: Cpu,
+    kpis: [
+      { value: "Phased", label: "Zero Big-Bang Risk" },
+      { value: "TCO", label: "Cost-Modeled" },
+      { value: "Cloud", label: "& API Ready" },
     ],
+    deliverables: [
+      "Legacy stack, vendor lock-in & technical-debt audit",
+      "Target architecture blueprint & API integration map",
+      "Phased 90-day / 12-month migration & cutover plan",
+      "Build-vs-buy cost comparison & engineering staffing plan",
+    ],
+    stack: ["Next.js & Edge", "Cloud APIs", "PostgreSQL", "Zero-Downtime Migrations"],
+  },
+  {
+    id: "business-intelligence",
+    num: "02",
+    tag: "DATA PIPELINES & KPI DASHBOARDS",
+    title: "Business Intelligence",
+    tagline: "Unified executive dashboards connecting web analytics, CRM pipeline, and real revenue.",
+    summary:
+      "When finance, marketing, and sales pull conflicting numbers from four spreadsheets every Monday, decisions slow down. We build clean event pipelines and live executive dashboards anchored to one source of truth.",
+    href: "/services/strategy/business-intelligence",
+    accent: "#00E5FF",
+    lightAccent: "#087889",
+    icon: BarChart3,
+    kpis: [
+      { value: "Live", label: "Real-Time KPIs" },
+      { value: "1", label: "Source of Truth" },
+      { value: "CAC/LTV", label: "Margin Tracked" },
+    ],
+    deliverables: [
+      "KPI taxonomy & single-definition metric dictionary",
+      "Server-side GA4, CRM & Stripe data pipeline unification",
+      "Executive Looker Studio / BI dashboards by role",
+      "Automated anomaly alerts & weekly leadership summaries",
+    ],
+    stack: ["BigQuery", "Looker Studio", "GA4 Server-Side", "CRM + Stripe Sync"],
+  },
+  {
+    id: "ux-audits",
+    num: "03",
+    tag: "HEURISTICS, SPEED & ACCESSIBILITY",
+    title: "UX & Accessibility Audits",
+    tagline: "Evidence-backed usability teardown, WCAG 2.2 AA compliance, and prioritized fix backlogs.",
+    summary:
+      "Before funding a costly redesign, find out exactly where users get stuck today. We inspect your live product and funnels across desktop and mobile, flag accessibility risks, and rank every fix by business impact.",
+    href: "/services/strategy/ux-audits",
+    accent: "#00FFA3",
+    lightAccent: "#087C59",
+    icon: Eye,
+    kpis: [
+      { value: "WCAG", label: "2.2 AA Checked" },
+      { value: "100%", label: "Flow Annotated" },
+      { value: "10 Days", label: "Full Teardown" },
+    ],
+    deliverables: [
+      "End-to-end heuristic & user-journey friction teardown",
+      "WCAG 2.2 AA contrast, keyboard & screen-reader audit",
+      "Heatmap, scroll & mobile usability diagnostics",
+      "Prioritized Figma annotations & engineering fix tickets",
+    ],
+    stack: ["Microsoft Clarity", "WCAG 2.2 AA", "Figma Annotations", "GA4 Funnels"],
+  },
+];
+
+// -------------------------------------------------------------
+// 3. Homepage-Style Strategic Readiness Studio
+// -------------------------------------------------------------
+type StrategyModeKey = "modernize" | "bi" | "ux" | "adhoc";
+
+interface StrategyPlaybook {
+  id: StrategyModeKey;
+  shortLabel: string;
+  eyebrow: string;
+  title: string;
+  summary: string;
+  accent: string;
+  lightAccent: string;
+  icon: typeof Cpu;
+  flow: { step: string; label: string; value: string }[];
+  baseClarity: string;
+  baseClarityLabel: string;
+  baseReadiness: number;
+  bars: { label: string; value: string; percent: number }[];
+  footerNote: string;
+}
+
+const ORG_SCALES = [
+  { id: "growth", label: "Growth Team", caption: "10–50 Staff", mult: 0.96 },
+  { id: "mid", label: "Mid-Market", caption: "50–250 Staff", mult: 1.0 },
+  { id: "multi", label: "Multi-Brand", caption: "250+ / Portfolio", mult: 1.04 },
+] as const;
+
+const STRATEGY_PLAYBOOKS: Record<StrategyModeKey, StrategyPlaybook> = {
+  modernize: {
+    id: "modernize",
+    shortLabel: "Modernization",
+    eyebrow: "POSTURE 01 // PHASED ARCHITECTURE",
+    title: "De-Risked Stack Modernization",
+    summary:
+      "Replace brittle monoliths and manual spreadsheet glue step by step — shipping measurable speed and cost wins in quarter one without halting day-to-day operations.",
+    accent: "#A78BFA",
+    lightAccent: "#5220C6",
+    icon: Cpu,
+    flow: [
+      { step: "01", label: "MAP", value: "Systems & Debt" },
+      { step: "02", label: "COST", value: "Build vs. Buy" },
+      { step: "03", label: "PHASE", value: "Strangler Plan" },
+      { step: "04", label: "SHIP", value: "Zero-Downtime" },
+    ],
+    baseClarity: "90 Days",
+    baseClarityLabel: "FIRST MILESTONE",
+    baseReadiness: 95,
+    bars: [
+      { label: "MIGRATION RISK CONTROL", value: "Phased Cutover", percent: 97 },
+      { label: "INFRASTRUCTURE COST CLARITY", value: "Full TCO Model", percent: 95 },
+      { label: "ENGINEERING ALIGNMENT", value: "Ticket-Level Spec", percent: 96 },
+      { label: "VENDOR LOCK-IN REDUCTION", value: "Open Standards", percent: 94 },
+    ],
+    footerNote: "Written by principal architects — never non-technical generalists",
+  },
+  bi: {
+    id: "bi",
+    shortLabel: "Executive BI",
+    eyebrow: "POSTURE 02 // SINGLE SOURCE OF TRUTH",
+    title: "Real-Time Revenue & Pipeline Telemetry",
+    summary:
+      "Unify web analytics, ad spend, CRM deals, and Stripe billing into clean, role-specific dashboards so leadership sees real CAC, payback, and margin in seconds.",
+    accent: "#00E5FF",
+    lightAccent: "#087889",
+    icon: BarChart3,
+    flow: [
+      { step: "01", label: "DEFINE", value: "Metric Dictionary" },
+      { step: "02", label: "PIPE", value: "ETL / Server Sync" },
+      { step: "03", label: "MODEL", value: "Clean Warehouse" },
+      { step: "04", label: "VIEW", value: "Live Dashboards" },
+    ],
+    baseClarity: "1",
+    baseClarityLabel: "METRIC TRUTH",
+    baseReadiness: 96,
+    bars: [
+      { label: "CROSS-TEAM DATA PARITY", value: "100% Unified", percent: 98 },
+      { label: "REPORTING PREP TIME", value: "-90% Manual Work", percent: 96 },
+      { label: "ATTRIBUTION PRECISION", value: "CRM + Revenue", percent: 95 },
+      { label: "EXECUTIVE SCANNABILITY", value: "Role Views", percent: 97 },
+    ],
+    footerNote: "Eliminates Monday morning spreadsheet reconciliation",
+  },
+  ux: {
+    id: "ux",
+    shortLabel: "UX & A11y Audit",
+    eyebrow: "POSTURE 03 // EVIDENCE-LED PRODUCT",
+    title: "Usability, Conversion & WCAG Teardown",
+    summary:
+      "Pinpoint every broken flow, confusing form, mobile layout trap, and accessibility gap across your web app or site — ranked cleanly by revenue and risk impact.",
+    accent: "#00FFA3",
+    lightAccent: "#087C59",
+    icon: Eye,
+    flow: [
+      { step: "01", label: "WATCH", value: "Live Flows" },
+      { step: "02", label: "SCORE", value: "Severity Matrix" },
+      { step: "03", label: "MOCK", value: "Figma Fixes" },
+      { step: "04", label: "VERIFY", value: "Post-Fix QA" },
+    ],
+    baseClarity: "10 Days",
+    baseClarityLabel: "FULL TEARDOWN",
+    baseReadiness: 97,
+    bars: [
+      { label: "FRICTION IDENTIFICATION", value: "Annotated Flows", percent: 98 },
+      { label: "WCAG 2.2 AA COVERAGE", value: "Contrast + Keyboard", percent: 97 },
+      { label: "MOBILE USABILITY DEPTH", value: "Real Devices", percent: 96 },
+      { label: "DEV HANDOFF CLARITY", value: "P0 / P1 / P2", percent: 95 },
+    ],
+    footerNote: "Saves months of blind redesign work by fixing what matters first",
+  },
+  adhoc: {
+    id: "adhoc",
+    shortLabel: "Ad-Hoc Guessing",
+    eyebrow: "BASELINE // WHY ROADMAPS STALL",
+    title: "Unmeasured Projects & Siloed Tools",
+    summary:
+      "Green-lighting expensive rebuilds based on gut feel, running four conflicting dashboards, and shipping new features while core UX bottlenecks stay broken.",
+    accent: "#F43F5E",
+    lightAccent: "#BE123C",
+    icon: ShieldAlert,
+    flow: [
+      { step: "01", label: "GUESS", value: "No Baseline" },
+      { step: "02", label: "BUILD", value: "Scope Creep" },
+      { step: "03", label: "CLASH", value: "Conflicting KPIs" },
+      { step: "04", label: "REWORK", value: "Missed ROI" },
+    ],
+    baseClarity: "40%+",
+    baseClarityLabel: "REWORK WASTE",
+    baseReadiness: 34,
+    bars: [
+      { label: "ROADMAP CONFIDENCE", value: "Opinion Driven", percent: 32 },
+      { label: "DATA RELIABILITY", value: "Broken Spreadsheets", percent: 36 },
+      { label: "DELIVERY PREDICTABILITY", value: "Frequent Delays", percent: 30 },
+      { label: "CAPITAL EFFICIENCY", value: "High Sunk Cost", percent: 28 },
+    ],
+    footerNote: "Two weeks of builder-led clarity prevents six months of rework",
   },
 };
 
 // -------------------------------------------------------------
-// Main Component
+// 4. 4-Stage Advisory Lifecycle
+// -------------------------------------------------------------
+const lifecycleStages = [
+  {
+    id: "audit",
+    step: "01",
+    duration: "DAYS 1–4",
+    title: "Systems, Data & UX Audit",
+    summary:
+      "We inspect your live product, codebase, analytics, and stakeholder goals directly — separating real structural constraints from surface symptoms.",
+    outputs: [
+      "Technical, data & UX baseline snapshot",
+      "Stakeholder interview & bottleneck synthesis",
+      "Risk & technical-debt inventory",
+    ],
+    accent: "#6324FC",
+    lightAccent: "#5220C6",
+  },
+  {
+    id: "scoring",
+    step: "02",
+    duration: "DAYS 5–8",
+    title: "Bottleneck & ROI Scoring",
+    summary:
+      "Every finding is scored by business upside, engineering effort, and risk so leadership can see the highest-leverage moves immediately.",
+    outputs: [
+      "Impact-vs-effort priority matrix (P0 / P1 / P2)",
+      "Build-vs-buy & TCO cost comparison",
+      "Quick-win list shippable in under 2 weeks",
+    ],
+    accent: "#00E5FF",
+    lightAccent: "#087889",
+  },
+  {
+    id: "blueprint",
+    step: "03",
+    duration: "DAYS 9–14",
+    title: "Phased Execution Blueprint",
+    summary:
+      "We turn decisions into concrete architecture diagrams, data schemas, annotated Figma fixes, and phased 90-day sprint tickets ready for your team (or ours).",
+    outputs: [
+      "System architecture & data-flow diagrams",
+      "Phased 90-day sprint roadmap & budget",
+      "Executive walkthrough & Q&A session",
+    ],
+    accent: "#00FFA3",
+    lightAccent: "#087C59",
+  },
+  {
+    id: "delivery",
+    step: "04",
+    duration: "OPTIONAL",
+    title: "Execution Oversight & QA",
+    summary:
+      "You can execute the blueprint internally, bring us in as fractional technical/data advisors, or have our engineering and design teams build it end to end.",
+    outputs: [
+      "Optional fractional CTO / Principal oversight",
+      "PR, data-pipeline & UX QA checkpoints",
+      "Quarterly roadmap recalibration",
+    ],
+    accent: "#F59E0B",
+    lightAccent: "#985600",
+  },
+];
+
+// -------------------------------------------------------------
+// 5. Comparison Battlecards
+// -------------------------------------------------------------
+const strategyComparison = {
+  consultingDecks: [
+    "Charges 6 figures for 12 weeks of interviews that end in a vague 100-slide PowerPoint",
+    "Written by junior analysts who have never deployed a production app or data warehouse",
+    "Recommends massive rip-and-replace overhauls that stall operations for a year",
+    "Walks away the moment the deck is presented — zero accountability for implementation",
+  ],
+  builderStrategy: [
+    "Delivers a sharp, actionable blueprint in 14 days backed by real code, data, and UX audits",
+    "Led directly by principal engineers, data architects, and product designers who ship daily",
+    "Sequences phased, zero-downtime milestones that unlock measurable ROI inside quarter one",
+    "Hands over ticket-ready specs your team can build — or lets our builders execute cleanly",
+  ],
+};
+
+// -------------------------------------------------------------
+// 6. Strategy & Intelligence Stack
+// -------------------------------------------------------------
+const strategyTooling = [
+  { name: "BigQuery & Postgres", role: "Unified Data Warehousing" },
+  { name: "Looker Studio & BI", role: "Executive KPI Telemetry" },
+  { name: "Server-Side GA4", role: "First-Party Event Tracking" },
+  { name: "Architecture Specs", role: "System & API Diagrams" },
+  { name: "Microsoft Clarity", role: "Behavioral UX Evidence" },
+  { name: "WCAG 2.2 AA Audits", role: "Accessibility Compliance" },
+  { name: "Linear & Jira Specs", role: "Shippable Dev Backlogs" },
+  { name: "Next.js & Cloud Ops", role: "Modernization Benchmarks" },
+];
+
+// -------------------------------------------------------------
+// 7. Candid FAQs
+// -------------------------------------------------------------
+const STRATEGY_FAQS = [
+  {
+    q: "Can we hire Injaazh just for a strategy or audit sprint without a build retainer?",
+    a: "Yes. Every strategy track (Digital Transformation, Business Intelligence, or UX Audits) is scoped as a standalone, fixed-timeline engagement. You walk away with full ownership of every diagram, spec, and dashboard — with zero obligation to hire us for implementation.",
+  },
+  {
+    q: "How is your strategy work different from traditional management consultancies?",
+    a: "Traditional consultancies hand you high-level slides written by people who do not write code or configure data pipelines. Our strategy sprints are led by senior engineers, analysts, and product designers — so every recommendation is technically feasible, costed realistically, and ready for sprint planning.",
+  },
+  {
+    q: "How long does a typical strategy or audit sprint take?",
+    a: "Most UX Audits and BI Foundations wrap in 10 to 14 days. Complex multi-system Digital Transformation roadmaps typically take 2 to 4 weeks depending on codebase and stakeholder count.",
+  },
+  {
+    q: "Will you work alongside our internal engineering or product team?",
+    a: "Absolutely. We treat your internal leads as partners — pairing with them during discovery, validating trade-offs together, and formatting deliverables directly into your existing Linear, Jira, Notion, or Figma workspace.",
+  },
+  {
+    q: "Should we start with Digital Transformation, Business Intelligence, or a UX Audit?",
+    a: "If slow legacy code or manual operations block growth, start with Digital Transformation. If leadership lacks trustworthy revenue and attribution dashboards, start with Business Intelligence. If users drop off inside your live site or app, start with a UX Audit.",
+  },
+] as const;
+
+// -------------------------------------------------------------
+// Main Client Component
 // -------------------------------------------------------------
 export default function StrategyClient() {
   const { openModal } = useProjectModal();
 
-  // Simulator State
-  const [activeScenario, setActiveScenario] = useState<ScenarioType>("LEGACY_MODERNIZATION");
-  const [annualRevenueBudget, setAnnualRevenueBudget] = useState<number>(1200000); // $1.2M
-  const [activeProtocolTab, setActiveProtocolTab] = useState<number>(0);
+  const [activeTrackIndex, setActiveTrackIndex] = useState(0);
+  const [mobileOpenTrack, setMobileOpenTrack] = useState<number | null>(0);
+  const [activePlaybook, setActivePlaybook] = useState<StrategyModeKey>("modernize");
+  const [orgScaleIdx, setOrgScaleIdx] = useState(1);
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+  const [mobileOpenStage, setMobileOpenStage] = useState<number | null>(0);
 
-  const selectedPreset = STRATEGY_PRESETS[activeScenario];
+  function handleTrackSelect(idx: number) {
+    setActiveTrackIndex(idx);
+    setMobileOpenTrack((prev) => (prev === idx ? null : idx));
+  }
 
-  // Dynamic Telemetry Calculations
-  const dynamicTelemetry = useMemo(() => {
-    const isSilo = activeScenario === "DISCONNECTED_SILOS";
+  function handleStageSelect(idx: number) {
+    setActiveStageIdx(idx);
+    setMobileOpenStage((prev) => (prev === idx ? null : idx));
+  }
 
-    let infraSavings = Math.round(annualRevenueBudget * selectedPreset.infraSavingsRate);
-    let netRevenueSurge = Math.round(annualRevenueBudget * selectedPreset.revenueGrowthMultiplier);
-    const croGain = selectedPreset.croLift;
-    const velocity = selectedPreset.velocityMultiplier;
+  const selectedTrack = strategyTracks[activeTrackIndex];
+  const SelectedTrackIcon = selectedTrack.icon;
+  const selectedPlaybook = STRATEGY_PLAYBOOKS[activePlaybook];
+  const selectedOrgScale = ORG_SCALES[orgScaleIdx];
+  const selectedStage = lifecycleStages[activeStageIdx];
 
-    if (isSilo) {
-      infraSavings = -Math.round(annualRevenueBudget * 0.12);
-      netRevenueSurge = Math.round(annualRevenueBudget * 0.015);
-    }
+  // 3D Tilt Telemetry Card Motion Values
+  const cardMouseX = useMotionValue(0);
+  const cardMouseY = useMotionValue(0);
+  const cardRotateX = useSpring(useTransform(cardMouseY, [-0.5, 0.5], [7, -7]), {
+    stiffness: 150,
+    damping: 22,
+  });
+  const cardRotateY = useSpring(useTransform(cardMouseX, [-0.5, 0.5], [-7, 7]), {
+    stiffness: 150,
+    damping: 22,
+  });
 
-    return {
-      infraSavings,
-      netRevenueSurge,
-      croGain,
-      velocity,
-    };
-  }, [activeScenario, annualRevenueBudget, selectedPreset]);
-
-  // Top 4 Metrics
-  const stats = [
-    {
-      value: "+28%",
-      label: "AVG MARKET SHARE EXPANSION",
-      desc: "Measured revenue growth and category dominance within 9 months of strategic roadmap execution.",
-      badge: "MARKET IMPACT",
-      icon: TrendingUp,
-      color: "#00FFA3",
-    },
-    {
-      value: "3.4x",
-      label: "DEPLOYMENT VELOCITY",
-      desc: "Modern edge architectures eliminate monolithic technical debt, tripling sprint delivery speed.",
-      badge: "ENGINEERING VELOCITY",
-      icon: Zap,
-      color: "#00E5FF",
-    },
-    {
-      value: "-$180K",
-      label: "ANNUAL INFRA SAVED",
-      desc: "Decommissioning bloated legacy servers and consolidating redundant SaaS tools.",
-      badge: "COST REDUCTION",
-      icon: DollarSign,
-      color: "#6324FC",
-    },
-    {
-      value: "95%",
-      label: "MARKET FIT & RETENTION",
-      desc: "Data-backed alignment between user experience, product offering, and target Western demand.",
-      badge: "STRATEGY PRECISION",
-      icon: Target,
-      color: "#FACC15",
-    },
-  ];
-
-  // 3 Core Sub-Services
-  const subServices = [
-    {
-      id: "01",
-      title: "Digital Transformation & Cloud Modernization",
-      slug: "/services/strategy/digital-transformation",
-      tagline: "Legacy Deconstruction, Cloud-Native Architecture & Enterprise Automation",
-      badge: "SUB-SERVICE 01 // MODERNIZATION",
-      accent: "#6324FC",
-      icon: RefreshCw,
-      description:
-        "The gap between where your digital operations are and where they need to be — bridged. We deconstruct outdated monolithic systems and migrate your infrastructure to modern, auto-scaling edge ecosystems with zero operational downtime.",
-      highlights: [
-        "Legacy monolithic deconstruction & microservices decoupling",
-        "Serverless cloud-native architecture on Vercel, AWS & Cloudflare",
-        "Zero-downtime database migration & API fabric integration",
-        "Comprehensive 90-day technical modernization roadmapping",
-      ],
-      techPills: ["CLOUD MIGRATION", "EDGE ARCHITECTURE", "API INTEGRATION", "MICROSERVICES", "AWS / VERCEL"],
-    },
-    {
-      id: "02",
-      title: "Business Intelligence & Data Analytics",
-      slug: "/services/strategy/business-intelligence",
-      tagline: "Custom Executive Dashboards, Real-Time Telemetry & Predictive Analytics",
-      badge: "SUB-SERVICE 02 // INTELLIGENCE",
-      accent: "#00E5FF",
-      icon: BarChart3,
-      description:
-        "You can't improve what you don't measure. We architect unified analytics infrastructures, build real-time Looker Studio executive dashboards, and translate raw clickstream data into clear, actionable revenue insights.",
-      highlights: [
-        "Enterprise GA4 & Google BigQuery event tracking pipelines",
-        "Custom Looker Studio executive KPI dashboards with real-time sync",
-        "Multi-touch customer acquisition attribution modeling",
-        "Automated weekly executive reporting memos with zero fluff",
-      ],
-      techPills: ["LOOKER STUDIO", "BIGQUERY", "GA4 TELEMETRY", "ATTRIBUTION", "POSTHOG"],
-    },
-    {
-      id: "03",
-      title: "UX Audits & Conversion Optimization",
-      slug: "/services/strategy/ux-audits",
-      tagline: "Heuristic Usability Audits, WCAG 2.1 AAA Accessibility & CRO Roadmaps",
-      badge: "SUB-SERVICE 03 // OPTIMIZATION",
-      accent: "#00FFA3",
-      icon: Eye,
-      description:
-        "Your website is leaking revenue at friction points you can't see. We conduct exhaustive heuristic UX audits, heatmap drop-off diagnostics, and accessibility reviews to pinpoint exact conversion barriers — then engineer the fix.",
-      highlights: [
-        "10-principle heuristic usability evaluation & friction mapping",
-        "WCAG 2.1 AAA accessibility compliance & legal risk mitigation",
-        "Behavioral heatmap & session recording drop-off analysis",
-        "Systematic multivariate A/B testing sprint schedules",
-      ],
-      techPills: ["HEURISTIC AUDIT", "WCAG 2.1 AAA", "HEATMAPS", "HOTJAR", "CRO SPRINTS"],
-    },
-  ];
-
-  // 4-Stage Strategic Protocol Tabs
-  const protocolStages = [
-    {
-      id: "01",
-      title: "Diagnostic Audit & Friction Mapping",
-      subtitle: "360-Degree Operational & Architectural Analysis",
-      description:
-        "We dissect your digital infrastructure, analytics data, and user experience the way an engineer audits a high-speed engine: uncovering hidden latency, bloated SaaS costs, and conversion drop-offs.",
-      deliverables: ["Full-Stack Architecture Audit", "Data & Analytics Schema Review", "UX Heuristic Friction Report", "Competitor Market Intelligence Dossier"],
-      icon: Eye,
-      color: "#6324FC",
-    },
-    {
-      id: "02",
-      title: "Architectural Blueprint & KPI Definition",
-      subtitle: "Milestone-Driven Execution Roadmap",
-      description:
-        "No academic theory or 100-page shelf-ware PDFs. We define concrete revenue KPIs, agree on timeline milestones, and engineer a practical 90-day execution blueprint with exact resource allocation.",
-      deliverables: ["90-Day Digital Growth Roadmap", "Executive KPI Scorecard", "Target Architecture Topology", "ROI & Cost Reduction Model"],
-      icon: Compass,
-      color: "#00E5FF",
-    },
-    {
-      id: "03",
-      title: "Iterative Engineering & Cloud Modernization",
-      subtitle: "Agile Production Sprints Under One Roof",
-      description:
-        "Because strategy and engineering live under the same roof at Injaazh, there is zero gap between plan and execution. Our engineering pods migrate your stack, build dashboards, and deploy modern code weekly.",
-      deliverables: ["Cloud-Native Microservices Rollout", "Next.js Edge Storefront Deployment", "Automated Event Tracking Fabric", "Staging & Production CI/CD Setup"],
-      icon: Cpu,
-      color: "#00FFA3",
-    },
-    {
-      id: "04",
-      title: "Business Intelligence & Compounding Scale",
-      subtitle: "Continuous Telemetry & Market Domination",
-      description:
-        "We lock in your new market share with real-time Looker Studio dashboards, automated executive alerts, and continuous conversion rate optimization sprints that ensure momentum never stalls.",
-      deliverables: ["Real-Time Looker Studio Dashboard", "Automated Executive Weekly Memo", "Continuous CRO Testing Cadence", "Quarterly Strategy Refinement Reviews"],
-      icon: BarChart3,
-      color: "#FACC15",
-    },
-  ];
-
-  // Battlecard Comparison
-  const battlecardComparison = {
-    ivoryTower: [
-      "Deliver 100-page PowerPoint slide decks filled with academic jargon and zero code",
-      "Hand off recommendations and immediately vanish, leaving execution to you",
-      "No technical understanding of Edge CDN, Core Web Vitals, or modern React frameworks",
-      "Propose multi-million dollar monolithic solutions that take 18+ months to ship",
-      "Refuse to tie consulting fees to concrete measurable KPIs and revenue benchmarks",
-    ],
-    injaazhStrategy: [
-      "Strategy and production engineering live under one roof with direct execution",
-      "Pragmatic, week-by-week 90-day roadmaps designed for rapid sprint shipping",
-      "Deep technical mastery of Next.js 15, headless architecture, and cloud data lakes",
-      "Iterative modular deployments that deliver measurable ROI within the first 60 days",
-      "Clear success metrics and executive KPI scorecards agreed upfront before work starts",
-    ],
+  const handleCardMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    cardMouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    cardMouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  // Tooling Ecosystem
-  const strategyTools = [
-    { name: "Looker Studio Enterprise", category: "BI Visualization", desc: "Automated executive KPI scorecards with live multi-source synchronization.", color: "#4285F4" },
-    { name: "Google Cloud BigQuery", category: "Data Warehouse", desc: "Serverless multi-cloud data analytics engine handling petabyte queries.", color: "#34A853" },
-    { name: "Segment / RudderStack", category: "Customer Data Platform", desc: "Unified event streaming pipelines syncing product, web, and CRM data.", color: "#52BD95" },
-    { name: "PostHog Analytics", category: "Product Intelligence", desc: "Open-source product analytics, session recordings & feature flags.", color: "#6324FC" },
-    { name: "Hotjar Behavioral", category: "User Experience Telemetry", desc: "Heatmaps and form drop-off analytics that uncover conversion friction.", color: "#FF3C00" },
-    { name: "Datadog APM", category: "System Observability", desc: "End-to-end cloud infrastructure monitoring and latency anomaly detection.", color: "#774DD6" },
-    { name: "Snowflake Data Cloud", category: "Data Architecture", desc: "Secure, governed data sharing across enterprise international business units.", color: "#29B5E8" },
-    { name: "Notion Enterprise", category: "Roadmap Governance", desc: "Centralized strategic briefs, decision logs, and sprint milestone tracking.", color: "#000000" },
-  ];
+  const handleCardMouseLeave = () => {
+    cardMouseX.set(0);
+    cardMouseY.set(0);
+  };
 
-  // FAQs
-  const faqs = [
-    {
-      q: "What makes Injaazh different from traditional management consultants?",
-      a: "Traditional management consultancies hand you a massive slide deck of abstract theories and leave you to figure out how to build it. At Injaazh, strategy and technical execution live under one roof. Our senior strategists work directly alongside our Next.js engineers, SEO directors, and copywriters. When we design a roadmap, our own pods build and launch it with guaranteed SLAs.",
-    },
-    {
-      q: "How long does a digital transformation engagement take?",
-      a: "A focused strategy engagement — including full technical audit, opportunity mapping, and 90-day roadmap delivery — typically takes 3 to 4 weeks. Full-scale execution (cloud modernization, headless commerce migration, and custom BI dashboard buildout) usually runs in 8 to 12-week modular sprints. You see working software and live dashboards every two weeks.",
-    },
-    {
-      q: "Can you help our company expand into the US, UK, and Australian markets?",
-      a: "Yes. Cross-border digital expansion is one of our primary specialties. We understand the regulatory landscapes, payment preferences, search behavior, and consumer buying psychology of US, UK, and Australian buyers. We configure multi-currency edge routing, localized tax compliance, and geo-targeted marketing funnels.",
-    },
-    {
-      q: "What data sources can you integrate into our Business Intelligence dashboards?",
-      a: "We integrate all major enterprise platforms: Google Analytics 4, Shopify Plus, Stripe, Google Ads, Meta Ads, HubSpot, Salesforce, custom PostgreSQL/Supabase databases, and warehouse instances via BigQuery. We unify disparate data sources into a single, clean Looker Studio dashboard that shows true blended CAC, LTV, and net profit.",
-    },
-    {
-      q: "How do you scope and price a strategic engagement?",
-      a: "Engagements are scoped based on organizational complexity, data layer maturity, and target execution horizons. We provide transparent, itemized fixed-sprint pricing upfront with zero hidden fees. Book a free 30-minute discovery consultation, and we will deliver a clear proposal outlining the right strategic engagement for your business within 24 hours.",
-    },
-  ];
+  function handleTrackKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const count = strategyTracks.length;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      setActiveTrackIndex((prev) => (prev + 1) % count);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      setActiveTrackIndex((prev) => (prev - 1 + count) % count);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActiveTrackIndex(0);
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActiveTrackIndex(count - 1);
+    }
+  }
+
+  function scrollToSection(event: MouseEvent<HTMLAnchorElement>, sectionId: string) {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+    window.history.replaceState(null, "", `#${sectionId}`);
+  }
+
+  const adjustedReadiness = Math.min(
+    100,
+    Math.round(selectedPlaybook.baseReadiness * selectedOrgScale.mult)
+  );
 
   return (
-    <main className="relative w-full min-h-screen bg-[#FAF9F6] dark:bg-[#060608] text-neutral-900 dark:text-white pt-28 md:pt-36 font-sans overflow-hidden transition-colors duration-500">
-      {/* Background Grids & Radial Orbs */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+    <main className="w-full min-h-screen bg-[#F5F5F0] dark:bg-[#060608] text-neutral-900 dark:text-white relative font-sans selection:bg-[#6324FC] selection:text-white">
+      {/* Single inner wrapper protects light mode from globals.css homepage nth-child rules */}
+      <div className="relative overflow-x-clip">
+        {/* =========================================================
+            1. CINEMATIC HERO & INTEGRATED 4-METRIC TELEMETRY STRIP
+            ========================================================= */}
+        <section
+          aria-labelledby="str-hero-title"
+          className="relative w-full pt-28 sm:pt-32 md:pt-40 pb-16 md:pb-24 border-b border-black/10 dark:border-white/[0.08] overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_85%_60%_at_50%_0%,#000_65%,transparent_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 right-[-10%] w-[720px] h-[720px] bg-[radial-gradient(circle,rgba(0,229,255,0.14)_0%,transparent_68%)] dark:bg-[radial-gradient(circle,rgba(0,229,255,0.18)_0%,transparent_68%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-[-15%] left-[-8%] w-[560px] h-[560px] bg-[radial-gradient(circle,rgba(99,36,252,0.14)_0%,transparent_68%)]"
+          />
 
-      {/* Floating Ambient Glows */}
-      <motion.div
-        animate={{
-          scale: [1, 1.08, 1],
-          opacity: [0.12, 0.22, 0.12],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute top-[-8%] left-1/2 -translate-x-1/2 w-[850px] h-[850px] bg-gradient-to-tr from-[#6324FC] via-[#00E5FF] to-[#00FFA3] blur-[160px] rounded-full pointer-events-none opacity-20 dark:opacity-25"
-      />
-      <motion.div
-        animate={{
-          y: [0, 20, 0],
-          x: [0, -15, 0],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute top-[45%] right-[-10%] w-[600px] h-[600px] bg-[#6324FC]/10 blur-[140px] rounded-full pointer-events-none"
-      />
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+              <ServiceBackLink href="/services" label="All Services" />
 
-      {/* ========================================================= */}
-      {/* 1. HERO SECTION                                           */}
-      {/* ========================================================= */}
-      <section className="relative pb-16 md:pb-24 border-b border-black/10 dark:border-white/10 overflow-hidden">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          {/* Breadcrumb & Badges */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <Link
-              href="/services"
-              className="text-xs font-heading tracking-widest text-neutral-600 dark:text-neutral-400 hover:text-[#6324FC] transition-colors flex items-center gap-1.5"
-            >
-              SERVICES <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-            </Link>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/25 text-[#6324FC] text-[14px] font-heading tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>DIGITAL STRATEGY & BUSINESS INTELLIGENCE // V2.5</span>
-            </div>
-            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[14px] font-heading tracking-wider uppercase">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>MEASURABLE KPI SLA</span>
-            </div>
-          </div>
-
-          <h1 className="font-heading text-5xl md:text-7xl  leading-[0.95] tracking-tight mb-8">
-            PRAGMATIC DIGITAL STRATEGY <br className="hidden md:block" />
-            ENGINEERED TO{" "}
-            <span className="italic bg-gradient-to-r from-[#6324FC] via-[#00E5FF] to-[#00FFA3] bg-clip-text text-transparent">
-              MODERNIZE & DOMINATE.
-            </span>
-          </h1>
-
-          <p className="font-sans font-normal text-lg sm:text-xl text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl mb-10 border-l-2 border-[#6324FC] pl-6">
-            Strategy without execution is just theory; execution without strategy is expensive chaos.
-            We construct actionable digital transformation roadmaps, deploy executive business intelligence dashboards,
-            and eliminate legacy technical debt to position your business for scalable international market share.
-          </p>
-
-          {/* Quick Assurance Pills */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-12">
-            {[
-              "90-Day Actionable Roadmaps",
-              "Zero-Downtime Cloud Modernization",
-              "Real-Time Looker Studio Telemetry",
-              "Heuristic Usability & CRO",
-              "Western Market Expansion",
-              "KPIs Agreed Upfront",
-            ].map((pill, i) => (
-              <span
-                key={i}
-                className="px-3.5 py-1.5 rounded-full text-[14px] font-heading tracking-wider bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 text-neutral-800 dark:text-neutral-200 shadow-sm"
-              >
-                ✓ {pill}
-              </span>
-            ))}
-          </div>
-
-          {/* Dual Action CTAs */}
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              onClick={() => openModal()}
-              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_35px_rgba(99,36,252,0.35)] motion-safe:hover:scale-105 inline-block isolate"
-            >
-              <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-              </div>
-              <div className="relative w-full h-full px-8 sm:px-10 py-4 sm:py-5 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
-                <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-base sm:text-lg tracking-wider text-neutral-900 dark:text-white uppercase text-center font-bold">
-                  COMMISSION STRATEGY AUDIT
-                  <ArrowUpRight className="w-5 h-5 text-[#6324FC] group-hover:text-[#00FFA3] transition-all duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.03] border border-black/10 dark:border-white/10 font-mono text-[11px] sm:text-xs uppercase tracking-[0.2em] text-[#087889] dark:text-[#00E5FF] font-semibold">
+                  <Compass aria-hidden="true" className="w-3.5 h-3.5" />
+                  SERVICE PILLAR 06 // STRATEGY
+                </span>
+                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 font-mono text-[11px] sm:text-xs uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400 font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+                  TRANSFORMATION, BI &amp; UX AUDITS
                 </span>
               </div>
-            </button>
-
-            <a
-              href="#sub-services"
-              className="px-8 py-4 sm:py-5 rounded-full text-base font-heading tracking-wider border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-all duration-300 flex items-center gap-2.5 font-semibold text-neutral-800 dark:text-neutral-200"
-            >
-              EXPLORE 3 STRATEGIC DISCIPLINES
-              <ArrowRight className="w-4 h-4 text-[#6324FC]" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 2. STATS STRIP (Interactive Metric Spotlight Cards)       */}
-      {/* ========================================================= */}
-      <section className="w-full py-16 md:py-20 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {stats.map((stat, i) => (
-              <MetricSpotlightCard key={i} stat={stat} idx={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 3. CORE SUB-SERVICES SHOWCASE (3 Direct Route Battlecards)*/}
-      {/* ========================================================= */}
-      <section id="sub-services" className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-8 h-[2px] bg-[#6324FC]" />
-                <span className="font-heading text-[14px] tracking-[0.3em] text-[#6324FC] uppercase">
-                  STRATEGIC ADVISORY DIVISIONS
-                </span>
-              </div>
-              <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.9] tracking-tight">
-                OUR 3 STRATEGIC PILLARS
-              </h2>
             </div>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 max-w-md text-base leading-relaxed">
-              Explore our three dedicated strategic disciplines: enterprise cloud transformation,
-              business intelligence analytics, and heuristic UX conversion audits.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {subServices.map((sub, i) => {
-              const Icon = sub.icon;
-              return (
-                <div
-                  key={i}
-                  className="group relative rounded-3xl p-8 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 hover:border-black/30 dark:hover:border-white/30 transition-all duration-500 flex flex-col justify-between shadow-sm hover:shadow-2xl motion-safe:hover:-translate-y-2 overflow-hidden focus-within:ring-2 focus-within:ring-[#6324FC]/50 focus-within:shadow-xl motion-safe:focus-within:-translate-y-2"
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 lg:gap-14 mb-10 md:mb-12">
+              <div className="max-w-3xl">
+                <h1
+                  id="str-hero-title"
+                  className="font-heading text-5xl sm:text-6xl md:text-8xl lg:text-[6.25rem] leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white"
                 >
-                  <div
-                    className="absolute top-0 left-0 right-0 h-1.5 transition-all duration-500 group-hover:h-2"
-                    style={{ backgroundColor: sub.accent }}
-                  />
+                  CLARITY <br />
+                  <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.3)] mr-4 sm:mr-6">
+                    BEFORE
+                  </span>
+                  <span className="stroke-text opacity-95">CODE.</span>
+                </h1>
+              </div>
 
-                  <div>
-                    {/* Badge & Icon */}
-                    <div className="flex items-center justify-between mb-6">
+              <div className="max-w-md lg:border-l-2 lg:border-[#6324FC]/50 lg:pl-8 space-y-5">
+                <p className="font-sans font-normal dark:font-light text-base sm:text-lg text-neutral-700 dark:text-white/75 leading-relaxed">
+                  The most expensive engineering mistake is building the wrong
+                  thing fast. Our principal architects, data analysts, and UX
+                  leads untangle legacy stacks, unify KPIs, and deliver clear
+                  execution roadmaps in two weeks.
+                </p>
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs sm:text-[13px] text-neutral-600 dark:text-white/50">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Cpu
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#5220C6] dark:text-[#A78BFA]"
+                    />
+                    Modernization
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <BarChart3
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#087889] dark:text-[#00E5FF]"
+                    />
+                    Executive BI
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Eye
+                      aria-hidden="true"
+                      className="w-3.5 h-3.5 text-[#087C59] dark:text-[#00FFA3]"
+                    />
+                    UX &amp; WCAG Audits
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 mb-10">
+              {[
+                "Legacy Modernization Roadmaps",
+                "Build-vs-Buy TCO Modeling",
+                "Unified Executive BI Dashboards",
+                "GA4, CRM & Stripe Pipelines",
+                "Heuristic & Funnel UX Audits",
+                "WCAG 2.2 AA Accessibility",
+              ].map((pill) => (
+                <span
+                  key={pill}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] font-mono text-xs text-neutral-700 dark:text-white/80 shadow-xs dark:shadow-none"
+                >
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 text-[#087889] dark:text-[#00E5FF]"
+                  />
+                  {pill}
+                </span>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 sm:gap-6 mb-14 md:mb-16">
+              <ServiceAuditCta onClick={() => openModal("Digital Strategy & Diagnostic Review")}>
+                Book a Strategy Review
+              </ServiceAuditCta>
+
+              <a
+                href="#strategy-tracks"
+                onClick={(e) => scrollToSection(e, "strategy-tracks")}
+                className="inline-flex min-h-12 items-center justify-center gap-2.5 px-6 py-3.5 rounded-full border border-black/15 dark:border-white/15 bg-white/85 dark:bg-white/[0.03] font-heading text-sm font-semibold uppercase tracking-[0.14em] text-neutral-900 dark:text-white hover:border-[#6324FC] hover:text-[#6324FC] dark:hover:border-[#00E5FF] dark:hover:text-[#00E5FF] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]"
+              >
+                <span>Explore 3 Strategy Tracks</span>
+                <ArrowDown aria-hidden="true" className="w-4 h-4" />
+              </a>
+            </div>
+
+            {/* 4-Card Telemetry Strip */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pt-8 border-t border-black/10 dark:border-white/[0.08]">
+              {heroMetrics.map((metric, idx) => {
+                const Icon = metric.icon;
+                return (
+                  <motion.div
+                    key={metric.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.55,
+                      delay: 0.1 + idx * 0.08,
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    className="h-full"
+                  >
+                    <CardSpotlight
+                      color={metric.accent}
+                      elevation="lift"
+                      className="h-full rounded-3xl bg-white dark:bg-[#0A0A0E] dark:bg-gradient-to-b dark:from-white/[0.04] dark:to-white/[0.01] border border-black/10 dark:border-white/[0.08] p-6 shadow-sm dark:shadow-2xl flex flex-col justify-between"
+                    >
                       <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 shadow-sm"
-                        style={{
-                          backgroundColor: `${sub.accent}15`,
-                          border: `1px solid ${sub.accent}30`,
-                        }}
-                      >
-                        <Icon className="w-6 h-6" style={{ color: sub.accent }} />
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-black/15 dark:via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20"
+                      />
+
+                      <div className="relative z-10">
+                        <div className="flex items-center justify-between gap-3 mb-5">
+                          <div
+                            className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-500 motion-safe:group-hover:scale-110 shadow-xs"
+                            style={{
+                              backgroundColor: `${metric.accent}15`,
+                              border: `1px solid ${metric.accent}35`,
+                            }}
+                          >
+                            <Icon
+                              aria-hidden="true"
+                              className="w-5 h-5 text-[color:var(--st-ic-light)] dark:text-[color:var(--st-ic-dark)]"
+                              style={
+                                {
+                                  "--st-ic-light": metric.lightAccent,
+                                  "--st-ic-dark": metric.accent,
+                                } as CSSProperties
+                              }
+                            />
+                          </div>
+
+                          <span className="font-mono text-[11px] font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full bg-[#F5F5F0]/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] text-neutral-600 dark:text-white/55">
+                            {metric.id} {"//"} {metric.tag}
+                          </span>
+                        </div>
+
+                        <div
+                          className="font-heading normal-case text-4xl sm:text-5xl font-bold tracking-tight text-[color:var(--st-val-light)] dark:text-[color:var(--st-val-dark)] mb-2 leading-none"
+                          style={
+                            {
+                              "--st-val-light": metric.lightAccent,
+                              "--st-val-dark": metric.accent,
+                            } as CSSProperties
+                          }
+                        >
+                          <AnimatedStrategyCounter
+                            from={metric.from}
+                            to={metric.to}
+                            decimals={metric.decimals}
+                            prefix={metric.prefix}
+                            suffix={metric.suffix}
+                          />
+                        </div>
+
+                        <div className="font-mono text-xs uppercase tracking-[0.18em] font-bold text-neutral-900 dark:text-white mb-1.5">
+                          {metric.label}
+                        </div>
+
+                        <p className="font-sans text-xs sm:text-[13px] text-neutral-600 dark:text-white/55 leading-relaxed">
+                          {metric.desc}
+                        </p>
                       </div>
-                      <span
-                        className="font-heading text-[12px] tracking-widest px-3 py-1 rounded-full border uppercase"
-                        style={{
-                          borderColor: `${sub.accent}40`,
-                          color: sub.accent,
-                          backgroundColor: `${sub.accent}08`,
+
+                      <div className="relative z-10 mt-5 pt-3.5 border-t border-black/10 dark:border-white/[0.06] flex items-center justify-between gap-2">
+                        <span
+                          className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-[color:var(--st-st-light)] dark:text-[color:var(--st-st-dark)]"
+                          style={
+                            {
+                              "--st-st-light": metric.lightAccent,
+                              "--st-st-dark": metric.accent,
+                            } as CSSProperties
+                          }
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="w-1.5 h-1.5 rounded-full motion-safe:animate-pulse shrink-0 bg-[var(--st-dot-light)] dark:bg-[var(--st-dot-dark)]"
+                            style={
+                              {
+                                "--st-dot-light": metric.lightAccent,
+                                "--st-dot-dark": metric.accent,
+                              } as CSSProperties
+                            }
+                          />
+                          {metric.status}
+                        </span>
+                      </div>
+                    </CardSpotlight>
+                  </motion.div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            2. UNIFIED SPLIT CONSOLE — OUR 3 CORE STRATEGY TRACKS
+            ========================================================= */}
+        <section
+          id="strategy-tracks"
+          aria-labelledby="str-tracks-heading"
+          className="relative w-full py-16 md:py-24 scroll-mt-24 border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 md:mb-12 gap-6">
+              <div>
+                <div className="flex items-center gap-4 mb-4">
+                  <div className="w-12 h-[1px] bg-gradient-to-r from-[#6324FC] to-[#00E5FF]" />
+                  <span className="font-mono text-xs sm:text-[13px] tracking-[0.35em] text-[#5220C6] dark:text-[#A78BFA] uppercase font-semibold flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] motion-safe:animate-pulse" />
+                    SPECIALIZED ADVISORY DIVISIONS
+                  </span>
+                </div>
+                <h2
+                  id="str-tracks-heading"
+                  className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white"
+                >
+                  OUR 3 CORE{" "}
+                  <span className="italic text-[#6324FC] drop-shadow-[0_0_30px_rgba(99,36,252,0.3)]">
+                    STRATEGY
+                  </span>{" "}
+                  <span className="stroke-text opacity-95">TRACKS.</span>
+                </h2>
+              </div>
+
+              <p className="font-sans font-normal dark:font-light text-neutral-700 dark:text-white/70 max-w-md text-sm sm:text-base leading-relaxed border-l-2 border-[#6324FC]/60 pl-5">
+                Hover or select an advisory track below to inspect its scope,
+                deliverables, and tooling — or open its full breakdown.
+              </p>
+            </div>
+
+            <div className="relative rounded-3xl bg-white dark:bg-[#0B0B11] border border-black/10 dark:border-white/[0.09] shadow-xl dark:shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 right-0 h-[3px] z-30 transition-all duration-500"
+                style={{
+                  background: `linear-gradient(90deg, ${selectedTrack.accent}, #6324FC 55%, transparent)`,
+                }}
+              />
+
+              {/* Left 5 Columns: Recessed Selector Rail */}
+              <div className="lg:col-span-5 bg-[#FAF9F6] dark:bg-[#08080D] border-b lg:border-b-0 lg:border-r border-black/10 dark:border-white/[0.08] p-3.5 sm:p-5 flex flex-col">
+                <div className="flex items-center justify-between px-2 pb-3 mb-2 border-b border-black/[0.07] dark:border-white/[0.07] font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-500 dark:text-white/45">
+                  <span>01–03 // STRATEGY TRACKS</span>
+                  <span className="text-[#5220C6] dark:text-[#A78BFA] font-semibold">
+                    HOVER TO INSPECT
+                  </span>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Strategy service tracks"
+                  onKeyDown={handleTrackKeyDown}
+                  className="flex flex-col gap-2.5 flex-1"
+                >
+                  {strategyTracks.map((track, idx) => {
+                    const TrackIcon = track.icon;
+                    const isSelected = idx === activeTrackIndex;
+                    const isMobileOpen = mobileOpenTrack === idx;
+
+                    return (
+                      <div key={track.id} className="flex-1 flex flex-col">
+                        <button
+                          type="button"
+                          role="tab"
+                          id={`str-track-tab-${track.id}`}
+                          aria-selected={isSelected}
+                          aria-expanded={isMobileOpen}
+                          aria-controls="str-track-panel"
+                          onPointerEnter={(e) => {
+                            if (e.pointerType === "mouse") setActiveTrackIndex(idx);
+                          }}
+                          onClick={() => handleTrackSelect(idx)}
+                          className={`group/tab relative w-full text-left rounded-2xl p-4 sm:p-5 border transition-all duration-300 cursor-pointer touch-manipulation flex-1 flex flex-col justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF] ${
+                            isSelected
+                              ? `bg-white dark:bg-[#12121A] border-black/15 dark:border-white/15 shadow-md dark:shadow-xl ${
+                                  isMobileOpen ? "rounded-b-none lg:rounded-b-2xl" : ""
+                                }`
+                              : "bg-transparent border-transparent hover:bg-white/75 dark:hover:bg-white/[0.03] hover:border-black/10 dark:hover:border-white/[0.08]"
+                          }`}
+                        >
+                          {isSelected && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute left-0 top-3.5 bottom-3.5 w-[3px] rounded-r-full"
+                              style={{ backgroundColor: track.accent }}
+                            />
+                          )}
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-start gap-3.5 min-w-0">
+                              <div
+                                className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-transform duration-300 group-hover/tab:scale-105"
+                                style={{
+                                  backgroundColor: isSelected
+                                    ? `${track.accent}18`
+                                    : "rgba(128,128,140,0.08)",
+                                  border: isSelected
+                                    ? `1px solid ${track.accent}40`
+                                    : "1px solid transparent",
+                                }}
+                              >
+                                <TrackIcon
+                                  aria-hidden="true"
+                                  className="w-4 h-4 text-[color:var(--tr-ic-light)] dark:text-[color:var(--tr-ic-dark)]"
+                                  style={
+                                    {
+                                      "--tr-ic-light": isSelected ? track.lightAccent : "#52525b",
+                                      "--tr-ic-dark": isSelected ? track.accent : "#a1a1aa",
+                                    } as CSSProperties
+                                  }
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="font-mono text-[10px] uppercase tracking-[0.2em] font-bold text-neutral-500 dark:text-white/45 mb-0.5">
+                                  TRACK {track.num} {"//"} {track.tag}
+                                </div>
+                                <div className="font-heading normal-case text-base sm:text-lg font-bold text-neutral-900 dark:text-white leading-snug">
+                                  {track.title}
+                                </div>
+                                <p className="font-sans text-xs text-neutral-600 dark:text-white/55 leading-relaxed mt-1 line-clamp-2">
+                                  {track.tagline}
+                                </p>
+                              </div>
+                            </div>
+                            <ArrowUpRight
+                              aria-hidden="true"
+                              className={`hidden lg:block w-4 h-4 shrink-0 mt-1 transition-all duration-300 ${
+                                isSelected
+                                  ? "text-[#6324FC] dark:text-[#00E5FF] translate-x-0.5 -translate-y-0.5"
+                                  : "text-neutral-400 dark:text-white/25 group-hover/tab:translate-x-0.5"
+                              }`}
+                            />
+                            <ChevronDown
+                              aria-hidden="true"
+                              className={`lg:hidden w-5 h-5 shrink-0 mt-1 text-neutral-500 dark:text-white/55 transition-transform duration-300 ${
+                                isMobileOpen ? "rotate-180 text-[#6324FC] dark:text-[#A78BFA]" : ""
+                              }`}
+                            />
+                          </div>
+                        </button>
+
+                        {/* Mobile & Tablet (< lg): Inline Accordion Details */}
+                        <AnimatePresence initial={false}>
+                          {isMobileOpen && (
+                            <motion.div
+                              key={`mobile-track-${track.id}`}
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                              className="lg:hidden overflow-hidden rounded-b-2xl -mt-1 pt-1 bg-white dark:bg-[#11111A] border-x border-b border-black/10 dark:border-white/10 shadow-sm"
+                            >
+                              <div className="px-4 sm:px-5 pb-5 pt-3.5 space-y-4 border-t border-black/[0.06] dark:border-white/[0.07]">
+                                <div className="grid grid-cols-3 gap-2">
+                                  {track.kpis.map((kpi) => (
+                                    <div
+                                      key={kpi.label}
+                                      className="px-2.5 py-2.5 rounded-xl bg-[#F5F5F0]/85 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.07]"
+                                    >
+                                      <div
+                                        className="font-heading normal-case text-base font-bold leading-none text-[color:var(--m-tr-light)] dark:text-[color:var(--m-tr-dark)]"
+                                        style={
+                                          {
+                                            "--m-tr-light": track.lightAccent,
+                                            "--m-tr-dark": track.accent,
+                                          } as CSSProperties
+                                        }
+                                      >
+                                        {kpi.value}
+                                      </div>
+                                      <div className="font-mono text-[9px] uppercase tracking-wider text-neutral-600 dark:text-white/50 mt-1 truncate">
+                                        {kpi.label}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <p className="font-sans text-sm text-neutral-700 dark:text-white/75 leading-relaxed">
+                                  {track.summary}
+                                </p>
+
+                                <div className="space-y-2">
+                                  {track.deliverables.map((item) => (
+                                    <div
+                                      key={item}
+                                      className="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F5F5F0]/75 dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.07] text-xs text-neutral-800 dark:text-white/85"
+                                    >
+                                      <CheckCircle2
+                                        aria-hidden="true"
+                                        className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--m-ck-light)] dark:text-[color:var(--m-ck-dark)]"
+                                        style={
+                                          {
+                                            "--m-ck-light": track.lightAccent,
+                                            "--m-ck-dark": track.accent,
+                                          } as CSSProperties
+                                        }
+                                      />
+                                      <span className="leading-snug">{item}</span>
+                                    </div>
+                                  ))}
+                                </div>
+
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                  {track.stack.map((tool) => (
+                                    <span
+                                      key={tool}
+                                      className="px-2.5 py-1 text-[11px] font-mono rounded-lg bg-[#F5F5F0]/90 dark:bg-white/[0.04] text-neutral-700 dark:text-white/75 border border-black/10 dark:border-white/[0.07]"
+                                    >
+                                      {tool}
+                                    </span>
+                                  ))}
+                                </div>
+
+                                <Link
+                                  href={track.href}
+                                  className="normal-case w-full inline-flex min-h-11 items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#6324FC] text-white hover:bg-[#521bd6] font-mono text-xs tracking-wider uppercase font-bold shadow-md shadow-[#6324FC]/20 transition-all"
+                                >
+                                  <span>Explore Track Details</span>
+                                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                                </Link>
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Right 7 Columns (Desktop Only): Integrated Spec Panel */}
+              <div
+                id="str-track-panel"
+                role="tabpanel"
+                aria-labelledby={`str-track-tab-${selectedTrack.id}`}
+                className="hidden lg:flex lg:col-span-7"
+              >
+                <CardSpotlight
+                  color={selectedTrack.accent}
+                  elevation="none"
+                  showBrackets={false}
+                  className="w-full p-6 sm:p-8 lg:p-10 bg-white dark:bg-[#0B0B11] flex flex-col justify-between"
+                >
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={selectedTrack.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -8 }}
+                      transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                      className="flex flex-col h-full justify-between space-y-7"
+                    >
+                      <div className="space-y-6">
+                        <div className="flex items-center gap-3.5">
+                          <div
+                            className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0"
+                            style={{
+                              backgroundColor: `${selectedTrack.accent}18`,
+                              border: `1px solid ${selectedTrack.accent}40`,
+                            }}
+                          >
+                            <SelectedTrackIcon
+                              aria-hidden="true"
+                              className="w-6 h-6 text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)]"
+                              style={
+                                {
+                                  "--tr-light": selectedTrack.lightAccent,
+                                  "--tr-dark": selectedTrack.accent,
+                                } as CSSProperties
+                              }
+                            />
+                          </div>
+                          <div>
+                            <div
+                              className="font-mono text-[11px] uppercase tracking-[0.22em] font-bold text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)]"
+                              style={
+                                {
+                                  "--tr-light": selectedTrack.lightAccent,
+                                  "--tr-dark": selectedTrack.accent,
+                                } as CSSProperties
+                              }
+                            >
+                              TRACK {selectedTrack.num} {"//"} {selectedTrack.tag}
+                            </div>
+                            <h3 className="font-heading normal-case text-2xl sm:text-3xl font-bold text-neutral-900 dark:text-white leading-tight mt-0.5">
+                              {selectedTrack.title}
+                            </h3>
+                          </div>
+                        </div>
+
+                        {/* 3-KPI Strip */}
+                        <div className="grid grid-cols-3 gap-3">
+                          {selectedTrack.kpis.map((kpi) => (
+                            <div
+                              key={kpi.label}
+                              className="rounded-2xl bg-[#F5F5F0]/80 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08] p-3.5 sm:p-4"
+                            >
+                              <div
+                                className="font-heading normal-case text-lg sm:text-2xl font-bold text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)] leading-none"
+                                style={
+                                  {
+                                    "--tr-light": selectedTrack.lightAccent,
+                                    "--tr-dark": selectedTrack.accent,
+                                  } as CSSProperties
+                                }
+                              >
+                                {kpi.value}
+                              </div>
+                              <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-500 dark:text-white/50 mt-1.5">
+                                {kpi.label}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <p className="font-sans font-normal dark:font-light text-sm sm:text-base text-neutral-700 dark:text-white/75 leading-relaxed">
+                          {selectedTrack.summary}
+                        </p>
+
+                        {/* 2x2 Deliverables Grid */}
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {selectedTrack.deliverables.map((item) => (
+                            <div
+                              key={item}
+                              className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-[#F5F5F0]/70 dark:bg-white/[0.025] border border-black/[0.07] dark:border-white/[0.07]"
+                            >
+                              <CheckCircle2
+                                aria-hidden="true"
+                                className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--tr-light)] dark:text-[color:var(--tr-dark)]"
+                                style={
+                                  {
+                                    "--tr-light": selectedTrack.lightAccent,
+                                    "--tr-dark": selectedTrack.accent,
+                                  } as CSSProperties
+                                }
+                              />
+                              <span className="font-sans text-xs sm:text-[13px] text-neutral-800 dark:text-white/85 leading-snug">
+                                {item}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Tool Chips + Deep Spec Link */}
+                      <div className="pt-6 border-t border-black/10 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+                        <div className="flex flex-wrap gap-2">
+                          {selectedTrack.stack.map((tool) => (
+                            <span
+                              key={tool}
+                              className="px-3 py-1 rounded-full bg-[#F5F5F0]/90 dark:bg-white/[0.05] border border-black/10 dark:border-white/10 font-mono text-[11px] text-neutral-700 dark:text-white/75 normal-case"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
+
+                        <Link
+                          href={selectedTrack.href}
+                          className="normal-case inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#6324FC] hover:bg-[#521bd6] text-white font-heading text-xs font-semibold uppercase tracking-[0.14em] transition-colors shadow-md shadow-[#6324FC]/25"
+                        >
+                          <span>Explore Track Details</span>
+                          <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                </CardSpotlight>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            3. HOMEPAGE-STYLE STRATEGIC READINESS STUDIO
+            ========================================================= */}
+        <section
+          aria-labelledby="str-studio-heading"
+          className="relative w-full py-20 md:py-28 bg-white/60 dark:bg-[#08080C] border-b border-black/10 dark:border-white/[0.06] overflow-hidden"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[820px] h-[520px] bg-[radial-gradient(circle,rgba(0,229,255,0.08)_0%,transparent_70%)]"
+          />
+
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="text-center max-w-3xl mx-auto mb-10 md:mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-[#087889] dark:text-[#00E5FF] text-xs sm:text-[13px] font-mono font-semibold tracking-widest uppercase mb-5">
+                <Activity aria-hidden="true" className="w-3.5 h-3.5" />
+                <span>STRATEGIC READINESS BENCHMARK</span>
+              </div>
+              <h2
+                id="str-studio-heading"
+                className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.9] tracking-tighter uppercase text-neutral-900 dark:text-white mb-4"
+              >
+                STRATEGY{" "}
+                <span className="italic text-[#6324FC]">READINESS</span>{" "}
+                <span className="stroke-text opacity-95">STUDIO.</span>
+              </h2>
+              <p className="font-sans font-normal dark:font-light text-neutral-700 dark:text-white/70 text-sm sm:text-lg leading-relaxed">
+                Hover between advisory disciplines and company scales to see how
+                builder-led diagnostics eliminate expensive rework.
+              </p>
+            </div>
+
+            {/* Spinning Conic-Gradient Pill Switcher (2x2 Grid on Mobile, Pill Row on Desktop) */}
+            <div className="w-full flex justify-center mb-10 md:mb-16">
+              <div className="relative p-[1.5px] rounded-2xl sm:rounded-full overflow-hidden w-full max-w-md sm:max-w-full sm:w-auto inline-flex items-center justify-center isolate shadow-lg shadow-[#6324FC]/10">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-2xl sm:rounded-full"
+                >
+                  <div className="w-[160%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] motion-safe:animate-[spin_7s_linear_infinite] rounded-full" />
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Compare strategy postures"
+                  className="relative w-full sm:w-auto p-1.5 bg-white/95 dark:bg-[#0A0A10]/95 backdrop-blur-xl rounded-2xl sm:rounded-full grid grid-cols-2 sm:flex sm:flex-nowrap items-center justify-center gap-1.5 sm:gap-1 z-10"
+                >
+                  {(Object.keys(STRATEGY_PLAYBOOKS) as StrategyModeKey[]).map((key) => {
+                    const pb = STRATEGY_PLAYBOOKS[key];
+                    const PbIcon = pb.icon;
+                    const isSelected = activePlaybook === key;
+                    const isNegativeKey = key === "adhoc";
+
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        id={`str-pb-tab-${key}`}
+                        aria-selected={isSelected}
+                        aria-controls="str-pb-panel"
+                        onClick={() => setActivePlaybook(key)}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === "mouse") setActivePlaybook(key);
                         }}
+                        className={`normal-case relative z-20 min-h-11 py-2.5 sm:py-3 px-3 sm:px-6 rounded-xl sm:rounded-full font-heading text-xs sm:text-sm tracking-wide sm:tracking-wider font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer touch-manipulation select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF] ${
+                          isSelected
+                            ? isNegativeKey
+                              ? "bg-rose-600 text-white shadow-md shadow-rose-600/25"
+                              : "bg-[#6324FC] text-white shadow-md shadow-[#6324FC]/30"
+                            : "bg-black/[0.025] sm:bg-transparent dark:bg-white/[0.03] sm:dark:bg-transparent text-neutral-700 dark:text-white/65 hover:text-neutral-900 dark:hover:text-white"
+                        }`}
                       >
-                        {sub.badge}
+                        <span
+                          className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
+                          style={isSelected ? { color: "#ffffff" } : undefined}
+                        >
+                          <PbIcon
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"
+                            style={
+                              isSelected
+                                ? { color: "#ffffff", stroke: "#ffffff" }
+                                : undefined
+                            }
+                          />
+                          <span>{pb.shortLabel}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* 2-Column Cinematic Split (Mobile: Telemetry Card FIRST) */}
+            <div
+              id="str-pb-panel"
+              role="tabpanel"
+              aria-labelledby={`str-pb-tab-${activePlaybook}`}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center"
+            >
+              <div className="order-2 lg:order-1 lg:col-span-6 space-y-7">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={selectedPlaybook.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="space-y-4"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className="w-8 h-[1.5px] bg-[var(--sp-bar-light)] dark:bg-[var(--sp-bar-dark)]"
+                        style={
+                          {
+                            "--sp-bar-light": selectedPlaybook.lightAccent,
+                            "--sp-bar-dark": selectedPlaybook.accent,
+                          } as CSSProperties
+                        }
+                      />
+                      <span
+                        className="font-mono text-xs tracking-[0.25em] uppercase font-bold text-[color:var(--sp-light)] dark:text-[color:var(--sp-dark)]"
+                        style={
+                          {
+                            "--sp-light": selectedPlaybook.lightAccent,
+                            "--sp-dark": selectedPlaybook.accent,
+                          } as CSSProperties
+                        }
+                      >
+                        {selectedPlaybook.eyebrow}
                       </span>
                     </div>
 
-                    <h3 className="font-heading text-2xl sm:text-3xl mb-2 text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors duration-300">
-                      {sub.title}
+                    <h3 className="font-heading normal-case text-3xl sm:text-5xl leading-[0.96] tracking-tight text-neutral-900 dark:text-white">
+                      {selectedPlaybook.title}
                     </h3>
-                    <p
-                      className="font-heading text-[14px] tracking-wider uppercase mb-5 font-semibold"
-                      style={{ color: sub.accent }}
-                    >
-                      {sub.tagline}
+
+                    <p className="font-sans font-normal dark:font-light text-base sm:text-lg text-neutral-600 dark:text-white/70 leading-relaxed border-l-2 border-[#6324FC]/45 pl-5">
+                      {selectedPlaybook.summary}
                     </p>
+                  </motion.div>
+                </AnimatePresence>
 
-                    <p className="font-sans text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed mb-6">
-                      {sub.description}
-                    </p>
-
-                    {/* Highlights */}
-                    <div className="space-y-2.5 mb-8 border-t border-black/5 dark:border-white/5 pt-5">
-                      {sub.highlights.map((h, idx) => (
-                        <div key={idx} className="flex items-start gap-2 text-[14px] text-neutral-700 dark:text-neutral-300">
-                          <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" style={{ color: sub.accent }} />
-                          <span>{h}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Tech Pills */}
-                    <div className="flex flex-wrap gap-1.5 mb-8">
-                      {sub.techPills.map((pill, j) => (
-                        <span
-                          key={j}
-                          className="px-2.5 py-1 text-[12px] font-heading tracking-wider rounded-md bg-neutral-100 dark:bg-white/5 text-neutral-700 dark:text-neutral-300 border border-black/5 dark:border-white/5"
-                        >
-                          {pill}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Deep Navigation Link */}
-                  <Link
-                    href={sub.slug}
-                    className="w-full py-4 px-6 rounded-2xl flex items-center justify-between transition-all duration-300 font-heading text-[14px] tracking-wider uppercase font-bold text-neutral-900 dark:text-white border border-black/10 dark:border-white/10 hover:border-transparent group/btn relative overflow-hidden"
-                    style={{
-                      background: `linear-gradient(to right, ${sub.accent}12, transparent)`,
-                    }}
-                  >
-                    <span className="flex items-center gap-2">
-                      EXPLORE {sub.title.split(" ")[0]} DEEP PRACTICE
+                {/* Org Scale Selector (Desktop — shown inline inside Telemetry Card on mobile) */}
+                <div className="hidden lg:block">
+                  <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/50 mb-3">
+                    <span>ORGANIZATION SCALE</span>
+                    <span className="text-[#5220C6] dark:text-[#A78BFA]">
+                      {selectedOrgScale.caption}
                     </span>
-                    <ArrowRight className="w-4 h-4 transition-transform duration-300 motion-safe:group-hover/btn:translate-x-1" style={{ color: sub.accent }} />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 4. INTERACTIVE TRANSFORMATION & ROI SIMULATOR             */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/50 dark:bg-[#08080c]/50">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00FFA3]/10 border border-[#00FFA3]/30 text-emerald-600 dark:text-[#00FFA3] text-[14px] font-heading tracking-widest uppercase mb-4">
-              <Zap className="w-3.5 h-3.5" />
-              <span>STRATEGIC ROI ENGINE</span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight mb-6">
-              DIGITAL TRANSFORMATION & ROI SIMULATOR
-            </h2>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 text-base sm:text-lg leading-relaxed">
-              Model your prospective annual infrastructure savings, net revenue expansion, and deployment velocity
-              across different transformation scenarios and 90-day roadmaps.
-            </p>
-          </div>
-
-          {/* Simulator Cockpit */}
-          <div className="rounded-3xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 p-6 sm:p-10 shadow-2xl overflow-hidden">
-            {/* 1. Strategy Presets */}
-            <div className="mb-8">
-              <div className="text-xs font-heading tracking-widest text-neutral-600 dark:text-neutral-400 uppercase mb-3 flex items-center justify-between">
-                <span>SELECT TRANSFORMATION SCENARIO</span>
-                <span className="text-[#6324FC] font-semibold">{selectedPreset.badge}</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {(Object.keys(STRATEGY_PRESETS) as ScenarioType[]).map((key) => {
-                  const preset = STRATEGY_PRESETS[key];
-                  const isSelected = activeScenario === key;
-                  return (
-                    <button
-                      key={key}
-                      onClick={() => setActiveScenario(key)}
-                      className={`p-4 rounded-2xl border text-left transition-all duration-300 flex flex-col justify-between ${isSelected
-                        ? "bg-neutral-100 dark:bg-white/10 shadow-md scale-[1.02]"
-                        : "bg-white dark:bg-white/[0.02] border-black/10 dark:border-white/5 hover:border-black/25 dark:hover:border-white/20"
-                        }`}
-                      style={{
-                        borderColor: isSelected ? preset.accent : undefined,
-                      }}
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span
-                          className="w-2.5 h-2.5 rounded-full"
-                          style={{ backgroundColor: preset.accent }}
-                        />
-                        <span className="text-[10px] font-heading tracking-wider uppercase opacity-70">
-                          {key === "DISCONNECTED_SILOS" ? "DEFICIT" : "SCALE"}
-                        </span>
-                      </div>
-                      <div className="font-heading text-sm font-bold text-neutral-900 dark:text-white">
-                        {preset.name}
-                      </div>
-                      <div className="text-[11px] text-neutral-600 dark:text-neutral-400 line-clamp-1 mt-1 font-sans">
-                        {preset.tagline}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 2. Annual Revenue / Digital Budget Slider */}
-            <div className="p-6 rounded-2xl bg-neutral-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/5 mb-8">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                <div className="flex items-center gap-2">
-                  <Sliders className="w-4 h-4 text-[#6324FC]" />
-                  <label htmlFor="strategy-budget-slider" className="font-heading text-[14px] tracking-wider uppercase text-neutral-800 dark:text-neutral-200 cursor-pointer">
-                    ANNUAL DIGITAL REVENUE / OPERATION BUDGET:
-                  </label>
-                </div>
-                <div className="font-heading text-lg font-bold text-[#6324FC]">
-                  ${(annualRevenueBudget / 1000).toFixed(0)}K / YEAR
-                </div>
-              </div>
-              <input
-                id="strategy-budget-slider"
-                type="range"
-                min="250000"
-                max="5000000"
-                step="50000"
-                value={annualRevenueBudget}
-                onChange={(e) => setAnnualRevenueBudget(Number(e.target.value))}
-                aria-label="Annual digital revenue and operation budget"
-                aria-valuenow={annualRevenueBudget}
-                aria-valuemin={250000}
-                aria-valuemax={5000000}
-                aria-valuetext={`$${(annualRevenueBudget / 1000).toFixed(0)} thousand dollars per year`}
-                className="w-full h-2 bg-neutral-200 dark:bg-white/10 rounded-lg appearance-none cursor-pointer accent-[#6324FC]"
-              />
-              <div className="flex justify-between text-[12px] text-neutral-600 dark:text-neutral-400 font-heading mt-2">
-                <span>$250K (Growing SME)</span>
-                <span>$1.2M (Mid-Market Scale)</span>
-                <span>$5M+ (Enterprise Organization)</span>
-              </div>
-            </div>
-
-            {/* 3. Dynamic Telemetry Metrics */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-              {/* Cost Savings */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>INFRA & TECH DEBT SAVED</span>
-                  <DollarSign className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div
-                  className="font-heading text-3xl font-bold"
-                  style={{
-                    color: dynamicTelemetry.infraSavings > 0 ? "#00FFA3" : "#FF2D55",
-                  }}
-                >
-                  {dynamicTelemetry.infraSavings > 0 ? `-$${(dynamicTelemetry.infraSavings / 1000).toFixed(0)}K` : `+$${(Math.abs(dynamicTelemetry.infraSavings) / 1000).toFixed(0)}K Waste`}
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  {dynamicTelemetry.infraSavings > 0 ? "Saved annually in server/tool consolidation" : "Uncontrolled recurring SaaS bloat"}
-                </div>
-              </div>
-
-              {/* Net Revenue Surge */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>PROJECTED REVENUE EXPANSION</span>
-                  <TrendingUp className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div
-                  className="font-heading text-3xl font-bold"
-                  style={{
-                    color: dynamicTelemetry.netRevenueSurge > 50000 ? "#00E5FF" : "#FF2D55",
-                  }}
-                >
-                  +${(dynamicTelemetry.netRevenueSurge / 1000).toFixed(0)}K/yr
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  {selectedPreset.croLift} Net Conversion Surge
-                </div>
-              </div>
-
-              {/* Feature Velocity Multiplier */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>ENGINEERING SPRINT VELOCITY</span>
-                  <Zap className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div className="font-heading text-3xl font-bold text-[#6324FC]">
-                  {dynamicTelemetry.velocity}
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  Faster feature rollout with Edge CI/CD
-                </div>
-              </div>
-
-              {/* Conversion CRO Gain */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-black/30 border border-black/5 dark:border-white/5">
-                <div className="text-[11px] font-heading tracking-wider uppercase text-neutral-600 dark:text-neutral-400 mb-1 flex items-center justify-between">
-                  <span>FUNNEL EFFICIENCY GAIN</span>
-                  <Target className="w-3.5 h-3.5 text-neutral-400" />
-                </div>
-                <div
-                  className="font-heading text-3xl font-bold"
-                  style={{
-                    color: activeScenario !== "DISCONNECTED_SILOS" ? "#00FFA3" : "#FF2D55",
-                  }}
-                >
-                  {dynamicTelemetry.croGain}
-                </div>
-                <div className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">
-                  Through UX friction elimination
-                </div>
-              </div>
-            </div>
-
-            {/* 4. Interactive 90-Day Roadmap Visualizer */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-neutral-50 dark:bg-black/40 border border-black/5 dark:border-white/5">
-              <div className="flex items-center justify-between mb-6 pb-4 border-b border-black/5 dark:border-white/5">
-                <div className="flex items-center gap-2 text-[14px] font-heading tracking-widest text-neutral-600 dark:text-neutral-400 uppercase">
-                  <Workflow className="w-4 h-4 text-[#6324FC]" />
-                  <span>ACTIONABLE 90-DAY DIGITAL TRANSFORMATION ROADMAP</span>
-                </div>
-                <span className="text-[10px] font-heading px-2.5 py-0.5 rounded-full bg-[#6324FC]/10 text-[#6324FC] uppercase font-bold">
-                  MILESTONES DEFINED UPFRONT
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {selectedPreset.roadmapPhases.map((phase, pIdx) => (
-                  <div
-                    key={pIdx}
-                    className="p-5 rounded-2xl bg-white dark:bg-[#0e0e18] border border-black/10 dark:border-white/10 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-heading tracking-widest text-[#6324FC] uppercase font-bold">
-                          {phase.phase} {"//"} {phase.month}
-                        </span>
-                        <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      </div>
-                      <h4 className="font-heading text-base font-bold text-neutral-900 dark:text-white mb-3">
-                        {phase.title}
-                      </h4>
-                      <ul className="space-y-2 text-[14px] text-neutral-600 dark:text-neutral-400">
-                        {phase.tasks.map((task, tIdx) => (
-                          <li key={tIdx} className="flex items-start gap-2">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] mt-1.5 flex-shrink-0" />
-                            <span>{task}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
                   </div>
-                ))}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {ORG_SCALES.map((scale, idx) => {
+                      const active = idx === orgScaleIdx;
+                      return (
+                        <button
+                          key={scale.id}
+                          type="button"
+                          onPointerEnter={(e) => {
+                            if (e.pointerType === "mouse") setOrgScaleIdx(idx);
+                          }}
+                          onClick={() => setOrgScaleIdx(idx)}
+                          className={`normal-case rounded-2xl p-3.5 text-left border transition-all duration-300 cursor-pointer ${
+                            active
+                              ? "bg-[#6324FC] border-[#6324FC] text-white shadow-md shadow-[#6324FC]/25"
+                              : "bg-white dark:bg-white/[0.03] border-black/10 dark:border-white/[0.08] text-neutral-800 dark:text-white/80 hover:border-[#6324FC]/45"
+                          }`}
+                        >
+                          <div
+                            className="font-heading text-sm font-bold leading-tight"
+                            style={active ? { color: "#ffffff" } : undefined}
+                          >
+                            {scale.label}
+                          </div>
+                          <div
+                            className={`font-mono text-[10px] uppercase tracking-wider mt-1 ${
+                              active ? "text-white/85" : "text-neutral-500 dark:text-white/45"
+                            }`}
+                            style={active ? { color: "rgba(255,255,255,0.85)" } : undefined}
+                          >
+                            {scale.caption}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 4-Node Advisory Flow */}
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/50 mb-3">
+                    ADVISORY SEQUENCE
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {selectedPlaybook.flow.map((node, nodeIdx) => (
+                      <div
+                        key={node.step}
+                        className="relative p-3.5 rounded-2xl bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] flex flex-col justify-between transition-all duration-300 hover:border-[#6324FC]/45 hover:shadow-md motion-safe:hover:-translate-y-1"
+                      >
+                        <div className="flex items-center justify-between mb-2">
+                          <span
+                            className="w-2 h-2 rounded-full bg-[var(--sf-light)] dark:bg-[var(--sf-dark)]"
+                            style={
+                              {
+                                "--sf-light": selectedPlaybook.lightAccent,
+                                "--sf-dark": selectedPlaybook.accent,
+                              } as CSSProperties
+                            }
+                          />
+                          <span className="font-mono text-[10px] text-neutral-400 dark:text-white/35">
+                            {node.step}
+                          </span>
+                        </div>
+                        <div className="font-mono text-[10px] uppercase tracking-wider font-bold text-neutral-500 dark:text-white/50">
+                          {node.label}
+                        </div>
+                        <div className="font-sans text-xs font-semibold text-neutral-900 dark:text-white leading-snug mt-0.5">
+                          {node.value}
+                        </div>
+                        {nodeIdx < 3 && (
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="hidden sm:block w-3.5 h-3.5 text-neutral-400 dark:text-white/30 absolute -right-3 top-1/2 -translate-y-1/2 z-10"
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ========================================================= */}
-      {/* 5. 4-STAGE STRATEGIC PROTOCOL TABS                        */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="mb-16">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-[2px] bg-[#6324FC]" />
-              <span className="font-heading text-[14px] tracking-[0.3em] text-[#6324FC] uppercase">
-                STRATEGIC EXECUTION PROTOCOL
-              </span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.9] tracking-tight">
-              HOW WE DELIVER DIGITAL TRANSFORMATION
-            </h2>
-          </div>
-
-          {/* Tabs */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-10">
-            {protocolStages.map((stage, idx) => {
-              const isSelected = activeProtocolTab === idx;
-              return (
-                <button
-                  key={idx}
-                  onClick={() => setActiveProtocolTab(idx)}
-                  className={`p-5 rounded-2xl text-left border transition-all duration-300 flex flex-col justify-between ${isSelected
-                    ? "bg-white dark:bg-[#101018] shadow-lg border-[#6324FC] scale-[1.02]"
-                    : "bg-white/60 dark:bg-white/[0.02] border-black/10 dark:border-white/5 hover:border-black/20 dark:hover:border-white/20"
-                    }`}
-                >
-                  <span
-                    className="font-heading text-[14px] font-bold mb-2 tracking-widest"
-                    style={{ color: isSelected ? stage.color : undefined }}
-                  >
-                    STAGE {stage.id}
-                  </span>
-                  <span className="font-heading text-base font-bold text-neutral-900 dark:text-white line-clamp-1">
-                    {stage.title}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Active Tab Card */}
-          <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 shadow-xl relative overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8">
+              {/* Right 6 Columns (Desktop) / First (Mobile): 3D-Tilt Telemetry Card */}
+              <div className="order-1 lg:order-2 lg:col-span-6 relative group/card perspective-[1000px]">
                 <div
-                  className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-heading tracking-widest uppercase mb-4"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-6 rounded-[2.5rem] opacity-0 group-hover/card:opacity-100 transition-opacity duration-700 bg-[radial-gradient(ellipse_at_center,rgba(99,36,252,0.22)_0%,rgba(0,229,255,0.14)_45%,transparent_75%)]"
+                />
+
+                <motion.div
+                  onMouseMove={handleCardMouseMove}
+                  onMouseLeave={handleCardMouseLeave}
                   style={{
-                    backgroundColor: `${protocolStages[activeProtocolTab].color}15`,
-                    color: protocolStages[activeProtocolTab].color,
-                    border: `1px solid ${protocolStages[activeProtocolTab].color}30`,
+                    rotateX: cardRotateX,
+                    rotateY: cardRotateY,
+                    transformStyle: "preserve-3d",
                   }}
                 >
-                  STAGE {protocolStages[activeProtocolTab].id} {"//"} ADVISORY & EXECUTION PROTOCOL
-                </div>
-                <h3 className="font-heading text-3xl sm:text-4xl text-neutral-900 dark:text-white mb-2">
-                  {protocolStages[activeProtocolTab].title}
-                </h3>
-                <p className="font-heading text-sm text-[#6324FC] tracking-wider uppercase mb-6 font-semibold">
-                  {protocolStages[activeProtocolTab].subtitle}
-                </p>
-                <p className="font-sans text-base sm:text-lg text-neutral-600 dark:text-neutral-400 leading-relaxed mb-8">
-                  {protocolStages[activeProtocolTab].description}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {protocolStages[activeProtocolTab].deliverables.map((del, dIdx) => (
+                  <CardSpotlight
+                    color={selectedPlaybook.accent}
+                    elevation="none"
+                    className="rounded-[1.75rem] lg:rounded-[2rem] bg-white dark:bg-[#0D0D14] border border-black/10 dark:border-white/10 p-5 sm:p-7 lg:p-10 shadow-xl dark:shadow-2xl overflow-hidden transition-colors duration-500 group-hover/card:border-[#6324FC]/35 dark:group-hover/card:border-white/20"
+                  >
                     <div
-                      key={dIdx}
-                      className="p-3.5 rounded-xl bg-neutral-50 dark:bg-white/5 border border-black/5 dark:border-white/5 flex items-center gap-3 text-sm text-neutral-800 dark:text-neutral-200"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-[#00FFA3] flex-shrink-0" />
-                      <span>{del}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#6324FC]/60 dark:via-[#00E5FF]/60 to-transparent -translate-x-full group-hover/card:translate-x-full transition-transform duration-1000 ease-out z-20"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(99,36,252,0.18)_0%,transparent_70%)]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(0,229,255,0.14)_0%,transparent_70%)]"
+                    />
 
-              <div className="lg:col-span-4 flex flex-col items-center justify-center p-8 rounded-2xl bg-neutral-50 dark:bg-white/[0.02] border border-black/5 dark:border-white/5 text-center">
-                <div
-                  className="w-20 h-20 rounded-3xl flex items-center justify-center mb-6 shadow-lg"
-                  style={{
-                    backgroundColor: `${protocolStages[activeProtocolTab].color}20`,
-                    border: `1px solid ${protocolStages[activeProtocolTab].color}40`,
-                  }}
-                >
-                  {activeProtocolTab === 0 && <Eye className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                  {activeProtocolTab === 1 && <Compass className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                  {activeProtocolTab === 2 && <Cpu className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                  {activeProtocolTab === 3 && <BarChart3 className="w-10 h-10" style={{ color: protocolStages[activeProtocolTab].color }} />}
-                </div>
-                <div className="font-heading text-xl font-bold text-neutral-900 dark:text-white mb-2">
-                  Zero Theory Gap
-                </div>
-                <p className="text-xs text-neutral-600 dark:text-neutral-400 font-sans leading-relaxed">
-                  We bridge strategy and production engineering under one roof with direct deployment responsibility.
-                </p>
+                    <div className="relative z-10" style={{ transform: "translateZ(24px)" }}>
+                      {/* Mobile Compact Active Mode Header */}
+                      <div className="lg:hidden flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-black/[0.08] dark:border-white/[0.08]">
+                        <div className="min-w-0">
+                          <div className="font-mono text-[10px] tracking-[0.2em] uppercase font-bold text-[#5220C6] dark:text-[#A78BFA] truncate">
+                            {selectedPlaybook.eyebrow}
+                          </div>
+                          <div className="font-heading text-lg font-bold text-neutral-900 dark:text-white leading-tight truncate">
+                            {selectedPlaybook.title}
+                          </div>
+                        </div>
+                        <span className="shrink-0 font-mono text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#6324FC]/10 text-[#5220C6] dark:text-[#A78BFA] tabular-nums">
+                          {selectedOrgScale.label}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 lg:gap-6 pb-4 lg:pb-7 mb-4 lg:mb-7 border-b border-black/10 dark:border-white/[0.08]">
+                        <div>
+                          <div className="font-heading normal-case text-4xl sm:text-5xl font-bold tracking-tighter text-neutral-900 dark:text-white tabular-nums leading-none">
+                            {selectedPlaybook.baseClarity}
+                          </div>
+                          <div className="font-mono text-[11px] sm:text-xs tracking-[0.2em] uppercase font-bold text-[#6324FC] dark:text-[#00E5FF] mt-2">
+                            {selectedPlaybook.baseClarityLabel}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="font-heading normal-case text-4xl sm:text-5xl font-bold tracking-tighter text-neutral-900 dark:text-white tabular-nums leading-none">
+                            {adjustedReadiness}
+                            <span className="text-xl text-neutral-400 dark:text-white/40">
+                              /100
+                            </span>
+                          </div>
+                          <div className="font-mono text-[11px] sm:text-xs tracking-[0.2em] uppercase font-bold text-[#6324FC] dark:text-[#00E5FF] mt-2">
+                            EXECUTION READINESS
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3.5 lg:space-y-5">
+                        {selectedPlaybook.bars.map((bar) => (
+                          <div key={bar.label} className="space-y-2">
+                            <div className="flex items-center justify-between font-mono text-xs tracking-[0.15em] uppercase">
+                              <span className="text-neutral-600 dark:text-white/65">
+                                {bar.label}
+                              </span>
+                              <span className="font-bold text-neutral-900 dark:text-white tabular-nums normal-case">
+                                {bar.value}
+                              </span>
+                            </div>
+                            <div className="relative h-2 bg-neutral-200 dark:bg-white/[0.06] rounded-full overflow-hidden">
+                              <motion.div
+                                initial={false}
+                                animate={{ width: `${bar.percent}%` }}
+                                transition={{
+                                  duration: 0.75,
+                                  ease: [0.16, 1, 0.3, 1],
+                                }}
+                                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#6324FC] to-[#00E5FF] shadow-[0_0_14px_rgba(99,36,252,0.45)]"
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      {/* Mobile Inline Org Scale Toggle */}
+                      <div className="lg:hidden mt-4 pt-4 border-t border-black/10 dark:border-white/[0.08]">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.18em] font-semibold text-neutral-500 dark:text-white/50">
+                            ORGANIZATION SCALE
+                          </span>
+                          <span className="font-mono text-[10px] font-bold text-[#5220C6] dark:text-[#A78BFA]">
+                            {selectedOrgScale.caption}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1.5">
+                          {ORG_SCALES.map((scale, idx) => {
+                            const active = idx === orgScaleIdx;
+                            return (
+                              <button
+                                key={`m-${scale.id}`}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setOrgScaleIdx(idx)}
+                                className={`normal-case py-2 px-2 rounded-xl border text-center transition-all duration-200 cursor-pointer touch-manipulation ${
+                                  active
+                                    ? "bg-[#6324FC] border-[#6324FC] shadow-sm"
+                                    : "bg-[#F5F5F0]/80 dark:bg-white/[0.04] border-black/10 dark:border-white/[0.08]"
+                                }`}
+                              >
+                                <span
+                                  className={`block font-heading text-xs font-bold leading-tight ${
+                                    active ? "text-white" : "text-neutral-900 dark:text-white"
+                                  }`}
+                                  style={active ? { color: "#ffffff" } : undefined}
+                                >
+                                  {scale.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 lg:mt-7 pt-4 lg:pt-5 border-t border-black/10 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                        <span className="font-mono text-xs text-neutral-600 dark:text-white/60">
+                          {selectedPlaybook.footerNote}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            openModal(`Strategy Review — ${selectedPlaybook.shortLabel}`)
+                          }
+                          className="normal-case shrink-0 inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#5220C6] dark:text-[#A78BFA] hover:text-[#6324FC] dark:hover:text-[#00E5FF] transition-colors cursor-pointer"
+                        >
+                          <span>Scope This Sprint</span>
+                          <ArrowUpRight aria-hidden="true" className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </CardSpotlight>
+                </motion.div>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ========================================================= */}
-      {/* 6. SIDE-BY-SIDE BATTLECARD COMPARISON                     */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/40 dark:bg-[#07070b]/40">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-600 dark:text-rose-400 text-[14px] font-heading tracking-widest uppercase mb-4">
-              <span>HEAD-TO-HEAD BATTLECARD</span>
-            </div>
-            <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.95] tracking-tight mb-6">
-              IVORY TOWER CONSULTING VS INJAAZH STRATEGY
-            </h2>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 text-base sm:text-lg">
-              Why high-concurrency commercial scale-ups reject 100-page slide decks and partner with Injaazh for real engineering execution.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Left: Traditional Consultancies */}
-            <div className="p-8 sm:p-10 rounded-3xl bg-rose-500/[0.03] dark:bg-rose-950/[0.12] border border-rose-500/20 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-500">
-                      <ShieldAlert className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white">
-                      Ivory Tower Consultancies
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-heading tracking-widest px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-500 uppercase font-bold">
-                    THEORY ONLY
-                  </span>
-                </div>
-
-                <div className="space-y-4 mb-8">
-                  {battlecardComparison.ivoryTower.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-3 text-sm text-neutral-700 dark:text-neutral-300">
-                      <XCircle className="w-4 h-4 text-rose-500 flex-shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
+        {/* =========================================================
+            4. 4-STAGE ADVISORY LIFECYCLE
+            ========================================================= */}
+        <section
+          aria-labelledby="str-lifecycle-heading"
+          className="relative w-full py-20 md:py-28 border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] font-mono text-xs uppercase tracking-[0.25em] text-[#5220C6] dark:text-[#A78BFA] font-semibold mb-5">
+                <span>ADVISORY CADENCE // 04 PHASES</span>
               </div>
-
-              <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-[14px] text-rose-600 dark:text-rose-300 font-heading tracking-wider uppercase font-semibold">
-                Outcome: Expensive PDFs that collect dust, wasted engineering budgets, and zero revenue acceleration.
-              </div>
-            </div>
-
-            {/* Right: Injaazh Strategy & Engineering */}
-            <div className="p-8 sm:p-10 rounded-3xl bg-emerald-500/[0.04] dark:bg-emerald-950/[0.15] border border-emerald-500/30 flex flex-col justify-between shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-[#00FFA3]/10 rounded-full blur-3xl pointer-events-none" />
-
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-500">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <h3 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white">
-                      Injaazh Pragmatic Engineering Strategy
-                    </h3>
-                  </div>
-                  <span className="text-[10px] font-heading tracking-widest px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 uppercase font-bold">
-                    END-TO-END EXECUTION
-                  </span>
-                </div>
-
-                <div className="space-y-4 mb-8">
-                  {battlecardComparison.injaazhStrategy.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-3 text-sm text-neutral-800 dark:text-neutral-100 font-medium">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span>{point}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[14px] text-emerald-700 dark:text-emerald-300 font-heading tracking-wider uppercase font-semibold flex items-center justify-between">
-                <span>Outcome: Modernized cloud infrastructure, clear KPI visibility, and compounding revenue scale.</span>
-                <Sparkles className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 7. BUSINESS INTELLIGENCE TOOLING ECOSYSTEM                */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-8 h-[2px] bg-[#6324FC]" />
-                <span className="font-heading text-[14px] tracking-[0.3em] text-[#6324FC] uppercase">
-                  ENTERPRISE BI INFRASTRUCTURE
-                </span>
-              </div>
-              <h2 className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.9] tracking-tight">
-                OUR DATA & TELEMETRY STACK
+              <h2
+                id="str-lifecycle-heading"
+                className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white mb-4"
+              >
+                HOW WE{" "}
+                <span className="italic text-[#6324FC]">MAP</span>{" "}
+                <span className="stroke-text opacity-95">EXECUTION.</span>
               </h2>
             </div>
-            <p className="font-sans text-neutral-600 dark:text-neutral-400 max-w-md text-base leading-relaxed">
-              We engineer enterprise data pipelines and visual dashboards using industry-standard cloud warehouses and observability platforms.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {strategyTools.map((tool, i) => (
-              <div
-                key={i}
-                className="p-6 rounded-2xl bg-white dark:bg-[#0c0c14] border border-black/10 dark:border-white/10 hover:border-[#6324FC]/40 transition-all duration-300 group motion-safe:hover:-translate-y-1.5 shadow-sm hover:shadow-xl"
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: tool.color }}
-                  />
-                  <span className="text-[10px] font-heading tracking-wider uppercase text-neutral-500 dark:text-neutral-400">
-                    {tool.category}
-                  </span>
-                </div>
-                <h4 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white mb-2 group-hover:text-[#6324FC] transition-colors">
-                  {tool.name}
-                </h4>
-                <p className="font-sans text-[14px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  {tool.desc}
-                </p>
+            {/* Mobile & Tablet (< lg): Inline Expandable Accordion Lifecycle */}
+            <div className="lg:hidden space-y-3">
+              {lifecycleStages.map((stage, idx) => {
+                const isSelected = mobileOpenStage === idx;
+                return (
+                  <div
+                    key={stage.id}
+                    className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
+                      isSelected
+                        ? "bg-white dark:bg-[#0D0D14] border-[#6324FC] shadow-lg"
+                        : "bg-white/85 dark:bg-white/[0.02] border-black/10 dark:border-white/[0.08]"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={isSelected}
+                      onClick={() => handleStageSelect(idx)}
+                      className="normal-case w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer touch-manipulation"
+                    >
+                      <div className="min-w-0">
+                        <span
+                          className="block font-mono text-[11px] uppercase tracking-[0.2em] font-bold text-[color:var(--m-lc-light)] dark:text-[color:var(--m-lc-dark)] mb-1"
+                          style={
+                            {
+                              "--m-lc-light": stage.lightAccent,
+                              "--m-lc-dark": stage.accent,
+                            } as CSSProperties
+                          }
+                        >
+                          {stage.step} {"//"} {stage.duration}
+                        </span>
+                        <span className="block font-heading text-lg font-bold text-neutral-900 dark:text-white leading-snug">
+                          {stage.title}
+                        </span>
+                      </div>
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`w-5 h-5 shrink-0 text-neutral-500 dark:text-white/55 transition-transform duration-300 ${
+                          isSelected ? "rotate-180 text-[#6324FC] dark:text-[#A78BFA]" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isSelected && (
+                        <motion.div
+                          key={`mobile-stage-${stage.id}`}
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 pb-5 pt-2 border-t border-black/[0.06] dark:border-white/[0.07] space-y-4">
+                            <p className="font-sans text-sm text-neutral-600 dark:text-white/75 leading-relaxed">
+                              {stage.summary}
+                            </p>
+                            <div className="space-y-2">
+                              <div className="font-mono text-[10px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/45">
+                                CONCRETE DELIVERABLES
+                              </div>
+                              {stage.outputs.map((out) => (
+                                <div
+                                  key={out}
+                                  className="p-3 rounded-xl bg-[#F5F5F0] dark:bg-white/[0.04] border border-black/5 dark:border-white/[0.07] flex items-start gap-2.5 text-xs sm:text-sm text-neutral-800 dark:text-white/85"
+                                >
+                                  <CheckCircle2
+                                    aria-hidden="true"
+                                    className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--m-st-light)] dark:text-[color:var(--m-st-dark)]"
+                                    style={
+                                      {
+                                        "--m-st-light": stage.lightAccent,
+                                        "--m-st-dark": stage.accent,
+                                      } as CSSProperties
+                                    }
+                                  />
+                                  <span>{out}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop (lg+): 4-Column Tab Bar */}
+            <div className="hidden lg:grid lg:grid-cols-4 gap-3 mb-8">
+              {lifecycleStages.map((stage, idx) => {
+                const isSelected = idx === activeStageIdx;
+                return (
+                  <button
+                    key={stage.id}
+                    type="button"
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === "mouse") setActiveStageIdx(idx);
+                    }}
+                    onClick={() => setActiveStageIdx(idx)}
+                    className={`normal-case text-left rounded-2xl p-4 sm:p-5 border transition-all duration-300 cursor-pointer ${
+                      isSelected
+                        ? "bg-white dark:bg-[#111119] border-[#6324FC]/50 dark:border-[#00E5FF]/50 shadow-lg"
+                        : "bg-white/60 dark:bg-white/[0.02] border-black/10 dark:border-white/[0.07] hover:bg-white dark:hover:bg-white/[0.04]"
+                    }`}
+                  >
+                    <div
+                      className="font-mono text-[11px] uppercase tracking-[0.2em] font-bold text-[color:var(--lc-light)] dark:text-[color:var(--lc-dark)] mb-1"
+                      style={
+                        {
+                          "--lc-light": stage.lightAccent,
+                          "--lc-dark": stage.accent,
+                        } as CSSProperties
+                      }
+                    >
+                      {stage.step} {"//"} {stage.duration}
+                    </div>
+                    <div className="font-heading text-base sm:text-lg font-bold text-neutral-900 dark:text-white leading-snug">
+                      {stage.title}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop (lg+): Active Stage Panel */}
+            <CardSpotlight
+              color={selectedStage.accent}
+              elevation="none"
+              className="hidden lg:block rounded-3xl bg-white dark:bg-[#0B0B11] border border-black/10 dark:border-white/[0.09] p-7 sm:p-10 shadow-lg dark:shadow-2xl"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={selectedStage.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24 }}
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
+                >
+                  <div className="lg:col-span-7 space-y-4">
+                    <div
+                      className="font-mono text-xs uppercase tracking-[0.24em] font-bold text-[color:var(--st-light)] dark:text-[color:var(--st-dark)]"
+                      style={
+                        {
+                          "--st-light": selectedStage.lightAccent,
+                          "--st-dark": selectedStage.accent,
+                        } as CSSProperties
+                      }
+                    >
+                      STAGE {selectedStage.step} {"//"} {selectedStage.duration}
+                    </div>
+                    <h3 className="font-heading normal-case text-3xl sm:text-4xl font-bold text-neutral-900 dark:text-white">
+                      {selectedStage.title}
+                    </h3>
+                    <p className="font-sans font-normal dark:font-light text-base sm:text-lg text-neutral-600 dark:text-white/70 leading-relaxed">
+                      {selectedStage.summary}
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-5 space-y-3">
+                    <div className="font-mono text-[11px] uppercase tracking-[0.2em] font-semibold text-neutral-500 dark:text-white/45">
+                      CONCRETE DELIVERABLES
+                    </div>
+                    {selectedStage.outputs.map((out) => (
+                      <div
+                        key={out}
+                        className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F5F5F0]/80 dark:bg-white/[0.03] border border-black/[0.07] dark:border-white/[0.08]"
+                      >
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className="w-4 h-4 shrink-0 mt-0.5 text-[color:var(--st-light)] dark:text-[color:var(--st-dark)]"
+                          style={
+                            {
+                              "--st-light": selectedStage.lightAccent,
+                              "--st-dark": selectedStage.accent,
+                            } as CSSProperties
+                          }
+                        />
+                        <span className="font-sans text-sm text-neutral-800 dark:text-white/85">
+                          {out}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </CardSpotlight>
+          </div>
+        </section>
+
+        {/* =========================================================
+            5. COMPARISON BATTLECARDS: CONSULTING DECKS VS. BUILDER STRATEGY
+            ========================================================= */}
+        <section
+          aria-labelledby="str-compare-heading"
+          className="relative w-full py-20 md:py-28 bg-[#EEECEA]/70 dark:bg-[#050507] border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="text-center max-w-3xl mx-auto mb-14">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-400 text-xs sm:text-[13px] font-mono font-semibold tracking-widest uppercase mb-5">
+                <span>WHY STRATEGY DECKS COLLECT DUST</span>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
+              <h2
+                id="str-compare-heading"
+                className="font-heading text-4xl sm:text-5xl md:text-7xl leading-[0.9] tracking-tighter uppercase text-neutral-900 dark:text-white mb-4"
+              >
+                SLIDE DECKS{" "}
+                <span className="italic text-[#6324FC]">VS</span>{" "}
+                <span className="stroke-text opacity-95">BUILDER SPECS.</span>
+              </h2>
+              <p className="font-sans font-normal dark:font-light text-neutral-700 dark:text-white/70 text-sm sm:text-lg leading-relaxed">
+                Strategy is only useful when engineers, analysts, and designers
+                can execute it on Monday morning.
+              </p>
+            </div>
 
-      {/* ========================================================= */}
-      {/* 8. FAQ ACCORDION                                          */}
-      {/* ========================================================= */}
-      <section className="w-full py-20 md:py-28 relative overflow-hidden border-b border-black/10 dark:border-white/10 bg-neutral-100/50 dark:bg-[#08080c]/50">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <ServiceFaq
-            idPrefix="strategy-faq"
-            title="Frequently Asked"
-            accent="Questions"
-            description="Clear, transparent answers about our digital strategy engagements, BI dashboards, and execution models."
-            items={faqs}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
+              <CardSpotlight
+                color="#F43F5E"
+                elevation="lift"
+                className="p-7 sm:p-10 rounded-3xl bg-white dark:bg-[#120A0D] border border-rose-500/25 flex flex-col justify-between shadow-md dark:shadow-xl"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-rose-500/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20"
+                />
+                <div className="relative z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400">
+                        <ShieldAlert aria-hidden="true" className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-heading normal-case text-2xl font-bold text-neutral-900 dark:text-white">
+                        Traditional Advisory Decks
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-400 uppercase font-bold">
+                      SHELF-WARE
+                    </span>
+                  </div>
+                  <div className="space-y-3.5 mb-8">
+                    {strategyComparison.consultingDecks.map((point) => (
+                      <div
+                        key={point}
+                        className="flex items-start gap-3 text-sm sm:text-[15px] text-neutral-700 dark:text-white/75"
+                      >
+                        <XCircle
+                          aria-hidden="true"
+                          className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5"
+                        />
+                        <span className="leading-relaxed">{point}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative z-10 p-4 rounded-xl bg-rose-500/10 border border-rose-500/25 text-xs sm:text-[13px] text-rose-700 dark:text-rose-300 font-mono font-semibold">
+                  Leaves leadership with buzzwords and no clear engineering path
+                  forward.
+                </div>
+              </CardSpotlight>
+
+              <CardSpotlight
+                color="#00E5FF"
+                elevation="lift"
+                className="p-7 sm:p-10 rounded-3xl bg-white dark:bg-[#091215] border border-cyan-500/30 flex flex-col justify-between shadow-xl"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-out z-20"
+                />
+                <div className="relative z-10">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-[#087889] dark:text-[#00E5FF]">
+                        <ShieldCheck aria-hidden="true" className="w-5 h-5" />
+                      </div>
+                      <h3 className="font-heading normal-case text-2xl font-bold text-neutral-900 dark:text-white">
+                        Injaazh Builder-Led Strategy
+                      </h3>
+                    </div>
+                    <span className="font-mono text-[11px] tracking-widest px-2.5 py-1 rounded-full bg-cyan-500/15 text-[#087889] dark:text-[#00E5FF] uppercase font-bold">
+                      SHIPPABLE
+                    </span>
+                  </div>
+                  <div className="space-y-3.5 mb-8">
+                    {strategyComparison.builderStrategy.map((point) => (
+                      <div
+                        key={point}
+                        className="flex items-start gap-3 text-sm sm:text-[15px] text-neutral-800 dark:text-white/90 font-medium"
+                      >
+                        <CheckCircle2
+                          aria-hidden="true"
+                          className="w-4 h-4 text-[#087889] dark:text-[#00E5FF] shrink-0 mt-0.5"
+                        />
+                        <span className="leading-relaxed">{point}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="relative z-10 p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/25 text-xs sm:text-[13px] text-[#087889] dark:text-cyan-300 font-mono font-semibold flex items-center justify-between gap-3">
+                  <span>
+                    Clear trade-offs, honest timelines, and ticket-ready
+                    execution specs your team can act on immediately.
+                  </span>
+                  <Sparkles
+                    aria-hidden="true"
+                    className="w-4 h-4 text-[#087889] dark:text-[#00E5FF] shrink-0"
+                  />
+                </div>
+              </CardSpotlight>
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            6. STRATEGY & INTELLIGENCE STACK
+            ========================================================= */}
+        <section
+          aria-labelledby="str-stack-heading"
+          className="relative w-full py-16 md:py-24 border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+              <div>
+                <div className="font-mono text-xs uppercase tracking-[0.24em] text-[#5220C6] dark:text-[#A78BFA] font-semibold mb-3">
+                  DIAGNOSTICS &amp; TELEMETRY
+                </div>
+                <h2
+                  id="str-stack-heading"
+                  className="font-heading text-3xl sm:text-5xl leading-[0.9] tracking-tighter uppercase text-neutral-900 dark:text-white"
+                >
+                  OUR STRATEGY{" "}
+                  <span className="italic text-[#6324FC]">STACK.</span>
+                </h2>
+              </div>
+              <p className="font-sans text-sm sm:text-base text-neutral-600 dark:text-white/65 max-w-md">
+                Real data warehouses, server-side event pipelines, and
+                production architecture specs — never guesswork.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {strategyTooling.map((tool) => (
+                <div
+                  key={tool.name}
+                  className="rounded-2xl bg-white dark:bg-[#0B0B11] border border-black/10 dark:border-white/[0.08] p-5 transition-all duration-300 hover:border-[#6324FC]/45 motion-safe:hover:-translate-y-1 shadow-xs"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <Database
+                      aria-hidden="true"
+                      className="w-4 h-4 text-[#6324FC] dark:text-[#00E5FF]"
+                    />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  </div>
+                  <div className="font-heading normal-case text-base font-bold text-neutral-900 dark:text-white">
+                    {tool.name}
+                  </div>
+                  <div className="font-mono text-[11px] text-neutral-500 dark:text-white/50 mt-1">
+                    {tool.role}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =========================================================
+            7. CANDID STRATEGY FAQ
+            ========================================================= */}
+        <section
+          aria-labelledby="str-faq-heading"
+          className="relative w-full py-20 md:py-28 bg-white/60 dark:bg-[#08080C] border-b border-black/10 dark:border-white/[0.06]"
+        >
+          <div className="max-w-[1100px] mx-auto px-6 lg:px-12 relative z-10">
+            <ServiceFaq
+              idPrefix="strategy-faq"
+              eyebrow="DIRECT ANSWERS"
+              title="STRATEGY"
+              accent="QUESTIONS."
+              items={STRATEGY_FAQS}
+            />
+          </div>
+        </section>
+
+        {/* =========================================================
+            8. CLOSING CONVERSION CTA
+            ========================================================= */}
+        <section
+          aria-labelledby="str-cta-heading"
+          className="relative w-full py-20 md:py-32 overflow-hidden bg-gradient-to-b from-[#F5F5F0] via-[#EAEAE5] to-[#F5F5F0] dark:from-[#060608] dark:via-[#0A0A10] dark:to-[#060608]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[720px] h-[520px] bg-[radial-gradient(circle,rgba(99,36,252,0.14)_0%,transparent_70%)]"
           />
-        </div>
-      </section>
 
-      {/* ========================================================= */}
-      {/* 9. BOTTOM CONVERSION CTA SECTION                          */}
-      {/* ========================================================= */}
-      <section className="w-full py-24 md:py-36 relative overflow-hidden text-center">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/30 text-[#6324FC] text-[14px] font-heading tracking-widest uppercase mb-8">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>COMMISSION YOUR DIGITAL TRANSFORMATION SPRINT</span>
-          </div>
-
-          <h2 className="font-heading text-4xl sm:text-6xl md:text-8xl leading-[0.95] tracking-tight mb-8">
-            READY TO MODERNIZE YOUR OPERATIONS <br className="hidden md:block" />
-            <span className="italic bg-gradient-to-r from-[#6324FC] via-[#00E5FF] to-[#00FFA3] bg-clip-text text-transparent">
-              AND ACCELERATE MARKET SHARE?
-            </span>
-          </h2>
-
-          <p className="font-sans text-lg sm:text-xl text-neutral-600 dark:text-neutral-400 max-w-2xl mx-auto mb-12 leading-relaxed">
-            Schedule a confidential 30-minute discovery consultation. Our senior digital architects will evaluate your current technology stack and deliver an actionable 90-day modernization roadmap within 24 hours.
-          </p>
-
-          <button
-            onClick={() => openModal()}
-            className="group relative p-[2px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_50px_rgba(99,36,252,0.45)] motion-safe:hover:scale-105 mx-auto isolate"
-          >
-            <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-              <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_5s_linear_infinite] rounded-full" />
+          <div className="max-w-[1200px] mx-auto px-6 lg:px-12 relative z-10 text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] font-mono text-xs sm:text-[13px] uppercase tracking-wider text-neutral-700 dark:text-white/75 mb-8 shadow-xs dark:shadow-none">
+              <Compass
+                aria-hidden="true"
+                className="w-3.5 h-3.5 text-[#6324FC] dark:text-[#00E5FF]"
+              />
+              <span>EXECUTIVE DIAGNOSTIC &amp; ROADMAP</span>
             </div>
 
-            <div className="relative w-full h-full px-12 sm:px-16 py-6 sm:py-7 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-4 z-10">
-              <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-xl sm:text-2xl tracking-widest text-neutral-900 dark:text-white uppercase text-center font-bold">
-                START YOUR STRATEGY AUDIT
+            <h2
+              id="str-cta-heading"
+              className="font-heading text-4xl sm:text-6xl md:text-7xl leading-[0.88] tracking-tighter uppercase text-neutral-900 dark:text-white mb-7"
+            >
+              DE-RISK YOUR{" "}
+              <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)]">
+                NEXT
               </span>
-              <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-[#00FFA3] motion-safe:group-hover:translate-x-1.5 transition-all duration-300" />
+              <br />
+              <span className="stroke-text opacity-95">BIG BUILD.</span>
+            </h2>
+
+            <p className="font-sans font-normal dark:font-light text-base sm:text-xl text-neutral-700 dark:text-white/70 max-w-2xl mx-auto leading-relaxed mb-10">
+              Tell us what is slowing your stack, data, or product down today.
+              Within 24 hours, a principal architect will outline a fixed-scope
+              diagnostic sprint to get you clear answers fast.
+            </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12">
+              <ServiceAuditCta
+                onClick={() => openModal("Digital Strategy & Diagnostic Review — Closing CTA")}
+              >
+                Book a Strategy Review
+              </ServiceAuditCta>
+
+              <Link
+                href="/work"
+                className="w-full sm:w-auto inline-flex min-h-12 items-center justify-center gap-2.5 px-7 py-4 rounded-full font-mono text-xs sm:text-sm font-semibold uppercase tracking-wider text-neutral-800 dark:text-white/85 bg-white/90 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] border border-black/10 dark:border-white/15 hover:border-[#6324FC] transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]"
+              >
+                <span>See Client Outcomes</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#6324FC] dark:text-[#A78BFA]"
+                />
+              </Link>
             </div>
-          </button>
-        </div>
-      </section>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs sm:text-[13px] font-mono text-neutral-600 dark:text-white/50 pt-8 border-t border-black/10 dark:border-white/[0.08]">
+              <span className="inline-flex items-center gap-1.5">
+                <ShieldCheck
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#087C59] dark:text-[#00FFA3]"
+                />
+                Standalone Fixed Sprints
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                •
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Gauge
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#087889] dark:text-[#00E5FF]"
+                />
+                Principal-Led Audits
+              </span>
+              <span aria-hidden="true" className="hidden sm:inline">
+                •
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Zap
+                  aria-hidden="true"
+                  className="w-4 h-4 text-[#5220C6] dark:text-[#A78BFA]"
+                />
+                Ticket-Ready Deliverables
+              </span>
+            </div>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

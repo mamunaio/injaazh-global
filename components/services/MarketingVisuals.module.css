@@ -1,0 +1,59 @@
+.page {
+  --marketing-band: rgb(255 255 255 / 0.45);
+  --marketing-glass: rgb(255 255 255 / 0.72);
+}
+
+:global(.dark) .page {
+  --marketing-band: rgb(13 13 20 / 0.52);
+  --marketing-glass: rgb(12 12 18 / 0.78);
+}
+
+/* Keep the marketing background visible through the section layers. */
+main.page > div:nth-child(-n + 2),
+main.page > section:nth-of-type(odd):nth-child(n) {
+  background-color: transparent !important;
+}
+
+main.page > div:nth-child(3) {
+  background-color: rgb(99 36 252 / 0.10) !important;
+}
+
+main.page > section:nth-of-type(even):nth-child(n) {
+  background-color: var(--marketing-band) !important;
+}
+
+.glass {
+  background-color: var(--marketing-glass);
+  backdrop-filter: blur(16px);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: marketing-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+}
+
+@keyframes marketing-reveal {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.card {
+  transition: transform 280ms ease-out, border-color 280ms ease-out, box-shadow 280ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover {
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

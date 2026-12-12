@@ -1,29 +1,39 @@
 import type { Metadata } from "next";
 
+const title = "Brand Narrative, Positioning & Tone of Voice Systems | Injaazh";
+const description =
+  "Align founders, sales, and marketing around one sharp category story. Positioning thesis, ICP messaging matrix, practical voice playbook, and pitch deck narrative in 3 weeks.";
+
 export const metadata: Metadata = {
-  title: "Brand Narrative & Positioning | Strategic Storytelling Architecture — Injaazh",
-  description:
-    "Crafting compelling brand narratives, messaging architectures, and positioning frameworks that emotionally connect with audiences and outshine competitors.",
+  title,
+  description,
   alternates: {
     canonical: "https://injaazh.com/services/content/brand-narrative",
   },
   openGraph: {
-    title: "Brand Narrative & Positioning | Strategic Storytelling Architecture — Injaazh",
-    description:
-      "Crafting compelling brand narratives, messaging architectures, and positioning frameworks that emotionally connect with audiences and outshine competitors.",
+    title,
+    description,
     url: "https://injaazh.com/services/content/brand-narrative",
-    siteName: "INJAAZH",
+    siteName: "Injaazh",
     type: "website",
+    images: [
+      {
+        url: "https://injaazh.com/assets/services/content.jpg",
+        width: 1200,
+        height: 675,
+        alt: "Injaazh Brand Narrative and Positioning Studio",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brand Narrative & Positioning | Strategic Storytelling Architecture — Injaazh",
-    description:
-      "Crafting compelling brand narratives, messaging architectures, and positioning frameworks that emotionally connect with audiences and outshine competitors.",
+    title,
+    description,
+    images: ["https://injaazh.com/assets/services/content.jpg"],
   },
 };
 
-export default function SubServiceLayout({
+export default function BrandNarrativeLayout({
   children,
 }: {
   children: React.ReactNode;

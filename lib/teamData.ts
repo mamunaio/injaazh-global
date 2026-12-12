@@ -177,3 +177,356 @@ export const teamMembers: TeamMember[] = [
     expertise: ["React", "TypeScript", "Full-Stack Development", "State Management"],
   },
 ];
+
+export type SquadDiscipline = "Leadership" | "Engineering" | "Operations";
+
+export interface TeamMemberVisualMeta {
+  discipline: SquadDiscipline;
+  badge: string;
+  lightAccent: string;
+  darkAccent: string;
+  portrait: string;
+  portraitPosition: string;
+  summary: string;
+  metrics: readonly {
+    id: string;
+    tag: string;
+    from: number;
+    to: number;
+    prefix?: string;
+    suffix?: string;
+    label: string;
+    detail: string;
+    status: string;
+    accent: string;
+    lightAccent: string;
+  }[];
+}
+
+export const teamMemberVisuals: Record<string, TeamMemberVisualMeta> = {
+  "md-mamun-hossain": {
+    discipline: "Leadership",
+    badge: "FOUNDER",
+    lightAccent: "#5220C6",
+    darkAccent: "#A78BFA",
+    portrait: "/assets/mamun-hossain-agency-headshot.webp",
+    portraitPosition: "object-top",
+    summary:
+      "Leads Injaazh's technical vision across Next.js enterprise architecture, forensic Technical SEO (AEO/GEO), and revenue-focused digital growth for global clients.",
+    metrics: [
+      {
+        id: "01",
+        tag: "PROJECTS",
+        from: 0,
+        to: 500,
+        suffix: "+",
+        label: "Projects Delivered",
+        detail: "Web platforms, headless commerce & SEO systems",
+        status: "25+ Countries",
+        accent: "#6324FC",
+        lightAccent: "#5220C6",
+      },
+      {
+        id: "02",
+        tag: "CLIENTS",
+        from: 0,
+        to: 1000,
+        suffix: "+",
+        label: "Clients Supported",
+        detail: "Global brands, SaaS teams & scaling enterprises",
+        status: "Verified Track Record",
+        accent: "#00E5FF",
+        lightAccent: "#087889",
+      },
+      {
+        id: "03",
+        tag: "ORGANIC",
+        from: 394,
+        to: 20200,
+        label: "Organic Clicks Peak",
+        detail: "Scaled from 394 to 20,200 clicks in 6 months",
+        status: "Technical SEO + GEO",
+        accent: "#00FFA3",
+        lightAccent: "#087C59",
+      },
+      {
+        id: "04",
+        tag: "UPTIME",
+        from: 0,
+        to: 98,
+        suffix: "%",
+        label: "Downtime Reduction",
+        detail: "40% faster load speeds through edge refactoring",
+        status: "Architecture First",
+        accent: "#F59E0B",
+        lightAccent: "#985600",
+      },
+    ],
+  },
+  "imtiaz-ahmed": {
+    discipline: "Operations",
+    badge: "OPERATIONS",
+    lightAccent: "#1D5FA7",
+    darkAccent: "#38BDF8",
+    portrait: "/assets/team_imtiaz_real.webp",
+    portraitPosition: "object-[center_20%]",
+    summary:
+      "Drives global operational precision, sprint governance, resource orchestration, and cross-timezone client SLA compliance across every delivery cycle.",
+    metrics: [
+      {
+        id: "01",
+        tag: "SLA",
+        from: 0,
+        to: 24,
+        suffix: "h",
+        label: "Response Guarantee",
+        detail: "Cross-timezone project governance & client updates",
+        status: "Global Operations",
+        accent: "#4A90E2",
+        lightAccent: "#1D5FA7",
+      },
+      {
+        id: "02",
+        tag: "DELIVERY",
+        from: 0,
+        to: 99,
+        suffix: "%",
+        label: "Milestone Precision",
+        detail: "Structured agile sprints from discovery to launch",
+        status: "On-Schedule Sprints",
+        accent: "#00E5FF",
+        lightAccent: "#087889",
+      },
+      {
+        id: "03",
+        tag: "MARKETS",
+        from: 0,
+        to: 25,
+        suffix: "+",
+        label: "Countries Coordinated",
+        detail: "Client operations across US, UK, CA, AU & UAE",
+        status: "Multi-Timezone Sync",
+        accent: "#00FFA3",
+        lightAccent: "#087C59",
+      },
+      {
+        id: "04",
+        tag: "FOCUS",
+        from: 0,
+        to: 4,
+        label: "Core Pillars",
+        detail: "PM, Agile Workflows, Allocation & QA Enforcement",
+        status: "Zero Bloat Delivery",
+        accent: "#6324FC",
+        lightAccent: "#5220C6",
+      },
+    ],
+  },
+  "sakib-hasan-ruhin": {
+    discipline: "Engineering",
+    badge: "CO-FOUNDER · TECH LEAD",
+    lightAccent: "#087C59",
+    darkAccent: "#00FFA3",
+    portrait: "/assets/team_ruhin_real.webp",
+    portraitPosition: "object-[center_20%]",
+    summary:
+      "Co-leads system engineering standards, bridging complex product requirements into resilient Next.js frontends, cloud infrastructure, and clean API ecosystems.",
+    metrics: [
+      {
+        id: "01",
+        tag: "VITALS",
+        from: 0,
+        to: 99,
+        suffix: "+",
+        label: "Performance Standard",
+        detail: "Core Web Vitals & edge-rendered frontend builds",
+        status: "Next.js Architecture",
+        accent: "#00FFA3",
+        lightAccent: "#087C59",
+      },
+      {
+        id: "02",
+        tag: "CODE",
+        from: 0,
+        to: 100,
+        suffix: "%",
+        label: "In-House Engineering",
+        detail: "Strict pull-request review & modular code quality",
+        status: "Zero Tech Debt",
+        accent: "#6324FC",
+        lightAccent: "#5220C6",
+      },
+      {
+        id: "03",
+        tag: "SCALE",
+        from: 0,
+        to: 500,
+        suffix: "+",
+        label: "Squad Shipments",
+        detail: "Web platforms, marketplaces & enterprise apps",
+        status: "Production Hardened",
+        accent: "#00E5FF",
+        lightAccent: "#087889",
+      },
+      {
+        id: "04",
+        tag: "DISCIPLINES",
+        from: 0,
+        to: 4,
+        label: "Architectural Domains",
+        detail: "Tech Leadership, System Design, Cloud & APIs",
+        status: "Full-Stack Vision",
+        accent: "#F59E0B",
+        lightAccent: "#985600",
+      },
+    ],
+  },
+  "ismail-hossain": {
+    discipline: "Engineering",
+    badge: "BACKEND ARCHITECT",
+    lightAccent: "#985600",
+    darkAccent: "#F59E0B",
+    portrait: "/assets/team_ismail_real.webp",
+    portraitPosition: "object-[center_20%]",
+    summary:
+      "Architects hardened server-side systems, Laravel & Node.js microservices, and high-throughput database pipelines built for enterprise security and scale.",
+    metrics: [
+      {
+        id: "01",
+        tag: "SECURITY",
+        from: 0,
+        to: 100,
+        suffix: "%",
+        label: "Hardened Backends",
+        detail: "Vulnerability-vetted APIs & auth architectures",
+        status: "Enterprise Security",
+        accent: "#F59E0B",
+        lightAccent: "#985600",
+      },
+      {
+        id: "02",
+        tag: "RELIABILITY",
+        from: 0,
+        to: 99,
+        suffix: ".9%",
+        label: "Service Uptime Focus",
+        detail: "High-concurrency database & API throughput",
+        status: "Resilient Pipelines",
+        accent: "#00FFA3",
+        lightAccent: "#087C59",
+      },
+      {
+        id: "03",
+        tag: "STACK",
+        from: 0,
+        to: 4,
+        label: "Core Specialties",
+        detail: "Backend Systems, Laravel, DB Design & Security",
+        status: "Server-Side Mastery",
+        accent: "#6324FC",
+        lightAccent: "#5220C6",
+      },
+      {
+        id: "04",
+        tag: "LATENCY",
+        from: 200,
+        to: 40,
+        prefix: "< ",
+        suffix: "ms",
+        label: "Query Optimization",
+        detail: "Indexed schemas & tuned server-side execution",
+        status: "High Throughput",
+        accent: "#00E5FF",
+        lightAccent: "#087889",
+      },
+    ],
+  },
+  "khandakar-shanto": {
+    discipline: "Engineering",
+    badge: "FULL-STACK LEAD",
+    lightAccent: "#860B9E",
+    darkAccent: "#E879F9",
+    portrait: "/assets/team_shanto_real.webp",
+    portraitPosition: "object-[center_20%]",
+    summary:
+      "Engineers real-time full-stack web applications with TypeScript, React, and modern state architectures focused on sub-second interactivity and clean UX.",
+    metrics: [
+      {
+        id: "01",
+        tag: "MOTION",
+        from: 0,
+        to: 60,
+        suffix: "fps",
+        label: "Interactive Fluidity",
+        detail: "Reactive UI architecture & smooth transitions",
+        status: "Real-Time UX",
+        accent: "#BD10E0",
+        lightAccent: "#860B9E",
+      },
+      {
+        id: "02",
+        tag: "TYPING",
+        from: 0,
+        to: 100,
+        suffix: "%",
+        label: "TypeScript Strictness",
+        detail: "End-to-end typed React & API integrations",
+        status: "Maintainable Code",
+        accent: "#6324FC",
+        lightAccent: "#5220C6",
+      },
+      {
+        id: "03",
+        tag: "STACK",
+        from: 0,
+        to: 4,
+        label: "Core Capabilities",
+        detail: "React, TypeScript, Full-Stack & State Systems",
+        status: "Modern Frontend",
+        accent: "#00E5FF",
+        lightAccent: "#087889",
+      },
+      {
+        id: "04",
+        tag: "DELIVERY",
+        from: 0,
+        to: 24,
+        suffix: "h",
+        label: "Iteration Cadence",
+        detail: "Rapid prototyping to production deployment",
+        status: "High-Velocity Ship",
+        accent: "#00FFA3",
+        lightAccent: "#087C59",
+      },
+    ],
+  },
+};
+
+export function getTeamMemberVisuals(member: TeamMember): TeamMemberVisualMeta {
+  return (
+    teamMemberVisuals[member.slug] ?? {
+      discipline: "Engineering",
+      badge: member.tags[0]?.toUpperCase() ?? "ARCHITECT",
+      lightAccent: "#5220C6",
+      darkAccent: member.color,
+      portrait: member.image,
+      portraitPosition: "object-[center_20%]",
+      summary: member.bio,
+      metrics: [
+        {
+          id: "01",
+          tag: "SQUAD",
+          from: 0,
+          to: 100,
+          suffix: "%",
+          label: "In-House Execution",
+          detail: "Direct collaboration across Injaazh builds",
+          status: "Core Member",
+          accent: "#6324FC",
+          lightAccent: "#5220C6",
+        },
+      ],
+    }
+  );
+}
+

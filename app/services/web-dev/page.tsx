@@ -4,19 +4,19 @@ import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Enterprise Web Development & Next.js Architecture | INJAAZH",
   description:
-    "High-performance Next.js 15 architectures, React Server Components, Headless Commerce, and custom cloud-native web applications engineered for sub-second speeds and global scale.",
+    "High-performance Next.js architectures, React Server Components, Headless Commerce, and custom cloud-native web applications engineered for sub-second speeds and global scale.",
   alternates: {
     canonical: "https://injaazh.com/services/web-dev",
   },
   openGraph: {
     title: "Enterprise Web Development & Next.js Architecture | INJAAZH",
     description:
-      "High-performance Next.js 15 architectures, React Server Components, Headless Commerce, and custom cloud-native web applications engineered for sub-second speeds and global scale.",
+      "High-performance Next.js architectures, React Server Components, Headless Commerce, and custom cloud-native web applications engineered for sub-second speeds and global scale.",
     url: "https://injaazh.com/services/web-dev",
     siteName: "INJAAZH",
     images: [
       {
-        url: "https://injaazh.com/assets/enterprise_ecommerce_1780213870802.png",
+        url: "https://injaazh.com/assets/services/web-dev.jpg",
         width: 1200,
         height: 630,
         alt: "INJAAZH Enterprise Web Development & Next.js Architecture",
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Enterprise Web Development & Next.js Architecture | INJAAZH",
     description:
-      "High-performance Next.js 15 architectures, React Server Components, Headless Commerce, and custom cloud-native web applications engineered for sub-second speeds and global scale.",
-    images: ["https://injaazh.com/assets/enterprise_ecommerce_1780213870802.png"],
+      "High-performance Next.js architectures, React Server Components, Headless Commerce, and custom cloud-native web applications engineered for sub-second speeds and global scale.",
+    images: ["https://injaazh.com/assets/services/web-dev.jpg"],
   },
 };
 
@@ -116,7 +116,7 @@ export default function WebDevPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData),
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
       <WebDevClient />

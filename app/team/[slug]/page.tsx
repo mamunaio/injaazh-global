@@ -1,15 +1,16 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { teamMembers } from "@/lib/teamData";
+import { getTeamMemberVisuals, teamMembers } from "@/lib/teamData";
 import TeamMemberProfile from "@/components/TeamMemberProfile";
 
 const founderSlug = "md-mamun-hossain";
 const founderImage = "/assets/mamun-hossain-agency-headshot.webp";
-const founderDescription = "Md Mamun Hossain leads technical strategy, web architecture, and technical SEO at Injaazh.";
+const founderDescription =
+  "Md Mamun Hossain leads technical strategy, web architecture, and technical SEO at Injaazh.";
 
-export async function generateMetadata(
-  props: { params: Promise<{ slug: string }> }
-): Promise<Metadata> {
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const params = await props.params;
   const member = teamMembers.find((m) => m.slug === params.slug);
 
@@ -48,7 +49,9 @@ export async function generateStaticParams() {
   }));
 }
 
-export default async function TeamProfilePage(props: { params: Promise<{ slug: string }> }) {
+export default async function TeamProfilePage(props: {
+  params: Promise<{ slug: string }>;
+}) {
   const params = await props.params;
   const member = teamMembers.find((m) => m.slug === params.slug);
 
@@ -56,36 +59,88 @@ export default async function TeamProfilePage(props: { params: Promise<{ slug: s
     notFound();
   }
 
+  const visuals = getTeamMemberVisuals(member);
+  const canonicalUrl = `https://injaazh.com/team/${member.slug}`;
+  const portraitUrl = `https://injaazh.com${visuals.portrait}`;
+
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: member.name,
-    jobTitle: member.role,
-    worksFor: {
-      "@type": "Organization",
-      name: "Injaazh",
-      url: "https://injaazh.com",
-    },
-    url: `https://injaazh.com/team/${member.slug}`,
-    image: `https://injaazh.com${member.slug === founderSlug ? founderImage : member.image}`,
-    sameAs: [
-      member.socials?.linkedin,
-      member.socials?.twitter,
-      member.socials?.website && !member.socials.website.includes(`/team/${member.slug}`) ? member.socials.website : undefined,
-      member.socials?.github,
-    ].filter(Boolean),
+    "@graph": [
+      {
+        "@type": "ProfilePage",
+        "@id": `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name: `${member.name} | ${member.role} | Injaazh`,
+        description:
+          member.slug === founderSlug ? founderDescription : member.bio,
+        isPartOf: {
+          "@id": "https://injaazh.com/#website",
+        },
+        mainEntity: {
+          "@id": `${canonicalUrl}#person`,
+        },
+        breadcrumb: {
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: "https://injaazh.com",
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "Team",
+              item: "https://injaazh.com/team",
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: member.name,
+              item: canonicalUrl,
+            },
+          ],
+        },
+      },
+      {
+        "@type": "Person",
+        "@id": `${canonicalUrl}#person`,
+        name: member.name,
+        jobTitle: member.role,
+        worksFor: {
+          "@type": "Organization",
+          name: "Injaazh",
+          url: "https://injaazh.com",
+        },
+        url: canonicalUrl,
+        image: portraitUrl,
+        knowsAbout: member.expertise ?? member.tags,
+        sameAs: [
+          member.socials?.linkedin,
+          member.socials?.twitter,
+          member.socials?.github,
+          member.socials?.website &&
+          !member.socials.website.includes(`/team/${member.slug}`)
+            ? member.socials.website
+            : undefined,
+        ].filter(Boolean),
+      },
+    ],
   };
 
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <TeamMemberProfile
         member={member}
-        image={member.slug === founderSlug ? founderImage : member.image}
-        bio={member.slug === founderSlug ? "Mamun leads Injaazh’s technical direction and works across digital strategy, web architecture, and technical SEO." : member.bio}
+        image={visuals.portrait}
+        bio={visuals.summary}
       />
     </>
   );
