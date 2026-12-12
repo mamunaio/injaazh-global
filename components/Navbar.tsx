@@ -185,11 +185,11 @@ export default function Navbar() {
         { name: "Motion Graphics", link: "/services/ui-ux-design/motion-graphics" }
       ],
       caseStudy: {
-        title: "B2B SaaS Dashboard Redesign",
-        image: "/assets/b2b_saas_dashboard_1780213845016.png",
-        tags: "UI/UX · B2B SAAS · 📊 ANALYTICS",
-        stats: "+300% Conversion · 4.9 User Rating",
-        link: "/work"
+        title: "InCode — Developer Platform UI/UX",
+        image: "/assets/incode.png",
+        tags: "UI/UX · DEVELOPER SAAS · DESIGN SYSTEM",
+        stats: "Dark-Mode Design System · High-Contrast DX",
+        link: "/work/incode"
       }
     },
     {
@@ -201,11 +201,11 @@ export default function Navbar() {
         { name: "Keyword Strategy", link: "/services/seo/keyword-strategy" }
       ],
       caseStudy: {
-        title: "AKA Moving SEO Growth",
+        title: "AKA Moving — Local SEO & Conversion",
         image: "/assets/aka_moving_final.webp",
-        tags: "SEO · LOCAL B2C · 📈 GROWTH",
-        stats: "1.2M Organic Traffic · Top 3 Rankings",
-        link: "/work"
+        tags: "SEO · LOCAL B2C · CANADA",
+        stats: "Hyper-Local SEO Silos · Quote Estimation Funnel",
+        link: "/work/aka-moving"
       }
     },
     {
@@ -217,11 +217,11 @@ export default function Navbar() {
         { name: "Conversion Optimization", link: "/services/marketing/conversion-optimization" }
       ],
       caseStudy: {
-        title: "Enterprise E-Commerce Scaling",
-        image: "/assets/enterprise_ecommerce_1780213870802.png",
-        tags: "MARKETING · E-COMMERCE · 🚀 SCALING",
-        stats: "5x ROAS · $2M Ad Spend Managed",
-        link: "/work"
+        title: "Deliver My Motor — UK Lead-Gen Marketplace",
+        image: "/assets/deliver-my-motor.png",
+        tags: "MARKETING · LEAD GEN · UK LOGISTICS",
+        stats: "Instant Quote Engine · High-Intent Acquisition",
+        link: "/work/deliver-my-motor"
       }
     },
     {
@@ -233,11 +233,11 @@ export default function Navbar() {
         { name: "Copywriting", link: "/services/content/copywriting" }
       ],
       caseStudy: {
-        title: "Nexus Esports UI/UX Architecture",
-        image: "/assets/nexus_esports.png",
-        tags: "UI/UX · ESPORTS · ⚡ GAMING",
-        stats: "Sub-Second LCP · Live Broadcast Hub",
-        link: "/work/nexus-esports"
+        title: "The Ultrasound Source — Clinical Editorial Hub",
+        image: "/assets/news-tuss.png",
+        tags: "CONTENT · YMYL EDITORIAL · MEDTECH",
+        stats: "Clinical Knowledge Hub · High-Authority Articles",
+        link: "/work/the-ultrasound-source"
       }
     },
     {
@@ -249,11 +249,11 @@ export default function Navbar() {
         { name: "UX Audits", link: "/services/strategy/ux-audits" }
       ],
       caseStudy: {
-        title: "Novacore Esports UI & Web Dev",
-        image: "/assets/novacore.png",
-        tags: "UI/UX · WEB DEV · ⚡ GAMING",
-        stats: "99/100 Core Web Vitals · Dynamic Match Center",
-        link: "/work/novacore-esports"
+        title: "Odyssey — Multi-Tenant SaaS & Live BI Analytics",
+        image: "/assets/odyssey.png",
+        tags: "STRATEGY · BUSINESS INTELLIGENCE · SAAS",
+        stats: "Real-Time Telemetry · Multi-Tenant Architecture",
+        link: "/work/odyssey"
       }
     },
   ];
@@ -507,10 +507,15 @@ export default function Navbar() {
                             exit={{ opacity: 0, y: -10 }}
                             transition={{ duration: 0.3 }}
                           >
-                            <Link href={svc.caseStudy.link} onClick={() => setIsHovered(false)} className="group relative block overflow-hidden rounded-none cursor-pointer">
-                              <div className="relative w-full aspect-video bg-primary/5 border border-primary/10 mb-4 overflow-hidden">
-                                <div className="absolute inset-0 bg-[#6324FC]/20 mix-blend-overlay z-10 group-hover:bg-transparent transition-colors duration-500" />
-                                <Image src={svc.caseStudy.image} alt={svc.caseStudy.title} fill className="object-cover scale-100 group-hover:scale-105 transition-transform duration-700" />
+                            <Link href={svc.caseStudy.link} onClick={() => setIsHovered(false)} className="group relative block overflow-hidden cursor-pointer">
+                              <div className="relative w-full aspect-video rounded-xl bg-primary/5 border border-primary/10 group-hover:border-[#6324FC]/40 mb-4 overflow-hidden transition-colors duration-300 shadow-sm">
+                                <Image
+                                  src={svc.caseStudy.image}
+                                  alt={svc.caseStudy.title}
+                                  fill
+                                  sizes="(min-width: 1280px) 400px, (min-width: 1024px) 32vw, 100vw"
+                                  className="object-cover object-top scale-100 group-hover:scale-[1.03] transition-transform duration-500 ease-out"
+                                />
                               </div>
                               <div className="font-heading text-[12px] tracking-widest text-[#6324FC] mb-2">{svc.caseStudy.tags}</div>
                               <h4 className="font-heading text-2xl tracking-wide text-primary group-hover:text-[#6324FC] transition-colors mb-2">{svc.caseStudy.title}</h4>

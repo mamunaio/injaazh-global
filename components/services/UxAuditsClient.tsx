@@ -1124,17 +1124,19 @@ export default function UxAuditsClient() {
               </p>
             </div>
 
-            {/* Spinning Conic-Gradient Pill Switcher (2x2 Grid on Mobile, Pill Row on Desktop) */}
+            {/* Spinning Conic-Gradient Pill Switcher (2x2 Grid on Mobile, Gliding Pill Row on Desktop) */}
             <div className="w-full flex justify-center mb-10 md:mb-12">
-              <div className="relative p-[1.5px] rounded-2xl sm:rounded-full overflow-hidden w-full max-w-md sm:max-w-full sm:w-auto inline-flex items-center justify-center isolate shadow-[0_14px_36px_-16px_rgba(99,36,252,0.35)]">
+              <div className="relative p-[1.5px] rounded-2xl sm:rounded-full overflow-hidden w-full max-w-md sm:max-w-full sm:w-auto inline-flex items-center justify-center isolate shadow-lg shadow-[#6324FC]/10">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-[-150%] bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] motion-safe:animate-[spin_6s_linear_infinite] opacity-75"
-                />
+                  className="pointer-events-none absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-2xl sm:rounded-full"
+                >
+                  <div className="w-[160%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] motion-safe:animate-[spin_6s_linear_infinite] rounded-full" />
+                </div>
                 <div
                   role="tablist"
                   aria-label="UX diagnostic focus areas"
-                  className="relative w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-nowrap items-center justify-center gap-1.5 sm:gap-1 bg-white/95 dark:bg-[#0B0B10]/95 backdrop-blur-md rounded-2xl sm:rounded-full p-1.5 z-10"
+                  className="relative w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-nowrap items-center justify-center gap-1.5 sm:gap-1 bg-white/95 dark:bg-[#0B0B10]/95 backdrop-blur-xl rounded-2xl sm:rounded-full p-1.5 z-10"
                 >
                   {(Object.keys(UX_PLAYBOOKS) as UxModeKey[]).map((key) => {
                     const pb = UX_PLAYBOOKS[key];
@@ -1151,26 +1153,38 @@ export default function UxAuditsClient() {
                           if (e.pointerType === "mouse") setActivePlaybook(key);
                         }}
                         onClick={() => setActivePlaybook(key)}
-                        className={`relative z-20 min-h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl sm:rounded-full font-sans text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer touch-manipulation select-none ${
+                        style={isSelected ? { color: "#ffffff" } : undefined}
+                        className={`normal-case relative z-20 min-h-11 inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 rounded-xl sm:rounded-full font-sans text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer touch-manipulation select-none ${
                           isSelected
                             ? isNegativeKey
-                              ? "bg-rose-600 text-white shadow-[0_8px_20px_-6px_rgba(225,29,72,0.55)]"
-                              : "bg-[#6324FC] text-white shadow-[0_8px_20px_-6px_rgba(99,36,252,0.65)]"
-                            : "bg-black/[0.025] sm:bg-transparent dark:bg-white/[0.03] sm:dark:bg-transparent text-neutral-700 dark:text-white/75 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                              ? "bg-rose-600 sm:bg-transparent shadow-[0_8px_20px_-6px_rgba(225,29,72,0.55)] sm:shadow-none"
+                              : "bg-[#6324FC] sm:bg-transparent shadow-[0_8px_20px_-6px_rgba(99,36,252,0.65)] sm:shadow-none"
+                            : "bg-black/[0.025] sm:bg-transparent dark:bg-white/[0.03] sm:dark:bg-transparent text-neutral-700 dark:text-white/75 hover:text-neutral-900 dark:hover:text-white"
                         }`}
                       >
-                        <PbIcon
-                          aria-hidden="true"
-                          className="w-3.5 h-3.5 shrink-0"
-                          style={
-                            isSelected ? { color: "#ffffff", stroke: "#ffffff" } : undefined
-                          }
-                        />
+                        {isSelected && (
+                          <motion.div
+                            layoutId="ux-playbook-pill"
+                            className={`hidden sm:block absolute inset-0 rounded-full ${
+                              isNegativeKey
+                                ? "bg-rose-600 shadow-md shadow-rose-600/25"
+                                : "bg-[#6324FC] shadow-[0_8px_20px_-6px_rgba(99,36,252,0.55)]"
+                            }`}
+                            transition={{ type: "spring", stiffness: 340, damping: 30 }}
+                          />
+                        )}
                         <span
-                          className="whitespace-nowrap"
+                          className="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap"
                           style={isSelected ? { color: "#ffffff" } : undefined}
                         >
-                          {pb.shortLabel}
+                          <PbIcon
+                            aria-hidden="true"
+                            className="w-3.5 h-3.5 shrink-0"
+                            style={
+                              isSelected ? { color: "#ffffff", stroke: "#ffffff" } : undefined
+                            }
+                          />
+                          <span>{pb.shortLabel}</span>
                         </span>
                       </button>
                     );
@@ -1333,22 +1347,21 @@ export default function UxAuditsClient() {
                     </div>
 
                     <div className="space-y-3.5 lg:space-y-4 mb-4 lg:mb-7">
-                      {selectedPlaybook.bars.map((bar) => (
-                        <div key={bar.label}>
+                      {selectedPlaybook.bars.map((bar, barIdx) => (
+                        <div key={barIdx}>
                           <div className="flex items-center justify-between font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] mb-1.5">
                             <span className="text-neutral-600 dark:text-white/70">{bar.label}</span>
-                            <span className="font-semibold text-neutral-900 dark:text-white">
+                            <span className="font-semibold text-neutral-900 dark:text-white tabular-nums">
                               {bar.value}
                             </span>
                           </div>
-                          <div className="h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                          <div className="relative h-2 w-full rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
                             <motion.div
-                              key={`${selectedPlaybook.id}-${bar.label}-${scaleIdx}`}
-                              initial={{ width: 0 }}
+                              initial={false}
                               animate={{
                                 width: `${Math.min(100, Math.round(bar.percent * selectedScale.mult))}%`,
                               }}
-                              transition={{ duration: 0.55, ease: "easeOut" }}
+                              transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
                               className="h-full rounded-full"
                               style={{
                                 background:
