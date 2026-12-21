@@ -23,19 +23,19 @@ import Counter from "@/components/Counter";
 
 const timeline = [
   {
-    year: "2015",
+    year: "2023",
     title: "The Strategic Inception",
     desc: "Founded by a developer with a singular obsession for web performance and technical SEO. Focusing on measurable ROI rather than just aesthetics.",
   },
   {
-    year: "2019",
+    year: "2024",
     title: "Global Agency Expansion",
-    desc: "Crossed 20+ countries and 500+ enterprise clients. Evolving into a full-service global digital agency for competitive markets.",
+    desc: "Launched ThemesJet and began delivering projects for clients in the UK, Canada, Australia, Europe and the Middle East, growing into a full-service digital agency.",
   },
   {
-    year: "2024",
-    title: "Enterprise Market Leadership",
-    desc: "1,200+ clients worldwide. $1B+ in client revenue generated through our custom web solutions. Launched ThemesJet globally.",
+    year: "2026",
+    title: "100+ Clients and Growing",
+    desc: "100+ clients served worldwide, with web development, technical SEO and content engineered for measurable growth.",
   },
 ];
 
@@ -303,10 +303,10 @@ export default function AgencyClient() {
                 <Zap className="w-5 h-5 text-[#6324FC]" />
               </div>
               <h4 className="font-heading text-7xl tracking-tighter text-neutral-900 dark:text-white mb-2">
-                <Counter value="$1B+" />
+                <Counter value="100+" />
               </h4>
               <p className="font-heading text-[14px] tracking-widest text-neutral-600 dark:text-white/70 capitalize">
-                Client Revenue Generated
+                Clients Served
               </p>
             </motion.div>
           </div>

@@ -122,9 +122,9 @@ export default function TrustedBy() {
               across every sector.
             </p>
             <div className="flex items-center gap-4">
-              <span className="text-neutral-900 dark:text-white font-heading text-2xl font-bold">1,200+</span>
+              <span className="text-neutral-900 dark:text-white font-heading text-2xl font-bold">100+</span>
               <span className="text-neutral-400 dark:text-white/20 font-heading text-sm capitalize tracking-widest">
-                Active Clients
+                Clients Served
               </span>
             </div>
           </motion.div>
