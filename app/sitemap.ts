@@ -74,7 +74,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Industry landing pages
-  const industryRoutes = ["/industries/moving-companies"].map((route) => ({
+  const industryRoutes = ["/industries/moving-companies", "/industries/healthcare"].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified,
     changeFrequency: "monthly" as const,
