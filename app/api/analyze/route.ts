@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { createRateLimiter, escapeHtml, getClientIp } from "@/lib/rateLimit";
+
+const scansPerIp = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
 
 type PageSpeedResult = {
   lighthouseResult?: {
@@ -10,6 +13,13 @@ type PageSpeedResult = {
 };
 
 export async function GET(request: Request) {
+  if (!scansPerIp(getClientIp(request))) {
+    return NextResponse.json(
+      { error: "Too many scans. Please wait a few minutes before trying again." },
+      { status: 429 },
+    );
+  }
+
   const suppliedUrl = new URL(request.url).searchParams.get("url");
   if (!suppliedUrl) {
     return NextResponse.json({ error: "URL is required" }, { status: 400 });
@@ -94,86 +104,133 @@ export async function GET(request: Request) {
   }
 }
 
+const auditEmailsPerIp = createRateLimiter({ limit: 3, windowMs: 10 * 60_000 });
+const auditEmailsPerRecipient = createRateLimiter({ limit: 2, windowMs: 60 * 60_000 });
+
+const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+
+function cleanText(value: unknown, maxLength: number): string {
+  if (typeof value !== "string" && typeof value !== "number") return "";
+  return String(value).replace(/[\r\n\t]+/g, " ").trim().slice(0, maxLength);
+}
+
+function cleanScore(value: unknown): number | null {
+  const score = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(score) && score >= 0 && score <= 100 ? Math.round(score) : null;
+}
+
 export async function POST(request: Request) {
-  try {
-    const body = await request.json();
-    const { name, email, url, performance, seo, roi, goal, metrics } = body;
-
-    // 1. INPUT VALIDATION & LEAD LOGGING
-    if (!email) {
-      return NextResponse.json({ error: "Email is required to receive audit report." }, { status: 400 });
-    }
-    console.log(`NEW LEAD: ${name || "Anonymous"} (${email}) for ${url}`);
-
-    // 2. REAL EMAIL DELIVERY VIA RESEND
-    const resendApiKey = process.env.RESEND_API_KEY;
-    let emailSent = false;
-
-    if (resendApiKey) {
-      try {
-        const resend = new Resend(resendApiKey);
-        const { error: resendError } = await resend.emails.send({
-          from: "Injaazh Global <onboarding@resend.dev>",
-          to: email, // Note: Resend only allows sending to the owner's email for unverified domains
-          subject: `Your AI Performance Audit: ${url}`,
-        html: `
-          <div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
-            <h2 style="color: #6324FC;">AI Neural Audit Report</h2>
-            <p>Hi ${name},</p>
-            <p>We've completed the AI-driven performance audit for <strong>${url}</strong>. Here are your key results:</p>
-            
-            <div style="display: flex; gap: 20px; margin: 20px 0;">
-              <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; text-align: center; flex: 1;">
-                <div style="font-size: 24px; font-weight: bold; color: ${performance > 80 ? '#22c55e' : '#eab308'};">${performance}</div>
-                <div style="font-size: 12px; color: #666;">Performance</div>
-              </div>
-              <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; text-align: center; flex: 1;">
-                <div style="font-size: 24px; font-weight: bold; color: ${seo > 80 ? '#22c55e' : '#eab308'};">${seo}</div>
-                <div style="font-size: 12px; color: #666;">SEO Score</div>
-              </div>
-            </div>
-
-            <h3>Technical Deep-Dive:</h3>
-            <ul>
-              <li><strong>LCP (Load Speed):</strong> ${metrics?.lcp || 'N/A'}</li>
-              <li><strong>Total Blocking Time:</strong> ${metrics?.tbt || 'N/A'}</li>
-              <li><strong>Visual Stability (CLS):</strong> ${metrics?.cls || 'N/A'}</li>
-            </ul>
-
-            <p style="background: #6324FC; color: white; padding: 15px; border-radius: 8px; text-align: center;">
-              <strong>ROI Potential: ${roi}x Growth</strong>
-            </p>
-
-            <p>Based on your goal of <strong>"${goal}"</strong>, we recommend optimizing your Core Web Vitals to improve conversion rates.</p>
-            <hr />
-            <p style="font-size: 12px; color: #999;">Injaazh Global - Modern Agency Solutions</p>
-          </div>
-        `
-      });
-
-      if (resendError) {
-        console.error("Resend delivery failed (Domain likely unverified):", resendError);
-      } else {
-        emailSent = true;
-      }
-    } catch (err) {
-      console.warn("Resend runtime error - skipping email:", err);
-    }
-  } else {
-    console.warn("RESEND_API_KEY is not configured in environment variables. Audit email skipped.");
+  const ip = getClientIp(request);
+  if (!auditEmailsPerIp(ip)) {
+    return NextResponse.json(
+      { error: "Too many audit requests. Please wait a few minutes before trying again." },
+      { status: 429 },
+    );
   }
 
-    // Always return success so the UI can show the report, even if email fails
-    return NextResponse.json({ 
-      success: true, 
-      emailSent,
-      message: emailSent ? "Audit report sent successfully!" : "Audit completed (Email delivery skipped due to unverified domain)"
+  const body: unknown = await request.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  const input = body as Record<string, unknown>;
+
+  const email = cleanText(input.email, 254).toLowerCase();
+  if (!email || !emailPattern.test(email)) {
+    return NextResponse.json({ error: "Please enter a valid email address to receive the audit report." }, { status: 400 });
+  }
+
+  let url: string;
+  try {
+    const parsed = new URL(cleanText(input.url, 2048));
+    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
+    url = parsed.href;
+  } catch {
+    return NextResponse.json({ error: "Enter a valid HTTP or HTTPS URL." }, { status: 400 });
+  }
+
+  const performance = cleanScore(input.performance);
+  const seo = cleanScore(input.seo);
+  if (performance === null || seo === null) {
+    return NextResponse.json({ error: "Run the audit before requesting the report." }, { status: 400 });
+  }
+
+  if (!auditEmailsPerRecipient(email)) {
+    return NextResponse.json(
+      { error: "An audit report was already sent to this address recently. Please check your inbox." },
+      { status: 429 },
+    );
+  }
+
+  const name = cleanText(input.name, 100) || "there";
+  const goal = cleanText(input.goal, 120) || "growing your website";
+  const roiValue = Number(input.roi);
+  const roi = Number.isFinite(roiValue) && roiValue >= 0 && roiValue <= 100 ? roiValue.toFixed(1) : "N/A";
+  const rawMetrics = input.metrics && typeof input.metrics === "object" ? (input.metrics as Record<string, unknown>) : {};
+  const metric = (key: string) => escapeHtml(cleanText(rawMetrics[key], 40) || "N/A");
+
+  const resendApiKey = process.env.RESEND_API_KEY;
+  if (!resendApiKey) {
+    console.warn("[Audit API] RESEND_API_KEY is not configured. Audit email skipped.");
+    return NextResponse.json({ success: true, emailSent: false, message: "Audit completed. Email delivery is not configured." });
+  }
+
+  let emailSent = false;
+  try {
+    const resend = new Resend(resendApiKey);
+    const { error: resendError } = await resend.emails.send({
+      from: process.env.AUDIT_FROM_EMAIL || "Injaazh Global <onboarding@resend.dev>",
+      to: email,
+      subject: `Your website performance audit: ${new URL(url).hostname}`,
+      html: `
+        <div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
+          <h2 style="color: #6324FC;">Website Performance Audit</h2>
+          <p>Hi ${escapeHtml(name)},</p>
+          <p>Here are the key results of the performance audit for <strong>${escapeHtml(url)}</strong>:</p>
+
+          <div style="display: flex; gap: 20px; margin: 20px 0;">
+            <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; text-align: center; flex: 1;">
+              <div style="font-size: 24px; font-weight: bold; color: ${performance > 80 ? "#22c55e" : "#eab308"};">${performance}</div>
+              <div style="font-size: 12px; color: #666;">Performance</div>
+            </div>
+            <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; text-align: center; flex: 1;">
+              <div style="font-size: 24px; font-weight: bold; color: ${seo > 80 ? "#22c55e" : "#eab308"};">${seo}</div>
+              <div style="font-size: 12px; color: #666;">SEO Score</div>
+            </div>
+          </div>
+
+          <h3>Technical Deep-Dive:</h3>
+          <ul>
+            <li><strong>LCP (Load Speed):</strong> ${metric("lcp")}</li>
+            <li><strong>Total Blocking Time:</strong> ${metric("tbt")}</li>
+            <li><strong>Visual Stability (CLS):</strong> ${metric("cls")}</li>
+          </ul>
+
+          <p style="background: #6324FC; color: white; padding: 15px; border-radius: 8px; text-align: center;">
+            <strong>ROI Potential: ${escapeHtml(roi)}x Growth</strong>
+          </p>
+
+          <p>Based on your goal of <strong>"${escapeHtml(goal)}"</strong>, we recommend optimizing your Core Web Vitals to improve conversion rates.</p>
+          <hr />
+          <p style="font-size: 12px; color: #999;">Injaazh Global - Modern Agency Solutions. You received this email because this address was entered in the audit form on injaazh.com.</p>
+        </div>
+      `,
     });
 
-  } catch (error) {
-    console.error("Audit POST Error:", error);
-    return NextResponse.json({ error: "Failed to process lead" }, { status: 500 });
+    if (resendError) {
+      console.error("[Audit API] Email provider rejected the audit report.");
+    } else {
+      emailSent = true;
+    }
+  } catch {
+    console.warn("[Audit API] Email provider error; audit email skipped.");
   }
+
+  // The report is still shown in the UI even if the email could not be sent.
+  return NextResponse.json({
+    success: true,
+    emailSent,
+    message: emailSent ? "Audit report sent successfully!" : "Audit completed. The email report could not be sent.",
+  });
 }
 
 // Smart Fallback Generator

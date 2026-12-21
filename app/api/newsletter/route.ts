@@ -1,77 +1,16 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { createDuplicateGuard, createRateLimiter, escapeHtml, getClientIp } from "@/lib/rateLimit";
 
-// In-memory sliding window rate limiter
-interface RateLimitRecord {
-  timestamps: number[];
-}
-
-const rateLimitMap = new Map<string, RateLimitRecord>();
-const duplicateMap = new Map<string, number>();
-
-const CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
-let lastCleanupTime = Date.now();
-
-function purgeExpiredLimits() {
-  const now = Date.now();
-  if (now - lastCleanupTime > CLEANUP_INTERVAL_MS) {
-    rateLimitMap.forEach((record, key) => {
-      record.timestamps = record.timestamps.filter((t) => now - t < 10 * 60 * 1000);
-      if (record.timestamps.length === 0) rateLimitMap.delete(key);
-    });
-    duplicateMap.forEach((timestamp, key) => {
-      if (now - timestamp > 60 * 1000) duplicateMap.delete(key);
-    });
-    lastCleanupTime = now;
-  }
-}
-
-function checkRateLimit(ip: string): boolean {
-  purgeExpiredLimits();
-  const now = Date.now();
-  const record = rateLimitMap.get(ip) || { timestamps: [] };
-  // 10-minute window
-  record.timestamps = record.timestamps.filter((t) => now - t < 10 * 60 * 1000);
-
-  if (record.timestamps.length >= 5) {
-    return false; // Exceeded limit (max 5 requests per 10 minutes)
-  }
-
-  record.timestamps.push(now);
-  rateLimitMap.set(ip, record);
-  return true;
-}
-
-function isDuplicateSubmission(key: string): boolean {
-  purgeExpiredLimits();
-  const now = Date.now();
-  const lastTime = duplicateMap.get(key);
-  if (lastTime && now - lastTime < 60 * 1000) {
-    return true; // Duplicate within 60 seconds
-  }
-  duplicateMap.set(key, now);
-  return false;
-}
-
-function escapeHtml(str: string): string {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-}
+const allowRequest = createRateLimiter({ limit: 5, windowMs: 10 * 60 * 1000 });
+const isDuplicateSubmission = createDuplicateGuard(60 * 1000);
 
 export async function POST(request: Request) {
   try {
     // 1. IP & Rate Limiting Verification
-    const forwarded = request.headers.get("x-forwarded-for");
-    const ip =
-      (forwarded ? forwarded.split(",")[0].trim() : null) ||
-      request.headers.get("x-real-ip") ||
-      "127.0.0.1";
+    const ip = getClientIp(request);
 
-    if (!checkRateLimit(ip)) {
+    if (!allowRequest(ip)) {
       return NextResponse.json(
         { error: "Too many subscription attempts. Please wait a few minutes before trying again." },
         { status: 429 }
