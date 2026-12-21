@@ -283,7 +283,7 @@ export default function AgencyClient() {
                 <Globe className="w-5 h-5 text-[#00E5FF]" />
               </div>
               <h4 className="font-heading text-7xl tracking-tighter text-neutral-900 dark:text-white mb-2">
-                <Counter value="20+" />
+                <Counter value="10+" />
               </h4>
               <p className="font-heading text-[14px] tracking-widest text-neutral-500 dark:text-white/50 capitalize">
                 Countries Served

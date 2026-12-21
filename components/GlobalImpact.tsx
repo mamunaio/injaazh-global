@@ -105,7 +105,7 @@ const markets = [
 const telemetryStats = [
   {
     id: "01",
-    num: 500,
+    num: 50,
     prefix: "",
     suffix: "+",
     label: "PROJECTS DELIVERED",
@@ -116,7 +116,7 @@ const telemetryStats = [
   },
   {
     id: "02",
-    num: 25,
+    num: 10,
     prefix: "",
     suffix: "+",
     label: "SOVEREIGN COUNTRIES",
