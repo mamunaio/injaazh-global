@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2, AlertCircle, MapPin, Phone, Mail } from "lucide-react";
 import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
 import Image from "next/image";
 import RotatingEarth from "./RotatingEarth";
-import { business } from "@/lib/business";
+import { business, businessAddressLine } from "@/lib/business";
 
 export default function Footer() {
-  const [now, setNow] = useState(new Date());
-  const [, setUserRegion] = useState("US");
-  const [mounted, setMounted] = useState(false);
   const { openModal } = useProjectModal();
 
   // Newsletter Form State
@@ -72,40 +69,6 @@ export default function Footer() {
     }
   };
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-    const interval = setInterval(() => setNow(new Date()), 1000);
-    try {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-      if (
-        tz.includes("London") ||
-        tz.includes("Europe/GB") ||
-        tz.includes("Europe/London")
-      )
-        setUserRegion("UK");
-      else if (
-        tz.includes("Sydney") ||
-        tz.includes("Melbourne") ||
-        tz.includes("Australia")
-      )
-        setUserRegion("AU");
-      else if (tz.includes("Dubai") || tz.includes("Asia/Dubai"))
-        setUserRegion("UAE");
-      else if (tz.includes("Toronto") || tz.includes("Canada"))
-        setUserRegion("CA");
-      else if (
-        tz.includes("New_York") ||
-        tz.includes("America") ||
-        tz.includes("US")
-      )
-        setUserRegion("US");
-    } catch {
-      console.log("Timezone detection failed");
-    }
-    return () => clearInterval(interval);
-  }, []);
-
   const footerLinks = [
     {
       title: "Company",
@@ -120,13 +83,19 @@ export default function Footer() {
     {
       title: "Services",
       links: [
-        { label: "Web Engineering", href: "/services/web-dev" },
-        { label: "E-Commerce", href: "/services/web-dev/headless-commerce" },
-        { label: "Performance SEO", href: "/services/seo" },
-        { label: "Growth Strategy", href: "/services/marketing" },
-        { label: "Brand Identity", href: "/services/ui-ux-design/brand-identity" },
-        { label: "For Moving Companies", href: "/industries/moving-companies" },
-        { label: "For Healthcare", href: "/industries/healthcare" },
+        { label: "Web Development", href: "/services/web-dev" },
+        { label: "UI/UX Design", href: "/services/ui-ux-design" },
+        { label: "SEO", href: "/services/seo" },
+        { label: "Marketing", href: "/services/marketing" },
+        { label: "Content", href: "/services/content" },
+        { label: "Strategy", href: "/services/strategy" },
+      ],
+    },
+    {
+      title: "Industries",
+      links: [
+        { label: "Moving Companies", href: "/industries/moving-companies" },
+        { label: "Healthcare", href: "/industries/healthcare" },
       ],
     },
     {
@@ -156,7 +125,7 @@ export default function Footer() {
             className="font-heading  text-[#6324FC] tracking-[0.5em] text-[12px] capitalize mb-12 flex items-center gap-4"
           >
             <span className="w-12 h-[1px] bg-[#6324FC]" />
-            COLLABORATE WITH US
+            WORK WITH US
           </motion.div>
 
           {/* এখানে flex ব্যবহার করা হয়েছে যাতে টেক্সট এবং বাটন পাশাপাশি থাকে */}
@@ -168,9 +137,9 @@ export default function Footer() {
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
               className="font-heading text-5xl md:text-7xl leading-[0.8] tracking-tighter capitalize select-none flex-1"
             >
-              LET&apos;S SCALE <br />
+              HAVE A PROJECT <br />
               <span className="stroke-text text-transparent italic opacity-80">
-                WORLDWIDE.
+                IN MIND?
               </span>
             </motion.h2>
 
@@ -213,7 +182,7 @@ export default function Footer() {
             <div className="flex items-center gap-4 mb-6">
               <span className="w-8 h-[1px] bg-[#6324FC]" />
               <span className="font-heading  text-[12px] tracking-[0.4em] text-[#6324FC] capitalize ">
-                JOIN THE COLLECTIVE
+                NEWSLETTER
               </span>
             </div>
             <Link
@@ -229,9 +198,8 @@ export default function Footer() {
               />
             </Link>
             <p className="font-sans font-light text-primary/70 text-base leading-relaxed mb-8 max-w-md">
-              Receive our exclusive weekly breakdown of the engineering
-              strategies and digital technologies shaping the future of global
-              brands.
+              Occasional, practical tips on websites, SEO and marketing. No
+              spam, unsubscribe any time.
             </p>
             <form onSubmit={handleNewsletterSubmit} noValidate className="w-full max-w-md">
               {/* Honeypot field for bot protection */}
@@ -260,7 +228,7 @@ export default function Footer() {
                     if (newsletterStatus === "error") setNewsletterStatus("idle");
                   }}
                   disabled={newsletterStatus === "submitting"}
-                  placeholder="EMAIL ADDRESS"
+                  placeholder="Your email"
                   aria-invalid={newsletterStatus === "error"}
                   aria-describedby={
                     newsletterStatus === "error"
@@ -302,7 +270,7 @@ export default function Footer() {
                   htmlFor="footer-newsletter-consent"
                   className="text-xs font-sans text-primary/60 dark:text-white/50 leading-relaxed cursor-pointer select-none"
                 >
-                  I consent to receive weekly engineering updates and agree to the{" "}
+                  I agree to receive email updates and accept the{" "}
                   <Link
                     href="/privacy-policy"
                     className="underline hover:text-[#6324FC] transition-colors"
@@ -332,14 +300,14 @@ export default function Footer() {
                   className="mt-3 flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Welcome to the Collective. Subscription confirmed.</span>
+                  <span>Thanks for subscribing.</span>
                 </div>
               )}
             </form>
           </div>
 
           {/* Navigation Links */}
-          <div className="col-span-1 lg:col-span-7 grid grid-cols-2 md:grid-cols-3 gap-y-12 gap-x-6 lg:gap-8 lg:mt-0">
+          <div className="col-span-1 lg:col-span-7 grid grid-cols-2 md:grid-cols-4 gap-y-12 gap-x-6 lg:gap-8 lg:mt-0">
             {footerLinks.map((column, idx) => (
               <div key={idx} className="flex flex-col gap-6">
                 <div className="font-sans font-bold text-primary/95 dark:text-primary/90 tracking-wider capitalize">
@@ -378,37 +346,27 @@ export default function Footer() {
         </div>
 
         {/* 3. Existing Bottom Utility Row */}
-        <div className="py-8 pb-14 md:pb-20 flex flex-col lg:flex-row justify-between items-center gap-12">
-          {/* World Clocks */}
-          <div className="flex flex-wrap justify-center gap-10 lg:gap-16">
-            {[
-              { city: "NEW YORK", tz: "America/New_York", code: "US" },
-              { city: "LONDON", tz: "Europe/London", code: "UK" },
-              { city: "DUBAI", tz: "Asia/Dubai", code: "UAE" },
-            ].map((loc, i) => (
-              <div key={i} className="flex items-center gap-4 group">
-                <div className="relative flex items-center justify-center w-2 h-2">
-                  <div className="absolute w-full h-full rounded-full bg-[#6324FC] animate-ping opacity-70" />
-                  <div className="relative w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-heading text-[12px] tracking-[0.3em] capitalize text-primary/60 group-hover:text-[#6324FC] transition-colors">
-                    {loc.city}
-                  </span>
-                  <span className="font-heading text-xl tracking-tight text-primary">
-                    {mounted
-                      ? now.toLocaleTimeString("en-US", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        timeZone: loc.tz,
-                        hour12: true,
-                      })
-                      : "--:--"}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+        <div className="py-8 pb-14 md:pb-20 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-10 lg:gap-12">
+          {/* Business contact details (same as Google Business Profile) */}
+          <address className="not-italic flex flex-col sm:flex-row sm:flex-wrap items-start gap-x-8 gap-y-3 font-sans text-sm text-primary/70 text-left">
+            <a
+              href={business.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-start gap-2 normal-case hover:text-[#6324FC] transition-colors"
+            >
+              <MapPin aria-hidden="true" className="w-4 h-4 mt-0.5 shrink-0 text-[#6324FC]" />
+              {businessAddressLine}
+            </a>
+            <a href={`tel:${business.phone}`} className="inline-flex items-center gap-2 normal-case hover:text-[#6324FC] transition-colors">
+              <Phone aria-hidden="true" className="w-4 h-4 shrink-0 text-[#6324FC]" />
+              {business.phoneDisplay}
+            </a>
+            <a href={`mailto:${business.email}`} className="inline-flex items-center gap-2 normal-case hover:text-[#6324FC] transition-colors">
+              <Mail aria-hidden="true" className="w-4 h-4 shrink-0 text-[#6324FC]" />
+              {business.email}
+            </a>
+          </address>
 
           {/* Legal & Copyright */}
           <div className="flex flex-col lg:items-end gap-6">
@@ -432,9 +390,8 @@ export default function Footer() {
                 COOKIES
               </Link>
             </div>
-            <p className="font-sans text-[14px] text-primary/40 tracking-wider">
-              © {mounted ? now.getFullYear() : "2026"} Injaazh. All Rights
-              Reserved.
+            <p suppressHydrationWarning className="font-sans text-[14px] text-primary/40 tracking-wider">
+              © {new Date().getFullYear()} INJAAZH. All rights reserved.
             </p>
           </div>
         </div>
