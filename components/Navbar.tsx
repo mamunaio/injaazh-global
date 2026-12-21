@@ -40,10 +40,19 @@ export default function Navbar() {
     setIsHovered(true);
   };
 
+  // The mega menu stays open while the pointer is anywhere inside the header
+  // (the panel is part of it) and closes shortly after it leaves, so moving
+  // between the Services link and the panel never toggles it.
   const handleMouseLeave = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
       setIsHovered(false);
     }, 200);
+  };
+
+  const closeMegaMenu = () => {
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    setIsHovered(false);
   };
 
   useEffect(() => {
@@ -266,9 +275,10 @@ export default function Navbar() {
   return (
     <>
       <motion.header
-        className={`fixed top-0 w-full z-[100] transition-all duration-500 ${isScrolled || isHovered
-          ? "bg-[#F5F5F0]/95 dark:bg-[#060608]/95 backdrop-blur-xl border-b border-primary/10 pt-0 pb-0"
-          : "bg-transparent backdrop-blur-none border-b border-transparent pt-4 pb-0"
+        onMouseLeave={handleMouseLeave}
+        className={`fixed top-0 w-full z-[100] transition-[background-color,backdrop-filter,border-color,padding] duration-500 ${isScrolled ? "pt-0" : "pt-4"} ${isScrolled || isHovered
+          ? "bg-[#F5F5F0]/95 dark:bg-[#060608]/95 backdrop-blur-xl border-b border-primary/10"
+          : "bg-transparent backdrop-blur-none border-b border-transparent"
           }`}
       >
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
@@ -296,11 +306,9 @@ export default function Navbar() {
                   onMouseEnter={() => {
                     setHoveredLink(link.name);
                     if (link.isDropdown) handleMouseEnter();
+                    else closeMegaMenu();
                   }}
-                  onMouseLeave={() => {
-                    setHoveredLink(null);
-                    if (link.isDropdown) handleMouseLeave();
-                  }}
+                  onMouseLeave={() => setHoveredLink(null)}
                 >
                   <Link
                     href={link.href}
@@ -408,7 +416,6 @@ export default function Navbar() {
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
               className="absolute top-[100%] left-0 w-full bg-background/95 backdrop-blur-3xl border-b border-primary/10 shadow-2xl overflow-hidden"
             >
               <div className="max-w-[1400px] mx-auto px-6 lg:px-12 py-12">
