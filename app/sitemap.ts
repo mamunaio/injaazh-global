@@ -1,6 +1,7 @@
 import { MetadataRoute } from "next";
 import { teamMembers } from "@/lib/teamData";
 import { getAllProjectSlugs } from "@/lib/projectsData";
+import { getAllInsights } from "@/lib/insightsData";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://injaazh.com";
@@ -97,15 +98,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // 6. Editorial Insights & Blog Articles
-  const insightArticles = [
-    "/insights/future-of-headless-architecture",
-    "/insights/neuro-design-psychology",
-    "/insights/scaling-beyond-10m-users",
-    "/insights/ai-driven-personalization",
-    "/insights/the-seo-renaissance",
-    "/insights/performance-as-a-feature",
-    "/insights/from-clicks-to-clients",
-  ].map((route) => ({
+  const insightArticles = getAllInsights().map((article) => `/insights/${article.slug}`).map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified,
     changeFrequency: "weekly" as const,

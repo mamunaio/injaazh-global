@@ -6,6 +6,7 @@ import WebDevDetailHero from "@/components/services/WebDevDetailHero";
 import ServiceFaq from "@/components/services/ServiceFaq";
 import ServiceAuditCta from "@/components/services/ServiceAuditCta";
 import { CardSpotlight } from "@/components/ui/CardSpotlight";
+import { getAllInsights } from "@/lib/insightsData";
 
 const pageUrl = "https://injaazh.com/industries/moving-companies";
 const title = "Website Design & SEO for Moving Companies | INJAAZH";
@@ -217,6 +218,8 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
+const guides = getAllInsights().filter((a) => a.category === "Moving Industry");
+
 export default function MovingCompaniesPage() {
   return (
     <main className="relative min-h-screen overflow-x-clip bg-background text-neutral-900 selection:bg-[#6324FC] selection:text-white dark:text-white">
@@ -368,6 +371,34 @@ export default function MovingCompaniesPage() {
         </section>
 
         {/* FAQ */}
+        {/* Guides */}
+        {guides.length > 0 && (
+          <section className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
+            <Eyebrow>Guides for movers</Eyebrow>
+            <h2 className="mb-12 max-w-3xl font-heading text-3xl leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl md:text-6xl">
+              Free guides for <span className="italic text-[#5220C6] dark:text-[#A78BFA]">moving companies.</span>
+            </h2>
+            <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              {guides.map((g) => (
+                <li key={g.slug}>
+                  <Link
+                    href={`/insights/${g.slug}`}
+                    className="group flex h-full flex-col rounded-3xl border border-black/10 bg-white p-6 normal-case font-sans shadow-sm transition-[border-color,box-shadow] hover:border-[#6324FC]/50 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] sm:p-8 dark:border-white/10 dark:bg-[#0D0D14]/90"
+                  >
+                    <p className="mb-4 font-mono text-[12px] uppercase tracking-widest text-neutral-500 dark:text-white/50">{g.readTime}</p>
+                    <h3 className="mb-3 font-heading text-xl leading-snug">{g.title}</h3>
+                    <p className="flex-1 font-sans text-base leading-relaxed text-neutral-600 dark:text-white/65">{g.cardExcerpt}</p>
+                    <p className="mt-5 flex items-center gap-2 font-heading text-sm uppercase tracking-[0.15em] text-[#5220C6] dark:text-[#A78BFA]">
+                      Read the guide
+                      <ArrowUpRight aria-hidden="true" className="size-4 transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
           <ServiceFaq idPrefix="moving-faq" title="Moving company" accent="FAQ." items={faqs} />
         </section>

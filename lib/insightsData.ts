@@ -229,6 +229,222 @@ export class ArticleUrlValidator {
 // Raw Canonical Articles Data Definition
 const rawArticles: InsightArticle[] = [
   {
+    "id": 8,
+    "slug": "moving-company-website-guide",
+    "canonicalUrl": "https://injaazh.com/insights/moving-company-website-guide",
+    "title": "Moving Company Website Design: What Turns Visitors Into Booked Moves",
+    "category": "Moving Industry",
+    "badge": "MOVING COMPANY WEBSITES",
+    "color": "#00E5FF",
+    "author": {
+      "name": "Md Mamun Hossain",
+      "role": "Founder & Chief Architect",
+      "type": "Person",
+      "id": "https://injaazh.com/team/md-mamun-hossain#author",
+      "profileUrl": "https://injaazh.com/team/md-mamun-hossain",
+      "avatarUrl": "/assets/mamun.ceo.webp"
+    },
+    "publishedAt": "2026-12-21T00:00:00Z",
+    "modifiedAt": "2026-12-21T00:00:00Z",
+    "formattedDate": "Dec 21, 2026",
+    "readTime": "8 MIN READ",
+    "heroImage": {
+      "url": "/assets/aka-moving.png",
+      "alt": "Moving Company Website Design: What Turns Visitors Into Booked Moves",
+      "caption": "AKA Moving // Bilingual moving company website with online booking"
+    },
+    "socialImage": {
+      "url": "https://injaazh.com/assets/aka-moving.png",
+      "width": 1600,
+      "height": 1200,
+      "alt": "Moving Company Website Design: What Turns Visitors Into Booked Moves"
+    },
+    "cardExcerpt": "Most people choose a mover within a few visits to a few websites. Here is what a moving company website needs so that the visit ends in a quote request, not a back button.",
+    "overview": "People looking for a mover are usually stressed, short on time and comparing three or four companies at once. A moving company website has one job: make it easy to trust you and easy to ask for a quote. This guide covers what that takes, based on the moving and vehicle transport sites we have built in Canada and the UK.",
+    "sections": [
+      {
+        "heading": "1. Put the quote request where people look first",
+        "content": "The main action on a moving website is a quote request. Everything else supports it.\n\n- **Above the fold:** show what you do, where you work and a clear \"Get a Free Quote\" button on the first screen, on both desktop and mobile.\n- **Repeat it:** add the same button after each major section, so nobody has to scroll back up to find it.\n- **Give a phone option:** many people still prefer to call a mover. Make the phone number a tap-to-call link on mobile and keep it in the header.\n- **Say what happens next:** a short line such as \"We reply within one business day\" lowers the worry of sending details to a stranger.\n\nIf you want the detail on how to design the form itself, read our guide to [moving quote forms that convert](/insights/moving-quote-form-best-practices)."
+      },
+      {
+        "heading": "2. Show proof that you are a real, careful company",
+        "content": "Moving means handing over everything you own. Visitors look for signs that you are real and that their things will be safe.\n\n- **Real photos:** your own trucks, crew and recent jobs. Stock photos of smiling movers are easy to spot and do not build trust.\n- **Reviews:** show recent Google reviews and link to your Google Business Profile so people can read them in full.\n- **Licences and memberships:** in the US, interstate household goods movers must show their USDOT number on their website under FMCSA rules; check the current requirements for your company. In the UK and Canada, trade bodies such as the British Association of Removers or the Canadian Association of Movers are recognised signals if you are a member.\n- **Insurance and protection:** explain in plain words what is covered and what is not.\n- **Address and contact details:** a real address, phone number and email, the same everywhere they appear online."
+      },
+      {
+        "heading": "3. Explain prices honestly",
+        "content": "Price is the first question every visitor has, and a site that hides it loses people to the competitor that does not.\n\nYou do not need a fixed price list. Explain what affects the price (home size, distance, stairs, packing, storage, dates), show typical ranges if you are comfortable doing so, and say clearly whether quotes are binding. A short \"How our pricing works\" section answers the question before it becomes a reason to leave."
+      },
+      {
+        "heading": "4. Give every service and every city its own page",
+        "content": "A single \"Services\" page that lists local moves, long-distance moves, packing, storage and office moves in one block is hard to rank and hard to read.\n\n- **Service pages:** one page each for local moving, long-distance moving, packing, storage, commercial moves and any speciality such as pianos or vehicles.\n- **City pages:** one page for each city or area you really serve, with local details such as building types, parking rules or common routes.\n\nThese pages are also the base of local SEO. We cover how to build them without creating thin, duplicate pages in our [local SEO guide for moving companies](/insights/local-seo-for-moving-companies)."
+      },
+      {
+        "heading": "5. Make it fast and easy on a phone",
+        "content": "A large share of moving searches happen on phones, often in the evening or between other jobs. A slow, cramped mobile site loses those people.\n\n- Compress images and serve them in modern formats such as WebP.\n- Keep the quote form short on mobile, with large tap targets and the right keyboard for each field (number pad for phone, email keyboard for email).\n- Test your site in Google PageSpeed Insights and fix the issues it flags, starting with the largest images and scripts."
+      },
+      {
+        "heading": "6. Speak your customers' language",
+        "content": "If your market is bilingual, your website should be too. For [AKA Moving](/work/aka-moving) in Canada we built the site in both English and French, with a booking flow in each language. Proper translated pages (not a translation widget) can also be indexed separately by search engines, so French-speaking customers can find you in French."
+      },
+      {
+        "heading": "7. Get every lead to the right person, fast",
+        "content": "The fastest reply often wins the job. Make sure every quote request reaches the person who answers it straight away, by email and, if you use one, in your CRM or dispatch tool. Test the form regularly; a broken form can cost weeks of leads before anyone notices.\n\nFor vehicle transport, the same rule applies to quote and booking systems. For [Deliver My Motor](/work/deliver-my-motor) in the UK we built a full booking application rather than a simple contact form, because their customers needed to book transport directly."
+      }
+    ],
+    "keyTakeaways": [
+      "**One main action:** every page should lead to a quote request, with the phone number as a second option.",
+      "**Proof beats promises:** real photos, real reviews, licences and a real address build more trust than slogans.",
+      "**Honest pricing:** explain what affects the price so visitors do not leave to find out elsewhere.",
+      "**Pages per service and city:** they help people find the right answer and are the base of local SEO.",
+      "**Mobile first:** fast pages and a short, easy form on phones.",
+      "**Next step:** see how we build websites for movers on our [moving company page](/industries/moving-companies), or [ask for a free website review](/contact)."
+    ]
+  },
+  {
+    "id": 9,
+    "slug": "local-seo-for-moving-companies",
+    "canonicalUrl": "https://injaazh.com/insights/local-seo-for-moving-companies",
+    "title": "Local SEO for Moving Companies: How to Rank in the Cities You Serve",
+    "category": "Moving Industry",
+    "badge": "LOCAL SEO",
+    "color": "#6324FC",
+    "author": {
+      "name": "Md Mamun Hossain",
+      "role": "Founder & Chief Architect",
+      "type": "Person",
+      "id": "https://injaazh.com/team/md-mamun-hossain#author",
+      "profileUrl": "https://injaazh.com/team/md-mamun-hossain",
+      "avatarUrl": "/assets/mamun.ceo.webp"
+    },
+    "publishedAt": "2026-12-21T00:00:00Z",
+    "modifiedAt": "2026-12-21T00:00:00Z",
+    "formattedDate": "Dec 21, 2026",
+    "readTime": "9 MIN READ",
+    "heroImage": {
+      "url": "/assets/montreal-moving-featured.png",
+      "alt": "Local SEO for Moving Companies: How to Rank in the Cities You Serve",
+      "caption": "Montreal Moving // City-focused moving company website"
+    },
+    "socialImage": {
+      "url": "https://injaazh.com/assets/montreal-moving-featured.png",
+      "width": 1600,
+      "height": 1200,
+      "alt": "Local SEO for Moving Companies: How to Rank in the Cities You Serve"
+    },
+    "cardExcerpt": "Most moving jobs start with a local search such as \"movers near me\" or \"movers in Toronto\". This guide covers the Google Business Profile, city pages, reviews and structured data that help a moving company show up for them.",
+    "overview": "Moving is a local business, even for long-distance movers. Customers search for movers in their own city, and Google shows them a map pack of nearby companies above the normal results. Local SEO is the work of earning a place in that map pack and in the results below it. Nobody can promise a top position, but the steps below are what Google itself says it looks at: relevance, distance and prominence.",
+    "sections": [
+      {
+        "heading": "1. Set up your Google Business Profile properly",
+        "content": "Your Google Business Profile is the listing that appears in Google Maps and the map pack. It is often the first thing a customer sees.\n\n- **Use your real business name.** Adding keywords such as \"Best Cheap Movers Toronto\" to the name breaks Google's guidelines and can get the profile suspended.\n- **Pick the right category.** \"Moving company\" as the primary category, with related secondary categories such as \"Mover\" or \"Moving and storage service\" if they apply.\n- **Set your service area.** If customers do not visit your office, you can hide the address and list the cities and areas you serve instead.\n- **Only real locations.** Google does not allow profiles at virtual offices or addresses where you do not operate. One real location, one profile.\n- **Fill in everything:** hours, phone, website, services, photos of your trucks and crew, and a description in plain language."
+      },
+      {
+        "heading": "2. Build reviews steadily",
+        "content": "Reviews are one of the clearest signals of prominence, and they are what customers read before they call.\n\n- Ask every happy customer, soon after the move, with a direct link to your review form.\n- Reply to every review, good or bad, briefly and politely.\n- Never buy reviews or offer rewards for positive ones. It breaks Google's policies and customers can often tell.\n\nA steady flow of honest reviews over months does more than a burst of reviews in one week."
+      },
+      {
+        "heading": "3. Create real city and service pages",
+        "content": "Your website needs a page for each main service and each city or region you really serve. Google uses these pages to understand where and what you offer.\n\nThe risk is doorway pages: dozens of near-identical pages where only the city name changes. Google's spam policies treat these as low quality. Each city page should have something specific to that place:\n\n- the neighbourhoods and nearby towns you cover;\n- local details such as elevator booking in apartment buildings, parking permits or narrow streets;\n- photos or short stories from real jobs in that city;\n- routes you run often, for example \"Montreal to Toronto\".\n\nIf you cannot write anything specific about a city, it is better to cover it on a regional page than to create a thin page for it."
+      },
+      {
+        "heading": "4. Keep your name, address and phone the same everywhere",
+        "content": "Google compares your business details across your website, your Google Business Profile and other listings. Use exactly the same business name, address and phone number on your website footer and contact page, your Google, Facebook and LinkedIn pages, and directories such as Yelp, Yellow Pages or industry listings.\n\nIf you move office or change number, update every listing, starting with the Google Business Profile."
+      },
+      {
+        "heading": "5. Add structured data",
+        "content": "Structured data is code that describes your business to search engines in a standard format. Schema.org has a `MovingCompany` type for this. Add it to your website with your name, address, phone, opening hours, service area and links to your official profiles. On service and FAQ pages, matching `Service` and `FAQPage` markup helps search engines read the page correctly.\n\nOnly mark up what is visible on the page and true. Fake ratings or reviews in markup break Google's rules and can lead to a manual action."
+      },
+      {
+        "heading": "6. Earn local links and mentions",
+        "content": "Links from other local websites help show Google that you are a real, known business in the area. Good sources for movers include real estate agents and property managers you work with, local business associations and chambers of commerce, storage partners, community sponsorships and local news. One relevant local link is worth more than many links from unrelated directories."
+      },
+      {
+        "heading": "7. Measure what matters",
+        "content": "Track the numbers that connect to jobs, not just rankings:\n\n- calls, website clicks and direction requests in your Google Business Profile performance report;\n- search queries and pages in Google Search Console;\n- quote requests from the website, by page and by city.\n\nThese show which cities and services are working and where to add content next. Our [moving company website guide](/insights/moving-company-website-guide) covers how to turn that traffic into quote requests."
+      }
+    ],
+    "keyTakeaways": [
+      "**Google Business Profile first:** real name, right category, service area and complete details.",
+      "**Honest reviews, steadily:** ask every happy customer and reply to every review.",
+      "**City pages with real local detail:** avoid near-identical doorway pages.",
+      "**Same name, address and phone everywhere:** website, Google, social pages and directories.",
+      "**`MovingCompany` structured data:** only for information that is true and visible on the page.",
+      "**Next step:** we build moving company websites with city pages and local SEO from day one. See our [moving company page](/industries/moving-companies) or [ask for a free review](/contact)."
+    ]
+  },
+  {
+    "id": 10,
+    "slug": "moving-quote-form-best-practices",
+    "canonicalUrl": "https://injaazh.com/insights/moving-quote-form-best-practices",
+    "title": "Moving Quote Forms That Convert: A Practical Guide for Movers",
+    "category": "Moving Industry",
+    "badge": "QUOTE FUNNELS",
+    "color": "#FF6B00",
+    "author": {
+      "name": "Md Mamun Hossain",
+      "role": "Founder & Chief Architect",
+      "type": "Person",
+      "id": "https://injaazh.com/team/md-mamun-hossain#author",
+      "profileUrl": "https://injaazh.com/team/md-mamun-hossain",
+      "avatarUrl": "/assets/mamun.ceo.webp"
+    },
+    "publishedAt": "2026-12-21T00:00:00Z",
+    "modifiedAt": "2026-12-21T00:00:00Z",
+    "formattedDate": "Dec 21, 2026",
+    "readTime": "7 MIN READ",
+    "heroImage": {
+      "url": "/assets/deliver-my-motor.png",
+      "alt": "Moving Quote Forms That Convert: A Practical Guide for Movers",
+      "caption": "Deliver My Motor // Vehicle transport quote and booking platform"
+    },
+    "socialImage": {
+      "url": "https://injaazh.com/assets/deliver-my-motor.png",
+      "width": 1600,
+      "height": 1200,
+      "alt": "Moving Quote Forms That Convert: A Practical Guide for Movers"
+    },
+    "cardExcerpt": "The quote form is where a moving website wins or loses the job. Here is how to ask for the details you need without making people give up halfway.",
+    "overview": "A mover needs a lot of information to give an accurate price: addresses, dates, home size, stairs, special items. A customer wants to type as little as possible. A good quote form balances both. These are the patterns we use when we build quote and booking flows for movers and vehicle transport companies.",
+    "sections": [
+      {
+        "heading": "1. Start with the easiest questions",
+        "content": "The first step of the form should take seconds. Ask for moving from, moving to and the moving date first. These are easy to answer and feel relevant, and once people have started they are more likely to finish.\n\nAsk for name, email and phone at the end, once the visitor has already put effort in, and explain why you need them (\"so we can send your quote\")."
+      },
+      {
+        "heading": "2. Split long forms into steps",
+        "content": "A single page with fifteen fields looks like work. The same questions split into three or four short steps feel easier.\n\n- **Step 1:** from, to, date.\n- **Step 2:** home type and size, floors, elevator or stairs.\n- **Step 3:** extra services such as packing, storage or special items.\n- **Step 4:** contact details.\n\nShow a simple progress indicator (\"Step 2 of 4\") and keep a back button so people can fix mistakes without losing what they typed."
+      },
+      {
+        "heading": "3. Use choices instead of typing",
+        "content": "Typing on a phone is slow. Wherever you can, use buttons, dropdowns and checkboxes:\n\n- home size as choices (studio, 1 bedroom, 2 bedrooms and so on) rather than a free text box;\n- extra services as checkboxes;\n- dates with a date picker;\n- addresses with autocomplete, if your platform supports it.\n\nChoices also give your team cleaner, more consistent data to price from."
+      },
+      {
+        "heading": "4. Only ask what you really need",
+        "content": "Every extra field is another reason to stop. Go through each question and ask: do we need this to give a first quote, or can we ask on the phone? A detailed inventory, for example, can wait until a follow-up call or a video survey. Optional fields should be clearly marked as optional."
+      },
+      {
+        "heading": "5. Make the form work well on phones",
+        "content": "- Large buttons and fields that are easy to tap.\n- The right keyboard for each field: number pad for phone numbers, email keyboard for email.\n- Error messages next to the field, in plain words (\"Please enter a phone number\"), not only at the top of the form.\n- No pop-ups covering the form on small screens."
+      },
+      {
+        "heading": "6. Reassure people at the moment they send",
+        "content": "Right next to the submit button, answer the questions people have at that moment: is it free, is it binding, when will they hear back, and will their details be shared? Then show a clear confirmation page that says what happens next and gives the phone number for urgent moves. Send a confirmation email as well, so the customer has a record."
+      },
+      {
+        "heading": "7. Decide between a quote form and online booking",
+        "content": "For standard local moves with simple pricing, online booking can let customers pick a date and pay a deposit straight away. For bigger or more complex moves, a quote request followed by a call or survey usually works better.\n\nThe right choice depends on how you price. For [Deliver My Motor](/work/deliver-my-motor) in the UK we built a full vehicle transport booking platform; for [AKA Moving](/work/aka-moving) in Canada the site combines online booking with quote requests in English and French. Either way, test the whole flow yourself every few weeks and make sure every request arrives."
+      }
+    ],
+    "keyTakeaways": [
+      "**Easy questions first:** from, to and date; contact details last.",
+      "**Short steps:** split long forms into three or four steps with a progress indicator.",
+      "**Choices over typing:** buttons, dropdowns and checkboxes are faster on phones and give cleaner data.",
+      "**Ask less:** keep only what you need for a first quote; the rest can wait for the call.",
+      "**Reassure at submit:** free, non-binding, reply time and privacy, then a clear confirmation.",
+      "**Next step:** read our [moving company website guide](/insights/moving-company-website-guide), see our [moving company page](/industries/moving-companies) or [ask for a free website review](/contact)."
+    ]
+  },
+  {
     "id": 1,
     "slug": "future-of-headless-architecture",
     "canonicalUrl": "https://injaazh.com/insights/future-of-headless-architecture",
