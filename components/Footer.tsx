@@ -6,7 +6,6 @@ import { ArrowRight, CheckCircle2, Loader2, AlertCircle, MapPin, Phone, Mail } f
 import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
 import Image from "next/image";
-import RotatingEarth from "./RotatingEarth";
 import { business, businessAddressLine } from "@/lib/business";
 
 export default function Footer() {
@@ -109,7 +108,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="w-full bg-[#F5F5F0] dark:bg-[#060608] transition-colors duration-700 text-primary relative overflow-hidden flex flex-col justify-between min-h-screen">
+    <footer className="w-full bg-[#F5F5F0] dark:bg-[#060608] transition-colors duration-700 text-primary relative overflow-hidden flex flex-col">
       {/* Background Decorative Elements */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[#6324FC]/5 blur-[150px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-[#00E5FF]/5 blur-[150px] rounded-full pointer-events-none" />
@@ -397,8 +396,28 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Cinematic Rotating 3D Earth Signature (At the very bottom of the footer) */}
-      <RotatingEarth />
+      {/* Brand wordmark: an SVG so the text always spans the full width exactly */}
+      <div aria-hidden="true" className="relative z-0 w-full select-none pointer-events-none -mt-4 md:-mt-10">
+        <svg viewBox="0 0 1000 182" preserveAspectRatio="xMidYMax meet" className="block w-full h-auto">
+          <defs>
+            <linearGradient id="footer-wordmark-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" className="[stop-color:#6324FC] dark:[stop-color:#A78BFA]" stopOpacity="0.32" />
+              <stop offset="100%" className="[stop-color:#6324FC] dark:[stop-color:#A78BFA]" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <text
+            x="500"
+            y="180"
+            textAnchor="middle"
+            textLength="984"
+            lengthAdjust="spacing"
+            fill="url(#footer-wordmark-fill)"
+            style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 240 }}
+          >
+            INJAAZH
+          </text>
+        </svg>
+      </div>
     </footer>
   );
 }
