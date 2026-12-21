@@ -1,118 +1,32 @@
+import type { Metadata } from "next";
 import MarketingClient from "@/components/services/MarketingClient";
-import { Metadata } from "next";
+
+const title = "Marketing: Google Ads, Meta Ads & CRO | INJAAZH";
+const description =
+  "Google and Meta ad campaigns, conversion optimisation and marketing automation, with tracking set up first so you can see which spend brings leads.";
 
 export const metadata: Metadata = {
-  title: "Performance Marketing | INJAAZH",
-  description: "ROI-obsessed PPC campaigns and conversion rate optimization (CRO) designed for exponential revenue growth.",
-  alternates: {
-    canonical: "https://injaazh.com/services/marketing",
-  },
+  title,
+  description,
+  alternates: { canonical: "https://injaazh.com/services/marketing" },
   openGraph: {
-    title: "Performance Marketing | INJAAZH",
-    description: "ROI-obsessed PPC campaigns and conversion rate optimization (CRO) designed for exponential revenue growth.",
+    title,
+    description,
     url: "https://injaazh.com/services/marketing",
     siteName: "INJAAZH",
-    images: [
-      {
-        url: "https://injaazh.com/assets/themes_jet_final.webp",
-        width: 1200,
-        height: 630,
-        alt: "INJAAZH Performance Marketing Services",
-      },
-    ],
+    images: [{ url: "https://injaazh.com/assets/montreal-moving-featured.png", alt: "Montreal Moving website built by INJAAZH" }],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Performance Marketing | INJAAZH",
-    description: "ROI-obsessed PPC campaigns and conversion rate optimization (CRO) designed for exponential revenue growth.",
-    images: ["https://injaazh.com/assets/themes_jet_final.webp"],
+    title,
+    description,
+    images: ["https://injaazh.com/assets/montreal-moving-featured.png"],
   },
 };
 
+// Structured data (Service, BreadcrumbList, FAQPage) is rendered by PillarPage.
 export default function MarketingPage() {
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "name": "Performance Marketing & Growth Engineering",
-    "serviceType": "Digital Marketing, PPC & CRO",
-    "provider": {
-      "@type": "Organization",
-      "name": "INJAAZH",
-      "url": "https://injaazh.com"
-    },
-    "description": "ROI-obsessed PPC campaigns, conversion rate optimization (CRO), and growth automation designed for exponential revenue growth.",
-    "url": "https://injaazh.com/services/marketing",
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Performance Marketing Modules",
-      "itemListElement": [
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "PPC Campaigns & Paid Search",
-            "url": "https://injaazh.com/services/marketing/ppc-campaigns"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Growth Automation & Retention",
-            "url": "https://injaazh.com/services/marketing/growth-automation"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Conversion Rate Optimization (CRO)",
-            "url": "https://injaazh.com/services/marketing/conversion-optimization"
-          }
-        }
-      ]
-    }
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "Home",
-        "item": "https://injaazh.com"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "Services",
-        "item": "https://injaazh.com/services"
-      },
-      {
-        "@type": "ListItem",
-        "position": 3,
-        "name": "Marketing",
-        "item": "https://injaazh.com/services/marketing"
-      }
-    ]
-  };
-
-  return (
-    <>
-      {/* Schema.org Service & Breadcrumbs */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
-      <MarketingClient />
-    </>
-  );
+  return <MarketingClient />;
 }

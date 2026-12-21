@@ -1,128 +1,32 @@
+import type { Metadata } from "next";
 import SeoClient from "@/components/services/SeoClient";
-import { Metadata } from "next";
+
+const title = "SEO Services: Technical, Keyword & Local SEO | INJAAZH";
+const description =
+  "Technical SEO, keyword strategy and local SEO for businesses targeting customers in the US, UK, Canada and Australia, with clear monthly reporting.";
 
 export const metadata: Metadata = {
-  title: "Enterprise SEO & Algorithmic Search Dominance | INJAAZH",
-  description:
-    "Data-driven technical SEO audits, semantic keyword strategies, and high-authority link acquisition engineered to dominate Page 1 across the US, UK, Australia, and global search markets.",
-  alternates: {
-    canonical: "https://injaazh.com/services/seo",
-  },
+  title,
+  description,
+  alternates: { canonical: "https://injaazh.com/services/seo" },
   openGraph: {
-    title: "Enterprise SEO & Algorithmic Search Dominance | INJAAZH",
-    description:
-      "Data-driven technical SEO audits, semantic keyword strategies, and high-authority link acquisition engineered to dominate Page 1 across the US, UK, Australia, and global search markets.",
+    title,
+    description,
     url: "https://injaazh.com/services/seo",
     siteName: "INJAAZH",
-    images: [
-      {
-        url: "https://injaazh.com/assets/nexus_esports.png",
-        width: 1200,
-        height: 630,
-        alt: "INJAAZH Enterprise SEO & Algorithmic Search Dominance",
-      },
-    ],
+    images: [{ url: "https://injaazh.com/assets/aka-moving.png", alt: "AKA Moving website with local SEO by INJAAZH" }],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Enterprise SEO & Algorithmic Search Dominance | INJAAZH",
-    description:
-      "Data-driven technical SEO audits, semantic keyword strategies, and high-authority link acquisition engineered to dominate Page 1 across the US, UK, Australia, and global search markets.",
-    images: ["https://injaazh.com/assets/nexus_esports.png"],
+    title,
+    description,
+    images: ["https://injaazh.com/assets/aka-moving.png"],
   },
 };
 
+// Structured data (Service, BreadcrumbList, FAQPage) is rendered by PillarPage.
 export default function SEOPage() {
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        "@id": "https://injaazh.com/services/seo#service",
-        name: "Enterprise Search Engine Optimization",
-        provider: {
-          "@type": "Organization",
-          name: "INJAAZH",
-          url: "https://injaazh.com",
-        },
-        description:
-          "Data-driven technical SEO audits, semantic keyword strategies, and high-authority link acquisition engineered to dominate Page 1 across the US, UK, Australia, and global search markets.",
-        url: "https://injaazh.com/services/seo",
-        areaServed: ["US", "UK", "CA", "AU", "Worldwide"],
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: "Search Optimization Capabilities",
-          itemListElement: [
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Technical SEO Audits & Core Web Vitals",
-                url: "https://injaazh.com/services/seo/technical-audits",
-                description:
-                  "Crawl budget optimization, JavaScript rendering audits, schema graph architecture, and Core Web Vitals performance.",
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Semantic Keyword Strategy & Search Intent",
-                url: "https://injaazh.com/services/seo/keyword-strategy",
-                description:
-                  "Topic clustering, commercial intent mapping, competitor content gaps, and algorithmic revenue ranking models.",
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Local Rankings & Google Maps Dominance",
-                url: "https://injaazh.com/services/seo/local-rankings",
-                description:
-                  "Google Business Profile optimization, local citation networks, geo-targeted landing pages, and Map Pack #1 rankings.",
-              },
-            },
-          ],
-        },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: "https://injaazh.com",
-          },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: "Services",
-            item: "https://injaazh.com/services",
-          },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Search Engine Optimization",
-            item: "https://injaazh.com/services/seo",
-          },
-        ],
-      },
-    ],
-  };
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData),
-        }}
-      />
-      <SeoClient />
-    </>
-  );
+  return <SeoClient />;
 }
