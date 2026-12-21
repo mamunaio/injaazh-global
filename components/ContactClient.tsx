@@ -16,8 +16,11 @@ import {
   ChevronDown,
   Globe2,
   Calendar,
+  MapPin,
+  Phone,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
+import { business, businessAddressLine } from "@/lib/business";
 
 // Inquiry category definitions
 const inquiryTypes = [
@@ -46,39 +49,14 @@ const budgetTiers = [
   "Flexible / Needs Discovery",
 ];
 
-// Global Office Locations
+// Office location (shared with the site's structured data)
 const globalOffices = [
   {
-    city: "London",
-    country: "United Kingdom",
-    address: "124 Shoreditch High St., EC1 6JE",
-    timeZone: "Europe/London",
-    phone: "+44 (0) 20 7946 0920",
-    coordinates: "51.5260° N, 0.0782° W",
-  },
-  {
-    city: "New York",
-    country: "United States",
-    address: "85 Broad Street, Manhattan, NY 10004",
-    timeZone: "America/New_York",
-    phone: "+1 (212) 555-0199",
-    coordinates: "40.7042° N, 74.0113° W",
-  },
-  {
-    city: "Dubai",
-    country: "United Arab Emirates",
-    address: "DIFC Gate Precinct 4, Level 7",
-    timeZone: "Asia/Dubai",
-    phone: "+971 4 362 7000",
-    coordinates: "25.2048° N, 55.2708° E",
-  },
-  {
-    city: "Singapore",
-    country: "Singapore",
-    address: "Marina Bay Financial Centre, Tower 2",
-    timeZone: "Asia/Singapore",
-    phone: "+65 6709 8888",
-    coordinates: "1.2797° N, 103.8547° E",
+    city: business.address.region,
+    address: businessAddressLine,
+    timeZone: business.timeZone,
+    phone: business.phone,
+    phoneDisplay: business.phoneDisplay,
   },
 ];
 
@@ -441,7 +419,7 @@ export default function ContactClient() {
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="+1 (555) 019-2831"
+                          placeholder="With country code, e.g. +44 …"
                           className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
                         />
                       </div>
@@ -648,12 +626,12 @@ export default function ContactClient() {
               </div>
             </div>
 
-            {/* Global Command Centers (Live Clocks) */}
+            {/* Office (live local time) */}
             <div className="bg-white dark:bg-[#08080A] border border-black/10 dark:border-white/10 rounded-[32px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
               <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-2 font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80">
                   <Globe2 className="w-4 h-4 text-[#6324FC]" />
-                  Global Command Centers
+                  Our Office
                 </div>
                 <div className="flex items-center gap-1.5 text-[12px] text-green-600 dark:text-green-400 font-mono">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
@@ -661,7 +639,7 @@ export default function ContactClient() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 gap-3.5">
                 {globalOffices.map((office) => {
                   const clock = timeState[office.city] || { time: "--:--:--", isOpen: false };
                   return (
@@ -687,8 +665,28 @@ export default function ContactClient() {
                         {clock.time}
                       </div>
 
-                      <div className="text-xs text-primary/50 font-light leading-snug">
+                      <address className="not-italic text-xs text-primary/50 font-light leading-snug flex items-start gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 mt-px shrink-0 text-[#6324FC]" aria-hidden="true" />
                         {office.address}
+                      </address>
+
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                        <a
+                          href={`tel:${office.phone}`}
+                          className="inline-flex items-center gap-1.5 text-primary/70 hover:text-[#6324FC] transition-colors"
+                        >
+                          <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                          {office.phoneDisplay}
+                        </a>
+                        <a
+                          href={business.mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-primary/70 hover:text-[#6324FC] transition-colors"
+                        >
+                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                          Get directions
+                        </a>
                       </div>
                     </div>
                   );

@@ -395,8 +395,8 @@ export default function WebDevClient() {
       color: "#6324FC",
     },
     {
-      value: "500+",
-      label: "ENTERPRISE BUILDS",
+      value: "100+",
+      label: "CLIENTS SERVED",
       desc: "Engineered for clients across the US, UK, Europe, Australia, and GCC markets.",
       badge: "GLOBAL PROVEN",
       icon: Globe,

@@ -7,7 +7,6 @@ import {
   Trophy,
   Globe2,
   Target,
-  TrendingUp,
   Sparkles,
   MapPin,
   ArrowUpRight,
@@ -106,7 +105,7 @@ const markets = [
 const telemetryStats = [
   {
     id: "01",
-    num: 500,
+    num: 50,
     prefix: "",
     suffix: "+",
     label: "PROJECTS DELIVERED",
@@ -117,7 +116,7 @@ const telemetryStats = [
   },
   {
     id: "02",
-    num: 25,
+    num: 10,
     prefix: "",
     suffix: "+",
     label: "SOVEREIGN COUNTRIES",
@@ -128,23 +127,12 @@ const telemetryStats = [
   },
   {
     id: "03",
-    num: 180,
-    prefix: "$",
-    suffix: "M+",
-    label: "CLIENT VALUE GENERATED",
-    subtext: "Verifiable revenue created through organic search pipelines",
-    metric: "100% KPI Accountable",
-    icon: TrendingUp,
-    color: "#00FFA3",
-  },
-  {
-    id: "04",
-    num: 1000,
+    num: 100,
     prefix: "",
     suffix: "+",
     label: "GLOBAL CLIENTS SCALED",
-    subtext: "High-ticket brands and category leaders supported",
-    metric: "★ 4.9/5 Clutch Rating",
+    subtext: "Businesses supported worldwide since 2023",
+    metric: "Founded 2023",
     icon: Target,
     color: "#FF2D55",
   },
@@ -337,7 +325,7 @@ export default function GlobalImpact() {
             />
             <span className="font-mono text-[14px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              GLOBAL IMPACT // INTERNATIONAL RECOGNITION
+              GLOBAL IMPACT // INTERNATIONAL CLIENTS
             </span>
           </div>
 
@@ -345,13 +333,13 @@ export default function GlobalImpact() {
             {/* Signature Triad Heading */}
             <div className="max-w-2xl">
               <h2 className="sr-only">
-                Global Web Design and SEO Agency Serving US, UK, CA, AU, and UAE Markets: Recognized Worldwide
+                Global Web Design and SEO Agency Serving US, UK, CA, AU, and UAE Markets: Trusted Worldwide
               </h2>
               <div
                 aria-hidden="true"
                 className="font-heading text-5xl md:text-7xl  leading-[0.88] tracking-tighter text-neutral-900 dark:text-white"
               >
-                <span className="text-neutral-900 dark:text-white mr-3 md:mr-4">RECOGNIZED</span>
+                <span className="text-neutral-900 dark:text-white mr-3 md:mr-4">TRUSTED</span>
                 <br className="hidden sm:inline" />
                 <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)] mr-3 md:mr-4">
                   WORLD
@@ -361,10 +349,6 @@ export default function GlobalImpact() {
 
               {/* International Agency Capability Pills */}
               <div className="flex flex-wrap items-center gap-2.5 mt-6 pt-5 border-t border-black/5 dark:border-white/[0.06]">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                  5 GLOBAL CAPITALS
-                </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
                   24/7 TIMEZONE AGILITY
@@ -410,7 +394,7 @@ export default function GlobalImpact() {
         </div>
 
         {/* Interactive Telemetry Bento Cards (Stats Grid) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {telemetryStats.map((item, idx) => (
             <TelemetryStatCard key={item.id} item={item} idx={idx} />
           ))}

@@ -408,10 +408,6 @@ export default function Testimonials() {
                 100% VERIFIED REVIEWS
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
-                CLUTCH TOP AGENCY
-              </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
                 C-LEVEL CLIENTELE
               </div>

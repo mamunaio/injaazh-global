@@ -527,11 +527,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
         name: "Canada",
       },
     ],
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "185",
-    },
     knowsLanguage: ["en", "fr"],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
@@ -621,11 +616,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
         name: "Australia",
       },
     ],
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5.0",
-      reviewCount: "94",
-    },
     memberOf: [
       {
         "@type": "Organization",
@@ -691,11 +681,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     image: `https://injaazh.com/assets/purrfect-hub.png`,
     url: "https://purrfect-hub.netlify.app",
     priceRange: "$$",
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "320",
-    },
     memberOf: [
       {
         "@type": "Organization",
@@ -754,11 +739,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     image: `https://injaazh.com/assets/themes-jet.png`,
     url: "https://themesjet.com",
     priceRange: "$$",
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "5.0",
-      reviewCount: "480",
-    },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Digital Website Templates, UI Kits & Software Assets",
@@ -805,11 +785,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     url: "https://novacore-esport.netlify.app",
     sport: "Competitive Esports & Professional Gaming",
     description: project.overview,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "410",
-    },
     member: [
       { "@type": "Person", name: "SHADOW", jobTitle: "Team Captain & Duelist" },
       { "@type": "Person", name: "NEXUS", jobTitle: "Initiator & In-Game Leader" },
@@ -866,11 +841,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     applicationCategory: "FinanceApplication, PaymentGateway",
     operatingSystem: "Cloud, Edge, REST API, Webhooks",
     description: project.overview,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "530",
-    },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Velocity Global Financial Infrastructure Rails",
@@ -924,11 +894,6 @@ export default async function ProjectCaseStudyPage(props: PageProps) {
     url: "https://nexus-esports.netlify.app",
     sport: "Esports & Competitive Gaming",
     description: project.overview,
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: "4.9",
-      reviewCount: "470",
-    },
     member: [
       { "@type": "Person", name: "Joao 'Malteser' Rezende", jobTitle: "Team Captain" },
       { "@type": "Person", name: "Rai 'Meu Puro' Vieira", jobTitle: "In-Game Leader" },

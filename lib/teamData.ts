@@ -45,7 +45,7 @@ export const teamMembers: TeamMember[] = [
     bio: "The visionary leader behind INJAAZH, MD Mamun specializes in orchestrating digital ecosystems that drive exponential growth for global enterprises.",
     extendedBio: [
       "\"Most websites don't have a traffic problem. They have a strategy problem.\"",
-      "As the Founder & CEO of Injaazh, Md Mamun leads a high-performance digital agency that has delivered 500+ projects for 1,000+ clients across 25+ countries. He also serves as the CTO of RH International Sourcing Center, orchestrating the technical strategy for its global digital infrastructure.",
+      "As the Founder & CEO of Injaazh, Md Mamun leads a high-performance digital agency that has delivered web and SEO projects for 100+ clients worldwide since 2023. He also serves as the CTO of RH International Sourcing Center, orchestrating the technical strategy for its global digital infrastructure.",
       "His expertise lies in building lightning-fast, conversion-focused web applications using Next.js, React, and Node.js. Beyond development, his SEO strategy focuses on Technical SEO, Core Web Vitals, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO)—ensuring brands dominate both traditional and AI-powered search.",
       "Whether it's scaling a headless commerce architecture or turning marketing spend into trackable revenue with GA4 and Looker Studio, Mamun ensures every digital asset is engineered for measurable business growth."
     ],
@@ -70,7 +70,7 @@ export const teamMembers: TeamMember[] = [
         role: "Founder & CEO",
         company: "INJAAZH",
         duration: "Apr 2023 - Present",
-        description: "Built and scaled a global digital agency delivering 500+ projects across 25+ countries. Setting technical standards for headless commerce builds and advanced SEO strategies, while directly overseeing analytics infrastructure (GA4, Looker Studio) to track client revenue.",
+        description: "Built and scaled a digital agency serving 100+ clients worldwide. Setting technical standards for headless commerce builds and advanced SEO strategies, while directly overseeing analytics infrastructure (GA4, Looker Studio) to track client revenue.",
       },
       {
         role: "SEO Specialist",
@@ -80,7 +80,7 @@ export const teamMembers: TeamMember[] = [
       }
     ],
     achievements: [
-      "Delivered 500+ web and digital projects for 1,000+ clients across 25+ countries.",
+      "Delivered web and digital projects for 100+ clients worldwide.",
       "Generated $50,000+ in direct client revenue through strategic partnerships and account management.",
       "Grew organic clicks for an enterprise client from 394 to 20,200 in 6 months using purely Technical SEO and strategy.",
       "Reduced client website downtime by 98% and improved page load times by 40% through architectural optimizations."

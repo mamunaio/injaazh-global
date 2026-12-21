@@ -11,7 +11,7 @@
 ## 0x02. THE STACK (MODERN CORE)
 Our architecture is built on the absolute edge of modern web technology:
 
-*   **FRAMEWORK:** [Next.js 15+](https://nextjs.org/) (Turbopack Powered)
+*   **FRAMEWORK:** [Next.js 16](https://nextjs.org/) (App Router)
 *   **STYLING:** [Tailwind CSS](https://tailwindcss.com/) (Custom Design Tokens)
 *   **ANIMATION:** [Framer Motion](https://www.framer.com/motion/) (Kinetic & Physics-based)
 *   **ICONS:** [Lucide React](https://lucide.dev/) (Surgical Minimalist Set)
@@ -33,7 +33,7 @@ Every pixel is intentional. Our design language combines bold brutalism with lux
 
 ## 0x04. QUICK START (DEVELOPMENT)
 
-Ensure you have [Node.js](https://nodejs.org/) installed on your machine.
+Ensure you have [Node.js](https://nodejs.org/) 22.13 or newer installed (Node.js 24 recommended). The inquiry pipeline uses the built-in `node:sqlite` module.
 
 ```bash
 # 1. Clone the legacy
@@ -91,3 +91,9 @@ Contact and Project Inquiry save submissions before confirming receipt. For prod
 Retries are due after 1, 5, 15, and 60 minutes. Leads that exhaust retries or exceed the retry window remain in the database with status `failed` for follow-up. Monitor the scheduler and failed rows. A status of `accepted` records acceptance by Resend. Verify inbox receipt separately when deploying.
 
 Identical normalized submissions within 10 minutes reuse the confirmation without creating another lead. Include this database in the deployment's private backup and retention policy.
+
+## Webhooks and form protection
+
+- The WhatsApp webhook (`/api/webhook/whatsapp`) needs `WHATSAPP_VERIFY_TOKEN` for Meta's subscription check and `WHATSAPP_APP_SECRET` to verify the `X-Hub-Signature-256` header on every event. Without the app secret it refuses all events.
+- The audit report email (`POST /api/analyze`) is limited per visitor IP and per recipient address. Set `AUDIT_FROM_EMAIL` to a sender on a verified Resend domain; the default `onboarding@resend.dev` sender only delivers to the Resend account owner.
+- Form endpoints use in-memory rate limits (`lib/rateLimit.ts`). They apply per server process, so a deployment with several instances needs a shared store such as Redis.

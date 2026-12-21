@@ -23,19 +23,19 @@ import Counter from "@/components/Counter";
 
 const timeline = [
   {
-    year: "2015",
+    year: "2023",
     title: "The Strategic Inception",
     desc: "Founded by a developer with a singular obsession for web performance and technical SEO. Focusing on measurable ROI rather than just aesthetics.",
   },
   {
-    year: "2019",
+    year: "2024",
     title: "Global Agency Expansion",
-    desc: "Crossed 20+ countries and 500+ enterprise clients. Evolving into a full-service global digital agency for competitive markets.",
+    desc: "Launched ThemesJet and began delivering projects for clients in the UK, Canada, Australia, Europe and the Middle East, growing into a full-service digital agency.",
   },
   {
-    year: "2024",
-    title: "Enterprise Market Leadership",
-    desc: "1,200+ clients worldwide. $1B+ in client revenue generated through our custom web solutions. Launched ThemesJet globally.",
+    year: "2026",
+    title: "100+ Clients and Growing",
+    desc: "100+ clients served worldwide, with web development, technical SEO and content engineered for measurable growth.",
   },
 ];
 
@@ -91,9 +91,9 @@ const featuredCaseStudies = [
     image: "/assets/themes-jet.png",
   },
   {
-    slug: "b2b-saas",
-    title: "SaaS Dashboard — UI/UX Design",
-    image: "/assets/b2b_saas_dashboard_1780213845016.png",
+    slug: "aegis",
+    title: "Aegis — B2B FinTech Platform",
+    image: "/assets/aegis.png",
   },
   {
     slug: "aka-moving",
@@ -101,9 +101,9 @@ const featuredCaseStudies = [
     image: "/assets/aka-moving.png",
   },
   {
-    slug: "apex-ecommerce",
-    title: "Apex E-Commerce — Marketing",
-    image: "/assets/enterprise_ecommerce_1780213870802.png",
+    slug: "pawsome",
+    title: "Pawsome — Pet Care E-Commerce",
+    image: "/assets/pawsome.png",
   },
   {
     slug: "nexus-esports",
@@ -283,7 +283,7 @@ export default function AgencyClient() {
                 <Globe className="w-5 h-5 text-[#00E5FF]" />
               </div>
               <h4 className="font-heading text-7xl tracking-tighter text-neutral-900 dark:text-white mb-2">
-                <Counter value="20+" />
+                <Counter value="10+" />
               </h4>
               <p className="font-heading text-[14px] tracking-widest text-neutral-500 dark:text-white/50 capitalize">
                 Countries Served
@@ -303,10 +303,10 @@ export default function AgencyClient() {
                 <Zap className="w-5 h-5 text-[#6324FC]" />
               </div>
               <h4 className="font-heading text-7xl tracking-tighter text-neutral-900 dark:text-white mb-2">
-                <Counter value="$1B+" />
+                <Counter value="100+" />
               </h4>
               <p className="font-heading text-[14px] tracking-widest text-neutral-600 dark:text-white/70 capitalize">
-                Client Revenue Generated
+                Clients Served
               </p>
             </motion.div>
           </div>
@@ -464,9 +464,9 @@ export default function AgencyClient() {
                 </h2>
                 <div className="w-24 h-[1px] bg-gradient-to-r from-[#00E5FF] to-transparent mb-8" />
                 <p className="font-sans font-light text-lg text-neutral-600 dark:text-white/60 max-w-md leading-relaxed">
-                  From a hyper-focused web development studio to an
-                  award-winning global digital agency trusted by industry
-                  titans.
+                  From a hyper-focused web development studio to a
+                  full-service digital agency trusted by 100+ clients
+                  worldwide.
                 </p>
               </div>
             </div>
