@@ -20,6 +20,7 @@ const OurProcess = dynamic(() => import("@/components/OurProcess"), {
 const WhyChoose = dynamic(() => import("@/components/WhyChoose"), { ssr: true });
 const GlobalImpact = dynamic(() => import("@/components/GlobalImpact"), { ssr: true });
 const Testimonials = dynamic(() => import("@/components/Testimonials"), { ssr: true });
+const FreelancerRecognition = dynamic(() => import("@/components/FreelancerRecognition"), { ssr: true });
 const TeamPreview = dynamic(() => import("@/components/TeamPreview"), { ssr: true });
 const LatestInsights = dynamic(() => import("@/components/LatestInsights"), { ssr: true });
 
@@ -37,6 +38,7 @@ export default function Home() {
       <WhyChoose />
       <GlobalImpact />
       <Testimonials />
+      <FreelancerRecognition />
       <TeamPreview />
       <LatestInsights />
     </main>
