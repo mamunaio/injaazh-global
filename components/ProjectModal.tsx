@@ -16,11 +16,12 @@ const servicesList = [
 ];
 
 const budgetsList = [
-  "Under $10k",
-  "$10k - $25k",
-  "$25k - $50k",
-  "$50k - $100k",
-  "$100k+"
+  "Under $1,000",
+  "$1,000 – $3,000",
+  "$3,000 – $7,500",
+  "$7,500 – $15,000",
+  "$15,000+",
+  "Not sure yet"
 ];
 
 export default function ProjectModal({ isOpen, onClose, defaultService }: { isOpen: boolean, onClose: () => void, defaultService: string }) {
@@ -77,11 +78,11 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
       if (response.ok && data.received === true) {
         setStep(5);
       } else {
-        setError(data.error || "Neural link failed. Please try again.");
+        setError(data.error || "Something went wrong. Please try again.");
       }
     } catch (err) {
       console.error("Project submission failed", err);
-      setError("Connection blocked or unstable. Please disable ad-blockers and try again.");
+      setError("We could not send your request. Check your connection and try again, or email hello@injaazh.com.");
     } finally {
       setIsSubmitting(false);
     }
@@ -136,7 +137,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Project brief request dialog"
+          aria-label="Start a project"
           initial={{ scale: 0.98, opacity: 0, y: 10 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.98, opacity: 0, y: 10 }}
@@ -148,7 +149,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
             <div className="flex items-center gap-3">
               <div className="w-8 h-[2px] bg-[#6324FC]" />
               <div className="font-heading text-[12px] tracking-[0.25em] uppercase font-semibold text-neutral-500 dark:text-white/40">
-                {step < 5 ? `Request Pipeline // Phase 0${step}` : "Status: Confirmed"}
+                {step < 5 ? `Step ${step} of 4` : "Request sent"}
               </div>
             </div>
             <button
@@ -165,7 +166,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
           <div className="w-full h-[2px] bg-neutral-200 dark:bg-white/[0.05]">
             <motion.div
               className="h-full bg-[#6324FC]"
-              animate={{ width: `${(step / 5) * 100}%` }}
+              animate={{ width: `${(Math.min(step, 4) / 4) * 100}%` }}
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
@@ -185,9 +186,11 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                 >
                   <div className="space-y-4">
                     <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl capitalize tracking-tight text-neutral-900 dark:text-white leading-tight">
-                      What can we <span className="text-[#6324FC] italic">architect</span> <br />
-                      for your enterprise?
+                      What do you <span className="text-[#6324FC] italic">need</span> help with?
                     </h2>
+                    <p className="font-sans text-neutral-600 dark:text-white/50 text-sm sm:text-base">
+                      Pick one or more. You can change this later.
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
@@ -234,9 +237,11 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   className="flex flex-col gap-8"
                 >
                   <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl capitalize tracking-tight text-neutral-900 dark:text-white leading-tight">
-                    Define your <span className="text-[#6324FC] italic">strategic</span> <br />
-                    investment range.
+                    What is your <span className="text-[#6324FC] italic">budget</span>?
                   </h2>
+                  <p className="-mt-4 font-sans text-neutral-600 dark:text-white/50 text-sm sm:text-base">
+                    A rough range is fine. It helps us suggest the right scope.
+                  </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {budgetsList.map((b) => (
                       <button
@@ -270,23 +275,22 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   className="flex flex-col gap-6 sm:gap-8 h-full"
                 >
                   <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl capitalize tracking-tight text-neutral-900 dark:text-white leading-tight">
-                    Detail the <span className="text-[#6324FC] italic">vision</span> <br />
-                    of this objective.
+                    Tell us about your <span className="text-[#6324FC] italic">project</span>.
                   </h2>
                   <div className="space-y-2">
                     <label htmlFor="project-vision-details" className="sr-only">
-                      Detail the vision of this objective
+                      Project details
                     </label>
                     <textarea
                       id="project-vision-details"
                       autoFocus
                       value={details}
                       onChange={(e) => setDetails(e.target.value)}
-                      placeholder="Briefly describe the goals, timeline, and current challenges..."
+                      placeholder="What do you want to build or improve? Include your website (if you have one), goals and timeline."
                       className="w-full min-h-[180px] sm:min-h-[220px] bg-black/[0.02] dark:bg-white/[0.02] border border-black/15 dark:border-white/10 rounded-2xl p-6 sm:p-8 font-sans text-neutral-900 dark:text-white focus:outline-none focus:border-[#6324FC] focus:ring-1 focus:ring-[#6324FC] transition-all resize-none placeholder:text-neutral-400 dark:placeholder:text-white/25 text-base leading-relaxed"
                     />
                     <div className="flex justify-between items-center px-1 text-[14px] text-neutral-400 dark:text-white/30">
-                      <span>{details.trim().length < 10 ? "Min 10 characters required" : "Ready to proceed"}</span>
+                      <span>{details.trim().length < 10 ? "At least 10 characters" : "Looks good"}</span>
                       <span>{details.length} characters</span>
                     </div>
                   </div>
@@ -303,8 +307,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   className="flex flex-col gap-8"
                 >
                   <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl capitalize tracking-tight text-neutral-900 dark:text-white leading-tight">
-                    Finalize your <span className="text-[#6324FC] italic">professional</span> <br />
-                    identification.
+                    How can we <span className="text-[#6324FC] italic">reach</span> you?
                   </h2>
 
                   {error && (
@@ -327,7 +330,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                         value={contact.name}
                         onChange={(e) => setContact({ ...contact, name: e.target.value })}
                         className="w-full bg-transparent border-b border-black/15 dark:border-white/15 py-3 sm:py-4 font-heading text-xl sm:text-2xl text-neutral-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors placeholder:text-neutral-400 dark:placeholder:text-white/25"
-                        placeholder="John Visionary"
+                        placeholder="Your name"
                       />
                     </div>
                     <div className="space-y-2 sm:space-y-3">
@@ -338,7 +341,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                         value={contact.email}
                         onChange={(e) => setContact({ ...contact, email: e.target.value })}
                         className="w-full bg-transparent border-b border-black/15 dark:border-white/15 py-3 sm:py-4 font-heading text-xl sm:text-2xl text-neutral-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-colors placeholder:text-neutral-400 dark:placeholder:text-white/25"
-                        placeholder="john@future.com"
+                        placeholder="you@company.com"
                       />
                     </div>
                   </div>
@@ -358,10 +361,10 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   </div>
                   <div className="space-y-4">
                     <h2 className="font-heading text-4xl sm:text-5xl capitalize tracking-tight text-neutral-900 dark:text-white">
-                      Inquiry <br /><span className="text-[#6324FC] italic">Confirmed.</span>
+                      Thanks, we got <br /><span className="text-[#6324FC] italic">your request.</span>
                     </h2>
                     <p className="font-sans font-light text-neutral-600 dark:text-white/40 max-w-sm mx-auto text-sm sm:text-base">
-                      We saved your brief for our strategists to review. Expect a response within 12 business hours.
+                      We will read your brief and reply by email within one business day.
                     </p>
                   </div>
                   <button
@@ -376,7 +379,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                       <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                       <span className="relative z-10 flex items-center justify-center gap-4 font-heading text-base sm:text-lg tracking-tight text-neutral-900 dark:text-white capitalize text-center font-medium">
-                        Return to Portal
+                        Close
                       </span>
                     </div>
                   </button>
@@ -394,7 +397,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   onClick={handlePrev}
                   className="font-heading text-[14px] tracking-wider capitalize text-neutral-500 hover:text-neutral-900 dark:text-white/40 dark:hover:text-white transition-colors cursor-pointer"
                 >
-                  ← Previous Phase
+                  ← Back
                 </button>
               ) : <div />}
 
@@ -416,7 +419,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                   <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                   <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-base sm:text-lg tracking-tight text-neutral-900 dark:text-white capitalize text-center font-medium">
-                    {isSubmitting ? "Transmitting..." : step === 4 ? "Submit Request" : "Next Phase"}
+                    {isSubmitting ? "Sending..." : step === 4 ? "Send request" : "Next"}
                     {isSubmitting ? (
                       <div className="w-4 h-4 border-2 border-[#6324FC] border-t-transparent rounded-full animate-spin" />
                     ) : (
