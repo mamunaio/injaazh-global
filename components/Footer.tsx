@@ -126,6 +126,7 @@ export default function Footer() {
         { label: "Growth Strategy", href: "/services/marketing" },
         { label: "Brand Identity", href: "/services/ui-ux-design/brand-identity" },
         { label: "For Moving Companies", href: "/industries/moving-companies" },
+        { label: "For Healthcare", href: "/industries/healthcare" },
       ],
     },
     {
