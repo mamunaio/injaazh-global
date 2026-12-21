@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Editorial Writing & Thought Leadership | Authoritative Content Production — Injaazh",
   description:
-    "Authoritative editorial articles, whitepapers, and thought leadership content engineered to establish industry authority and compound organic search equity.",
+    "Blog articles, guides and long-form content researched and written for your audience and the search terms they use.",
   alternates: {
     canonical: "https://injaazh.com/services/content/editorial-writing",
   },
   openGraph: {
     title: "Editorial Writing & Thought Leadership | Authoritative Content Production — Injaazh",
     description:
-      "Authoritative editorial articles, whitepapers, and thought leadership content engineered to establish industry authority and compound organic search equity.",
+      "Blog articles, guides and long-form content researched and written for your audience and the search terms they use.",
     url: "https://injaazh.com/services/content/editorial-writing",
     siteName: "INJAAZH",
     type: "website",
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Editorial Writing & Thought Leadership | Authoritative Content Production — Injaazh",
     description:
-      "Authoritative editorial articles, whitepapers, and thought leadership content engineered to establish industry authority and compound organic search equity.",
+      "Blog articles, guides and long-form content researched and written for your audience and the search terms they use.",
   },
 };
 
