@@ -464,9 +464,9 @@ export default function AgencyClient() {
                 </h2>
                 <div className="w-24 h-[1px] bg-gradient-to-r from-[#00E5FF] to-transparent mb-8" />
                 <p className="font-sans font-light text-lg text-neutral-600 dark:text-white/60 max-w-md leading-relaxed">
-                  From a hyper-focused web development studio to an
-                  award-winning global digital agency trusted by industry
-                  titans.
+                  From a hyper-focused web development studio to a
+                  full-service digital agency trusted by 100+ clients
+                  worldwide.
                 </p>
               </div>
             </div>

@@ -22,7 +22,6 @@ const GlobalImpact = dynamic(() => import("@/components/GlobalImpact"), { ssr: t
 const Testimonials = dynamic(() => import("@/components/Testimonials"), { ssr: true });
 const TeamPreview = dynamic(() => import("@/components/TeamPreview"), { ssr: true });
 const LatestInsights = dynamic(() => import("@/components/LatestInsights"), { ssr: true });
-const Awards = dynamic(() => import("@/components/Awards"), { ssr: true });
 
 export default function Home() {
   return (
@@ -40,7 +39,6 @@ export default function Home() {
       <Testimonials />
       <TeamPreview />
       <LatestInsights />
-      <Awards />
     </main>
   );
 }

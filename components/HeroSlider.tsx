@@ -121,7 +121,7 @@ export default function HeroSlider() {
             transition={{ duration: 1.5, ease: "easeOut", delay: 1.2 }}
             className="stroke-hero italic opacity-90 mt-2 md:mt-0 select-none cursor-default"
           >
-            WINS AWARDS.
+            DRIVES GROWTH.
           </motion.div>
         </h1>
         <motion.p
