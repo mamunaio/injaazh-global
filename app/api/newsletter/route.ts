@@ -111,7 +111,7 @@ export async function POST(request: Request) {
     if (!apiKey || !adminEmail) {
       console.warn("[Newsletter API] RESEND_API_KEY or ADMIN_EMAIL is not configured.");
       return NextResponse.json(
-        { error: "Newsletter subscription service is temporarily unavailable due to missing server configuration. Please contact info@injaazh.com directly." },
+        { error: "Newsletter subscription service is temporarily unavailable due to missing server configuration. Please contact hello@injaazh.com directly." },
         { status: 503 }
       );
     }
@@ -148,7 +148,7 @@ export async function POST(request: Request) {
         <div style="background: rgba(255,255,255,0.02); border-left: 3px solid #6324FC; padding: 18px 20px; border-radius: 0 12px 12px 0; margin-bottom: 24px;">
           <p style="margin: 0 0 6px 0; color: rgba(255,255,255,0.5); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;">Unsubscribe & Audience Management</p>
           <p style="margin: 0; color: #dddddd; line-height: 1.6; font-size: 13px;">
-            This subscriber gave explicit consent on injaazh.com to receive weekly engineering updates. To process an unsubscribe request or manage audience records, update your marketing mailing list or contact <a href="mailto:info@injaazh.com" style="color: #00E5FF; text-decoration: none;">info@injaazh.com</a>.
+            This subscriber gave explicit consent on injaazh.com to receive weekly engineering updates. To process an unsubscribe request or manage audience records, update your marketing mailing list or contact <a href="mailto:hello@injaazh.com" style="color: #00E5FF; text-decoration: none;">hello@injaazh.com</a>.
           </p>
         </div>
 
@@ -190,7 +190,7 @@ export async function POST(request: Request) {
     if (resendError || !resendData) {
       console.error("[Newsletter API] Email delivery failed.");
       return NextResponse.json(
-        { error: "Failed to dispatch newsletter subscription. Please try again or reach us at info@injaazh.com" },
+        { error: "Failed to dispatch newsletter subscription. Please try again or reach us at hello@injaazh.com" },
         { status: 502 }
       );
     }
