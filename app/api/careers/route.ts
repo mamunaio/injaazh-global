@@ -178,7 +178,7 @@ export async function POST(request: Request) {
     if (!apiKey || !adminEmail) {
       console.warn("[Careers API] RESEND_API_KEY or ADMIN_EMAIL is not configured.");
       return NextResponse.json(
-        { error: "Careers submission service is temporarily unavailable due to missing server configuration. Please email careers@injaazh.com directly." },
+        { error: "Careers submission service is temporarily unavailable due to missing server configuration. Please email hello@injaazh.com directly." },
         { status: 503 }
       );
     }
@@ -263,7 +263,7 @@ export async function POST(request: Request) {
     if (resendError || !resendData) {
       console.error("[Careers API] Email delivery failed.");
       return NextResponse.json(
-        { error: "Failed to deliver application to hiring team. Please try again or reach us at info@injaazh.com" },
+        { error: "Failed to deliver application to hiring team. Please try again or reach us at hello@injaazh.com" },
         { status: 502 }
       );
     }

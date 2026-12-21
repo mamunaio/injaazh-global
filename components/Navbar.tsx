@@ -621,7 +621,7 @@ export default function Navbar() {
                     {/* Get in touch footer */}
                     <div className="mt-auto pt-8">
                       <div className="font-heading  text-[14px] text-primary/40 tracking-widest capitalize mb-4">Get in touch</div>
-                      <a href="mailto:contact@injaazh.com" className="font-sans font-light text-xl text-[#6324FC]">contact@injaazh.com</a>
+                      <a href="mailto:hello@injaazh.com" className="normal-case font-sans font-light text-xl text-[#6324FC]">hello@injaazh.com</a>
                     </div>
                   </motion.div>
                 )}

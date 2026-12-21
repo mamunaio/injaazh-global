@@ -72,6 +72,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
+  // Industry landing pages
+  const industryRoutes = ["/industries/moving-companies"].map((route) => ({
+    url: `${baseUrl}${route}`,
+    lastModified,
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
+
   // 4. Dynamic Work / Case Studies
   const workRoutes = getAllProjectSlugs().map((slug) => ({
     url: `${baseUrl}/work/${slug}`,
@@ -121,6 +129,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...coreRoutes,
     ...coreServices,
     ...subServices,
+    ...industryRoutes,
     ...workRoutes,
     ...teamRoutes,
     ...insightArticles,

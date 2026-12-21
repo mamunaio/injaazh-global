@@ -97,7 +97,7 @@ const SECTIONS = [
         </p>
         <h3 className="font-heading text-xl mb-4 text-neutral-900 dark:text-white">6.02 Data Protection Officer (DPO)</h3>
         <p>
-          Our independent Data Protection architecture is overseen by a dedicated DPO. For any compliance audits, security disclosures, or formal governance inquiries, please initiate contact via our secure compliance portal or directly at <a href="mailto:dpo@injaazh.com" className="text-[#6324FC] hover:underline font-medium">dpo@injaazh.com</a>.
+          Our independent Data Protection architecture is overseen by a dedicated DPO. For any compliance audits, security disclosures, or formal governance inquiries, please initiate contact via our secure compliance portal or directly at <a href="mailto:hello@injaazh.com" className="normal-case text-[#6324FC] hover:underline font-medium">hello@injaazh.com</a>.
         </p>
       </>
     )
@@ -247,7 +247,7 @@ export default function PrivacyPolicy() {
                   <Link href="/contact" className="inline-flex items-center justify-center gap-3 px-8 py-5 bg-[#6324FC] text-white font-heading text-sm tracking-widest capitalize rounded-full hover:bg-neutral-900 dark:hover:bg-[#00E5FF] dark:hover:text-black transition-colors shadow-md">
                     Contact Compliance <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <a href="mailto:dpo@injaazh.com" className="inline-flex items-center justify-center gap-3 px-8 py-5 border border-black/20 dark:border-white/20 text-neutral-800 dark:text-white font-heading text-sm tracking-widest capitalize rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                  <a href="mailto:hello@injaazh.com" className="inline-flex items-center justify-center gap-3 px-8 py-5 border border-black/20 dark:border-white/20 text-neutral-800 dark:text-white font-heading text-sm tracking-widest capitalize rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                     Email DPO
                   </a>
                 </div>

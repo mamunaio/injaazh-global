@@ -98,10 +98,10 @@ export default function DataDeletion() {
                   To request manual deletion of any data associated with your account from our servers, please contact our data protection team directly:
                 </p>
                 <a
-                  href="mailto:info@injaazh.com"
+                  href="mailto:hello@injaazh.com"
                   className="inline-flex items-center gap-6 px-10 py-5 bg-black/5 dark:bg-white/[0.03] hover:bg-[#6324FC] border border-black/10 dark:border-white/10 rounded-full transition-all duration-500 group shadow-sm"
                 >
-                  <span className="font-heading text-2xl tracking-tighter capitalize text-neutral-900 dark:text-white group-hover:text-white">info@injaazh.com</span>
+                  <span className="font-heading text-2xl tracking-tighter normal-case text-neutral-900 dark:text-white group-hover:text-white">hello@injaazh.com</span>
                   <ArrowRight className="w-5 h-5 text-neutral-500 group-hover:text-white group-hover:translate-x-2 transition-all" />
                 </a>
                 <div className="p-6 bg-neutral-100/50 dark:bg-white/[0.01] border-l border-black/10 dark:border-white/10 rounded-r-2xl">

@@ -231,7 +231,7 @@ export default function CookiePolicy() {
                   <Link href="/privacy-policy" className="inline-flex items-center justify-center gap-3 px-8 py-5 bg-[#B45309] dark:bg-white text-white dark:text-black font-heading text-sm tracking-widest capitalize rounded-full hover:bg-neutral-900 dark:hover:bg-[#FACC15] transition-colors shadow-md">
                     Privacy Policy <ArrowRight className="w-4 h-4" />
                   </Link>
-                  <a href="mailto:privacy@injaazh.com" className="inline-flex items-center justify-center gap-3 px-8 py-5 border border-black/20 dark:border-white/20 text-neutral-800 dark:text-white font-heading text-sm tracking-widest capitalize rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                  <a href="mailto:hello@injaazh.com" className="inline-flex items-center justify-center gap-3 px-8 py-5 border border-black/20 dark:border-white/20 text-neutral-800 dark:text-white font-heading text-sm tracking-widest capitalize rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                     Email Compliance
                   </a>
                 </div>
