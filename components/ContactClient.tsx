@@ -42,11 +42,12 @@ const serviceOptions = [
 
 // Budget tiers
 const budgetTiers = [
-  "$10,000 - $25,000",
-  "$25,000 - $50,000",
-  "$50,000 - $100,000",
-  "$100,000+",
-  "Flexible / Needs Discovery",
+  "Under $1,000",
+  "$1,000 – $3,000",
+  "$3,000 – $7,500",
+  "$7,500 – $15,000",
+  "$15,000+",
+  "Not sure yet",
 ];
 
 // Office location (shared with the site's structured data)
@@ -90,7 +91,7 @@ export default function ContactClient() {
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
   const [selectedServices, setSelectedServices] = useState<string[]>(["Next.js Architectures"]);
-  const [budget, setBudget] = useState("$25,000 - $50,000");
+  const [budget, setBudget] = useState("Not sure yet");
   const [details, setDetails] = useState("");
 
   // UI State
@@ -281,7 +282,7 @@ export default function ContactClient() {
                       <span className="text-[#6324FC] italic">Confirmed.</span>
                     </h2>
                     <p className="font-sans font-light text-primary/70 text-sm sm:text-base leading-relaxed">
-                      Thank you, <strong className="text-primary font-medium">{name}</strong>. We saved your brief for our team. We will review your objective and respond via <strong className="text-primary font-medium">{email}</strong> within 6 business hours.
+                      Thank you, <strong className="text-primary font-medium">{name}</strong>. We saved your brief for our team. We will reply to <strong className="text-primary font-medium">{email}</strong> within one business day.
                     </p>
                   </div>
 
