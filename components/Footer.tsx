@@ -7,6 +7,7 @@ import { useProjectModal } from "./ProjectModalContext";
 import Link from "next/link";
 import Image from "next/image";
 import RotatingEarth from "./RotatingEarth";
+import { business } from "@/lib/business";
 
 export default function Footer() {
   const [now, setNow] = useState(new Date());
@@ -130,8 +131,9 @@ export default function Footer() {
     {
       title: "Connect",
       links: [
-        { label: "LinkedIn", href: "https://www.linkedin.com/company/injaazh" },
-        { label: "Twitter / X", href: "https://x.com/injaazh" },
+        { label: "LinkedIn", href: business.social.linkedin },
+        { label: "Facebook", href: business.social.facebook },
+        { label: "Google", href: business.mapsUrl },
       ],
     },
   ];

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import AgencyClient from "@/components/AgencyClient";
-import { business, postalAddressSchema } from "@/lib/business";
+import { business, businessSameAs, postalAddressSchema } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Global Digital Agency | Enterprise Web Development & SEO | Injaazh",
@@ -31,10 +31,7 @@ export default function AgencyPage() {
     "telephone": business.phone,
     "hasMap": business.mapsUrl,
     "areaServed": ["BD", "US", "GB", "AU", "CA", "AE"],
-    "sameAs": [
-      "https://twitter.com/injaazh",
-      "https://linkedin.com/company/injaazh"
-    ],
+    "sameAs": businessSameAs,
     "offers": {
       "@type": "AggregateOffer",
       "itemOffered": [

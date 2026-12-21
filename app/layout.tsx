@@ -5,7 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ModalProvider } from "@/components/ProjectModalContext";
 import ClientWidgets from "@/components/ClientWidgets";
-import { business, postalAddressSchema } from "@/lib/business";
+import { business, businessSameAs, postalAddressSchema } from "@/lib/business";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -98,11 +98,7 @@ const organizationSchema = {
     "telephone": business.phone,
     "email": business.email
   },
-  "sameAs": [
-    "https://www.linkedin.com/company/injaazh",
-    "https://twitter.com/injaazh",
-    "https://www.facebook.com/injaazh"
-  ]
+  "sameAs": businessSameAs
 };
 
 const professionalServiceSchema = {

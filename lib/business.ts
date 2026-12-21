@@ -20,10 +20,20 @@ export const business = {
     countryName: "Bangladesh",
   },
   timeZone: "Asia/Dhaka",
-  mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=" +
-    encodeURIComponent("Injaazh, Hazi Akbal Ali Super Market, Pabna Sadar, Pabna 6600, Bangladesh"),
+  // Google Business Profile listing (CID taken from the profile's feature id).
+  mapsUrl: "https://maps.google.com/?cid=15258220553984612598",
+  social: {
+    facebook: "https://www.facebook.com/injaazh",
+    linkedin: "https://www.linkedin.com/company/injaazh",
+  },
 } as const;
+
+/** Official profiles, for schema.org `sameAs`. */
+export const businessSameAs = [
+  business.mapsUrl,
+  business.social.linkedin,
+  business.social.facebook,
+];
 
 export const businessAddressLine = `${business.address.street}, ${business.address.locality}, ${business.address.region} ${business.address.postalCode}, ${business.address.countryName}`;
 
