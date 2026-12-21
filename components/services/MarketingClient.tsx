@@ -19,7 +19,6 @@ import {
   Cpu,
   Calculator,
   Sliders,
-  DollarSign,
   ChevronRight,
   Check,
 } from "lucide-react";
@@ -396,14 +395,6 @@ export default function MarketingClient() {
       icon: Cpu,
       color: "#00FFA3",
     },
-    {
-      value: "$18M+",
-      label: "Attributed Revenue",
-      desc: "Generated for enterprise & scale-up clients",
-      badge: "SCALE RECORD",
-      icon: DollarSign,
-      color: "#FACC15",
-    },
   ];
 
   // 3 Primary Sub-Architectures with direct internal links
@@ -683,7 +674,7 @@ export default function MarketingClient() {
             2. PROVEN METRICS STRIP
             ======================================================== */}
         <section className="py-12 border-b border-black/10 dark:border-white/10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {stats.map((stat, i) => (
               <MetricSpotlightCard key={stat.label} stat={stat} idx={i} />
             ))}

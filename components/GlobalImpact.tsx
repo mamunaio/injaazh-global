@@ -7,7 +7,6 @@ import {
   Trophy,
   Globe2,
   Target,
-  TrendingUp,
   Sparkles,
   MapPin,
   ArrowUpRight,
@@ -128,17 +127,6 @@ const telemetryStats = [
   },
   {
     id: "03",
-    num: 180,
-    prefix: "$",
-    suffix: "M+",
-    label: "CLIENT VALUE GENERATED",
-    subtext: "Verifiable revenue created through organic search pipelines",
-    metric: "100% KPI Accountable",
-    icon: TrendingUp,
-    color: "#00FFA3",
-  },
-  {
-    id: "04",
     num: 100,
     prefix: "",
     suffix: "+",
@@ -406,7 +394,7 @@ export default function GlobalImpact() {
         </div>
 
         {/* Interactive Telemetry Bento Cards (Stats Grid) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {telemetryStats.map((item, idx) => (
             <TelemetryStatCard key={item.id} item={item} idx={idx} />
           ))}
