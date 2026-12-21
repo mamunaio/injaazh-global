@@ -1,6 +1,8 @@
 "use client";
 
 import ServiceFaq from "@/components/services/ServiceFaq";
+import ServicePillarHero from "@/components/services/ServicePillarHero";
+import PillarStats from "@/components/services/PillarStats";
 
 import { useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
@@ -9,12 +11,11 @@ import {
   ArrowRight,
   ArrowUpRight,
   Sparkles,
-  TrendingUp,
-  Layers,
+
   Zap,
   CheckCircle2,
   XCircle,
-  Sliders,
+
   Eye,
   Check,
   Layout,
@@ -24,7 +25,6 @@ import {
   Shapes,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
-import Counter from "@/components/Counter";
 
 // -------------------------------------------------------------
 // Helper: Color to RGBA
@@ -41,120 +41,6 @@ function hexToRgba(hex: string, alpha: number) {
 // -------------------------------------------------------------
 // Interactive Metric Spotlight Card (Dynamic Hover & Spotlight)
 // -------------------------------------------------------------
-function MetricSpotlightCard({
-  stat,
-  idx,
-}: {
-  stat: {
-    value: string;
-    label: string;
-    desc: string;
-    badge: string;
-    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-    color: string;
-  };
-  idx: number;
-}) {
-  const [isHovered, setIsHovered] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const Icon = stat.icon;
-
-  const colorRgba = useMemo(() => hexToRgba(stat.color, 0.18), [stat.color]);
-  const colorBorder = useMemo(() => hexToRgba(stat.color, 0.6), [stat.color]);
-  const colorShadow = useMemo(() => hexToRgba(stat.color, 0.22), [stat.color]);
-
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
-
-  return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
-      style={{
-        borderColor: isHovered ? colorBorder : undefined,
-        boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
-      }}
-    >
-      <motion.div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-        style={{
-          background: useTransform(
-            [mouseX, mouseY],
-            ([x, y]) =>
-              `radial-gradient(350px circle at ${x}px ${y}px, ${colorRgba}, transparent 70%)`
-          ),
-        }}
-      />
-
-      <div
-        className="absolute top-0 right-0 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background: `radial-gradient(circle, ${hexToRgba(stat.color, 0.2)} 0%, transparent 70%)`,
-        }}
-      />
-
-      <div className="relative z-20 flex items-center justify-between mb-4">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
-          style={{
-            backgroundColor: isHovered ? stat.color : `${stat.color}15`,
-            border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
-            boxShadow: isHovered ? `0 0 15px ${hexToRgba(stat.color, 0.4)}` : undefined,
-          }}
-        >
-          <Icon
-            className="w-5 h-5 transition-colors duration-300"
-            style={{ color: isHovered ? "#ffffff" : stat.color }}
-          />
-        </div>
-
-        <span
-          className="px-2.5 py-0.5 rounded-full text-[12px] font-heading uppercase tracking-wider font-semibold transition-all duration-300 bg-black/[0.03] dark:bg-white/[0.05] border border-black/5 dark:border-white/5 text-primary/60"
-          style={{
-            backgroundColor: isHovered ? hexToRgba(stat.color, 0.12) : undefined,
-            color: isHovered ? stat.color : undefined,
-            borderColor: isHovered ? hexToRgba(stat.color, 0.3) : undefined,
-          }}
-        >
-          {stat.badge}
-        </span>
-      </div>
-
-      <div className="relative z-20 space-y-1 my-2">
-        <div
-          className="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight transition-all duration-300 motion-safe:group-hover:scale-105"
-          style={{ color: stat.color }}
-        >
-          <Counter value={stat.value} />
-        </div>
-        <div className="font-heading text-[14px] sm:text-sm uppercase tracking-wider text-primary font-bold transition-colors">
-          {stat.label}
-        </div>
-      </div>
-
-      <p className="relative z-20 text-[12px] font-sans text-primary/60 leading-relaxed pt-2 border-t border-black/5 dark:border-white/5">
-        {stat.desc}
-      </p>
-
-      <div
-        className="absolute bottom-0 left-0 h-[3px] w-0 group-hover:w-full transition-all duration-500 ease-out z-20"
-        style={{
-          background: `linear-gradient(90deg, ${stat.color}, ${hexToRgba(stat.color, 0.2)})`,
-        }}
-      />
-    </motion.div>
-  );
-}
 
 // -------------------------------------------------------------
 // Interactive Tool & Technology Spotlight Card
@@ -331,40 +217,6 @@ export default function UiUxDesignClient() {
   // Protocol Active Stage
   const [activeStage, setActiveStage] = useState<number>(0);
 
-  const stats = [
-    {
-      value: "99.4/100",
-      label: "Usability & Accessibility",
-      desc: "Verified WCAG AAA contrast and cognitive flow benchmarks",
-      badge: "USABILITY SLA",
-      icon: Eye,
-      color: "#6324FC",
-    },
-    {
-      value: "+64%",
-      label: "Avg Conversion Lift",
-      desc: "Measured after deploying our conversion-engineered prototypes",
-      badge: "CRO LIFT",
-      icon: TrendingUp,
-      color: "#00E5FF",
-    },
-    {
-      value: "72hrs",
-      label: "Prototype Sprint Kickoff",
-      desc: "Rapid Figma high-fidelity interactive wireframes & micro-flows",
-      badge: "AGILITY",
-      icon: Zap,
-      color: "#00FFA3",
-    },
-    {
-      value: "100%",
-      label: "Tokenized Handoff",
-      desc: "Zero translation loss between Figma design tokens and Next.js code",
-      badge: "ZERO UI DRIFT",
-      icon: Layers,
-      color: "#FACC15",
-    },
-  ];
 
   // 3 Primary Sub-Architectures with direct internal links
   const subArchitectures = [
@@ -549,106 +401,21 @@ export default function UiUxDesignClient() {
 
       <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
 
-        {/* ========================================================
-            1. HERO HEADER SECTION
-            ======================================================== */}
-        <section className="pt-32 pb-16 md:pt-40 md:pb-20 border-b border-black/10 dark:border-white/10">
-          <div className="flex flex-wrap items-center gap-3 mb-8">
-            <Link
-              href="/services"
-              className="inline-flex items-center gap-2 text-[14px] font-heading uppercase tracking-widest text-primary/50 hover:text-[#6324FC] transition-colors"
-            >
-              Services
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-            <span className="text-xs font-heading uppercase tracking-widest text-[#6324FC] font-semibold">
-              UI/UX Design Systems & Architecture
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
-            <div className="lg:col-span-8 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#6324FC]/25 bg-[#6324FC]/10 text-[#6324FC] text-[14px] font-heading font-semibold uppercase tracking-[0.2em]">
-                <Sparkles className="w-3.5 h-3.5" />
-                AWWWARDS-CALIBER DESIGN // V2.5 ARCHITECTURE
-              </div>
-
-              <h1 className="font-heading text-5xl md:text-7xl  tracking-tighter leading-[0.92] capitalize">
-                Cinematic UI/UX <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#6324FC] via-[#a855f7] to-[#00E5FF] italic">
-                  Engineered To Convert.
-                </span>
-              </h1>
-
-              <p className="font-sans font-light text-base sm:text-xl text-primary/70 max-w-2xl leading-relaxed border-l-2 border-[#6324FC] pl-6">
-                Design is not decoration; it is your ultimate competitive moat. At Injaazh, we architect tokenized Figma design systems, fluid 60FPS motion choreography, and cognitive behavioral flows that turn passive visitors into high-LTV brand advocates.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 pt-4">
-                <button
-                  onClick={() => openModal("UI/UX Design System Proposal")}
-                  className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 hover:shadow-[0_0_30px_rgba(99,36,252,0.4)] isolate"
-                >
-                  <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                    <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-                  </div>
-                  <div className="relative w-full h-full px-8 py-4 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
-                    <span className="relative z-10 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
-                      REQUEST DESIGN AUDIT
-                    </span>
-                    <ArrowUpRight className="w-4 h-4 text-[#6324FC] motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 transition-transform" />
-                  </div>
-                </button>
-
-                <a
-                  href="#simulator"
-                  className="px-6 py-4 rounded-full border border-black/10 dark:border-white/10 hover:border-[#6324FC]/40 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] text-[14px] font-heading uppercase tracking-wider text-primary font-medium flex items-center gap-2 transition-all"
-                >
-                  <Sliders className="w-4 h-4 text-[#6324FC]" />
-                  Interactive Token Simulator
-                </a>
-              </div>
-            </div>
-
-            {/* Quick Guarantees Badge */}
-            <div className="lg:col-span-4 p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 shadow-lg space-y-4">
-              <span className="text-[10px] font-heading uppercase tracking-widest text-[#6324FC] font-bold block">
-                INJAAZH DESIGN SLA
-              </span>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
-                    <Check className="w-4 h-4" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium text-primary">Zero-Drift Code Synchronization</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
-                    <Check className="w-4 h-4" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium text-primary">WCAG AAA Accessibility Audited</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
-                    <Check className="w-4 h-4" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-medium text-primary">Complete 100% IP & Figma Ownership</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================
-            2. PROVEN DESIGN METRICS STRIP
-            ======================================================== */}
-        <section className="py-12 border-b border-black/10 dark:border-white/10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {stats.map((stat, i) => (
-              <MetricSpotlightCard key={stat.label} stat={stat} idx={i} />
-            ))}
-          </div>
-        </section>
+      </div>
+      <ServicePillarHero
+        eyebrow="UI/UX Design"
+        title="Interfaces people"
+        accentTitle="find easy to use."
+        pills={["Figma design", "Design systems", "Brand identity", "Motion design", "Accessibility checks", "Developer handoff"]}
+        primaryLabel="Request a design review"
+        onPrimary={() => openModal("UI/UX Design System Proposal")}
+        secondaryLabel="See our services"
+        secondaryHref="#sub-services"
+      >
+        We design websites and apps in Figma, from research and wireframes to design systems and motion, and hand over files your developers can build from without guesswork.
+      </ServicePillarHero>
+      <PillarStats />
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
 
         {/* ========================================================
             3. INTERACTIVE DESIGN SYSTEM & TOKEN SIMULATOR
@@ -850,7 +617,7 @@ export default function UiUxDesignClient() {
         {/* ========================================================
             4. DEDICATED 3 SUB-ARCHITECTURES (DEEP ROUTES)
             ======================================================== */}
-        <section className="py-20 border-b border-black/10 dark:border-white/10">
+        <section id="sub-services" className="py-20 border-b border-black/10 dark:border-white/10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
             <div className="space-y-3">
               <span className="font-heading text-[14px] uppercase tracking-[0.25em] text-[#6324FC] font-semibold">

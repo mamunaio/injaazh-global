@@ -1,18 +1,19 @@
 "use client";
 
 import ServiceFaq from "@/components/services/ServiceFaq";
+import ServicePillarHero from "@/components/services/ServicePillarHero";
+import PillarStats from "@/components/services/PillarStats";
 
 import { useState, useMemo } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import {
   ArrowRight,
-  ArrowUpRight,
-  ChevronRight,
+
   Zap,
   TrendingUp,
   Target,
-  Globe,
+
   Search,
   CheckCircle2,
   XCircle,
@@ -27,139 +28,13 @@ import {
   Star,
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
-import Counter from "@/components/Counter";
 
 // -------------------------------------------------------------
 // Helper: Color to RGBA
 // -------------------------------------------------------------
-function hexToRgba(hex: string, alpha: number) {
-  const c = hex.replace("#", "");
-  const num = parseInt(c, 16);
-  const r = (num >> 16) & 255;
-  const g = (num >> 8) & 255;
-  const b = num & 255;
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
 // -------------------------------------------------------------
 // Interactive Metric Spotlight Card (Dynamic Hover & Spotlight)
 // -------------------------------------------------------------
-function MetricSpotlightCard({
-  stat,
-  idx,
-}: {
-  stat: {
-    value: string;
-    label: string;
-    desc: string;
-    badge: string;
-    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-    color: string;
-  };
-  idx: number;
-}) {
-  const [isHovered, setIsHovered] = useState(false);
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const Icon = stat.icon;
-
-  const colorRgba = useMemo(() => hexToRgba(stat.color, 0.18), [stat.color]);
-  const colorBorder = useMemo(() => hexToRgba(stat.color, 0.6), [stat.color]);
-  const colorShadow = useMemo(() => hexToRgba(stat.color, 0.22), [stat.color]);
-
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
-
-  return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: idx * 0.08 }}
-      className="group relative rounded-3xl p-6 sm:p-7 bg-white dark:bg-[#0c0c12] border border-black/10 dark:border-white/10 transition-all duration-500 motion-safe:hover:-translate-y-2 flex flex-col justify-between overflow-hidden cursor-default shadow-sm"
-      style={{
-        borderColor: isHovered ? colorBorder : undefined,
-        boxShadow: isHovered ? `0 20px 50px ${colorShadow}` : undefined,
-      }}
-    >
-      <motion.div
-        className="pointer-events-none absolute -inset-px rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"
-        style={{
-          background: useTransform(
-            [mouseX, mouseY],
-            ([x, y]) =>
-              `radial-gradient(350px circle at ${x}px ${y}px, ${colorRgba}, transparent 70%)`
-          ),
-        }}
-      />
-
-      <div
-        className="absolute top-0 right-0 w-32 h-32 rounded-full blur-2xl pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-500"
-        style={{
-          background: `radial-gradient(circle, ${hexToRgba(stat.color, 0.2)} 0%, transparent 70%)`,
-        }}
-      />
-
-      <div className="relative z-20 flex items-center justify-between mb-4">
-        <div
-          className="w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-500 motion-safe:group-hover:scale-110 motion-safe:group-hover:rotate-6 shadow-sm"
-          style={{
-            backgroundColor: isHovered ? stat.color : `${stat.color}15`,
-            border: `1px solid ${isHovered ? stat.color : `${stat.color}30`}`,
-            boxShadow: isHovered ? `0 0 15px ${hexToRgba(stat.color, 0.4)}` : undefined,
-          }}
-        >
-          <Icon
-            className="w-5 h-5 transition-colors duration-500"
-            style={{ color: isHovered ? "#ffffff" : stat.color }}
-          />
-        </div>
-        <span
-          className="font-heading text-[12px] tracking-widest px-2.5 py-1 rounded-full border uppercase transition-colors duration-300"
-          style={{
-            backgroundColor: isHovered ? `${stat.color}20` : "transparent",
-            borderColor: isHovered ? stat.color : "rgba(128,128,128,0.2)",
-            color: isHovered ? stat.color : "inherit",
-          }}
-        >
-          {stat.badge}
-        </span>
-      </div>
-
-      <div className="relative z-20 mb-2">
-        <div className="font-heading text-4xl sm:text-5xl font-bold tracking-tight text-neutral-900 dark:text-white flex items-baseline gap-1">
-          <Counter value={stat.value} />
-        </div>
-        <div
-          className="font-heading text-[14px] tracking-wider uppercase mt-1 transition-colors duration-300"
-          style={{ color: isHovered ? stat.color : undefined }}
-        >
-          {stat.label}
-        </div>
-      </div>
-
-      <p className="relative z-20 text-[14px] text-neutral-600 dark:text-neutral-400 leading-relaxed font-sans mt-2 border-t border-black/5 dark:border-white/5 pt-3">
-        {stat.desc}
-      </p>
-
-      {/* Decorative corner borders on hover */}
-      <div
-        className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ borderColor: stat.color }}
-      />
-      <div
-        className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ borderColor: stat.color }}
-      />
-    </motion.div>
-  );
-}
 
 // -------------------------------------------------------------
 // SEO Simulator Types & Presets
@@ -212,7 +87,7 @@ const SEO_PRESETS: Record<SeoStrategyType, SeoPreset> = {
         "High-performance cloud platforms, React Server Components, and multi-tenant SaaS engines built for absolute enterprise scale with 99/100 Core Web Vitals.",
       sitelinks: ["Live Architecture Demo", "Pricing & Sprints", "SOC-2 Compliance", "Client Case Studies"],
       faqQuestion: "How quickly can high-intent B2B terms rank on Page 1?",
-      faqAnswer: "Targeted bottom-of-funnel comparison keywords typically enter Top 3 positions within 90-120 days.",
+      faqAnswer: "Comparison keywords can take several months to rank, depending on competition and your site's authority.",
     },
   },
   GLOBAL_ECOMMERCE: {
@@ -327,40 +202,6 @@ export default function SeoClient() {
   }, [activePreset, targetSearchVolume, selectedPreset]);
 
   // Top 4 Metrics
-  const stats = [
-    {
-      value: "340%",
-      label: "AVG ORGANIC TRAFFIC SURGE",
-      desc: "Client domains average a 3.4x surge in qualified commercial search impressions within 6 months.",
-      badge: "PROVEN LIFT",
-      icon: TrendingUp,
-      color: "#00FFA3",
-    },
-    {
-      value: "Top 3",
-      label: "AVERAGE SEARCH RANKING",
-      desc: "Target commercial and high-intent buyer keywords locked into Google's top 3 organic spots.",
-      badge: "PAGE 1 DOMINANCE",
-      icon: Target,
-      color: "#00E5FF",
-    },
-    {
-      value: "99.4%",
-      label: "CRAWL & INDEXATION EFFICIENCY",
-      desc: "Zero crawl budget waste, pristine XML sitemaps, and instant Googlebot rendering.",
-      badge: "CORE ACCELERATION",
-      icon: Activity,
-      color: "#6324FC",
-    },
-    {
-      value: "98%",
-      label: "CLIENT ANNUAL RETENTION",
-      desc: "Long-term compounding search equity across the US, UK, Canada, and Australian markets.",
-      badge: "WESTERN MARKETS",
-      icon: Globe,
-      color: "#FACC15",
-    },
-  ];
 
   // 3 Core Sub-Services
   const subServices = [
@@ -409,7 +250,7 @@ export default function SeoClient() {
       accent: "#00FFA3",
       icon: MapPin,
       description:
-        "Own the top 3 spots in the Google Local Map Pack. We execute hyper-localized citation building, geo-targeted landing page networks, and structured review generation systems that drive high-intent local inbound calls.",
+        "Improve your visibility in the Google Local Map Pack. We execute hyper-localized citation building, geo-targeted landing page networks, and structured review generation systems that drive high-intent local inbound calls.",
       highlights: [
         "Google Business Profile (GBP) category & service menu optimization",
         "High-authority NAP (Name, Address, Phone) citation syndication",
@@ -477,7 +318,7 @@ export default function SeoClient() {
       "Full-stack algorithmic engineering with deep technical & Schema foundations",
       "100% white-hat digital PR and high-DA editorial backlinks that compound",
       "High-commercial buyer intent targeting engineered for qualified pipeline & revenue",
-      "Guaranteed 99/100 Core Web Vitals optimization backed by Next.js edge tech",
+      "Core Web Vitals and page speed improvements as part of technical SEO",
       "Future-proof entity graph architecture resilient against Google core algorithm updates",
     ],
   };
@@ -514,12 +355,12 @@ export default function SeoClient() {
     },
     {
       q: "What is the difference between SEO and Paid Ads (PPC) long-term?",
-      a: "Paid advertising stops delivering leads the exact second you pause ad spend, and CPC costs climb every year. SEO is a permanent digital real estate asset: once you capture the top 3 spots for high-intent keywords, you receive continuous, 24/7 inbound buyer traffic without paying Google a single cent per click. Over 70% of organic clicks go to non-paid listings.",
+      a: "Paid advertising stops delivering leads the exact second you pause ad spend, and CPC costs climb every year. SEO takes longer to build, but rankings you earn keep bringing visitors without a cost per click. Many businesses use both: ads for quick leads while SEO grows.",
     },
   ];
 
   return (
-    <main className="relative w-full min-h-screen bg-[#FAF9F6] dark:bg-[#060608] text-neutral-900 dark:text-white pt-28 md:pt-36 font-sans overflow-hidden transition-colors duration-500">
+    <main className="relative w-full min-h-screen bg-[#FAF9F6] dark:bg-[#060608] text-neutral-900 dark:text-white font-sans overflow-hidden transition-colors duration-500">
       {/* Ambient Grid & Glow Textures */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#00000008_1px,transparent_1px),linear-gradient(to_bottom,#00000008_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
@@ -550,101 +391,19 @@ export default function SeoClient() {
       />
 
       {/* ========================================================= */}
-      {/* 1. HERO SECTION                                           */}
-      {/* ========================================================= */}
-      <section className="relative pb-16 md:pb-24 border-b border-black/10 dark:border-white/10 overflow-hidden">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          {/* Breadcrumb & Live Status Badges */}
-          <div className="flex flex-wrap items-center gap-3 mb-6">
-            <Link
-              href="/services"
-              className="text-xs font-heading tracking-widest text-neutral-600 dark:text-neutral-400 hover:text-[#6324FC] transition-colors flex items-center gap-1.5"
-            >
-              SERVICES <ChevronRight className="w-3.5 h-3.5 text-neutral-400" />
-            </Link>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/25 text-[#6324FC] text-[14px] font-heading tracking-wider uppercase">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>ALGORITHMIC DOMINANCE // V2.5</span>
-            </div>
-            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-[14px] font-heading tracking-wider uppercase">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-              <span>CORE UPDATE IMMUNITY SLA</span>
-            </div>
-          </div>
-
-          <h1 className="font-heading text-5xl md:text-7xl  leading-[0.95] tracking-tight mb-8">
-            ENTERPRISE SEO SERVICES <br className="hidden md:block" />
-            THAT LOCK YOU ON PAGE ONE. <br className="hidden md:block" />
-            <span className="italic bg-gradient-to-r from-[#6324FC] via-[#00E5FF] to-[#00FFA3] bg-clip-text text-transparent">
-              AND KEEP YOU THERE.
-            </span>
-          </h1>
-
-          <p className="font-sans font-normal text-lg sm:text-xl text-neutral-700 dark:text-neutral-300 leading-relaxed max-w-3xl mb-10 border-l-2 border-[#6324FC] pl-6">
-            Most agencies promise rankings based on guesswork. We engineer organic market dominance.
-            By fusing deep technical SEO audits, high-intent keyword clustering, and authoritative digital PR,
-            we turn Google into your most profitable, compounding acquisition channel.
-          </p>
-
-          {/* Quick Assurance Pills */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-12">
-            {[
-              "Technical Core Web Vitals 99+",
-              "Commercial Intent Capture",
-              "100% White-Hat Digital PR",
-              "Google US, UK & AU Tuned",
-              "Schema Graph Architecture",
-              "Real-Time SERP Surveillance",
-            ].map((pill, i) => (
-              <span
-                key={i}
-                className="px-3.5 py-1.5 rounded-full text-[14px] font-heading tracking-wider bg-white dark:bg-white/5 border border-black/10 dark:border-white/10 text-neutral-800 dark:text-neutral-200 shadow-sm"
-              >
-                ✓ {pill}
-              </span>
-            ))}
-          </div>
-
-          {/* Dual Action CTAs */}
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              onClick={() => openModal()}
-              className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 motion-safe:active:scale-95 hover:shadow-[0_0_35px_rgba(99,36,252,0.35)] motion-safe:hover:scale-105 inline-block isolate"
-            >
-              <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
-                <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#00FFA3,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
-              </div>
-              <div className="relative w-full h-full px-8 sm:px-10 py-4 sm:py-5 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
-                <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-base sm:text-lg tracking-wider text-neutral-900 dark:text-white uppercase text-center font-bold">
-                  CLAIM YOUR FREE SEO AUDIT
-                  <ArrowUpRight className="w-5 h-5 text-[#6324FC] group-hover:text-[#00FFA3] transition-all duration-300 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />
-                </span>
-              </div>
-            </button>
-
-            <a
-              href="#sub-services"
-              className="px-8 py-4 sm:py-5 rounded-full text-base font-heading tracking-wider border border-black/15 dark:border-white/15 bg-white/60 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-all duration-300 flex items-center gap-2.5 font-semibold text-neutral-800 dark:text-neutral-200"
-            >
-              EXPLORE 3 CORE SEO DIVISIONS
-              <ArrowRight className="w-4 h-4 text-[#6324FC]" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================= */}
-      {/* 2. STATS STRIP (Interactive Metric Spotlight Cards)       */}
-      {/* ========================================================= */}
-      <section className="w-full py-16 md:py-20 relative overflow-hidden border-b border-black/10 dark:border-white/10">
-        <div className="max-w-[1400px] mx-auto px-6 lg:px-12 relative z-10">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {stats.map((stat, i) => (
-              <MetricSpotlightCard key={i} stat={stat} idx={i} />
-            ))}
-          </div>
-        </div>
-      </section>
+      <ServicePillarHero
+        eyebrow="SEO"
+        title="Search visibility"
+        accentTitle="that brings customers."
+        pills={["Technical SEO audits", "Keyword strategy", "Local SEO", "Schema markup", "Core Web Vitals", "Monthly reporting"]}
+        primaryLabel="Get a free SEO review"
+        onPrimary={() => openModal()}
+        secondaryLabel="See our services"
+        secondaryHref="#sub-services"
+      >
+        We help your business show up when customers search, with technical SEO, keyword strategy, content and local SEO for companies targeting the US, UK, Canada and Australia. We report on rankings, traffic and leads, and never promise a guaranteed position.
+      </ServicePillarHero>
+      <PillarStats />
 
       {/* ========================================================= */}
       {/* 3. CORE SUB-SERVICES SHOWCASE (3 Direct Route Battlecards)*/}
