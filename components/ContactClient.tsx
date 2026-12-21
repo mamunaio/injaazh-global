@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
@@ -24,20 +24,20 @@ import { business, businessAddressLine } from "@/lib/business";
 
 // Inquiry category definitions
 const inquiryTypes = [
-  { id: "project", label: "Enterprise Project", icon: Zap, hint: "Custom web architectures, web applications, or scalable digital transformations." },
-  { id: "audit", label: "Technical Audit", icon: Sparkles, hint: "Deep-dive performance, Core Web Vitals, and Technical SEO analysis." },
-  { id: "partnership", label: "Strategic Partnership", icon: Building2, hint: "White-label engineering, agency collaboration, or enterprise ventures." },
-  { id: "general", label: "General Inquiry", icon: MessageSquare, hint: "Media requests, career inquiries, or general communication." },
+  { id: "project", label: "New Project", icon: Zap },
+  { id: "audit", label: "Website Review", icon: Sparkles },
+  { id: "partnership", label: "Partnership", icon: Building2 },
+  { id: "general", label: "General Question", icon: MessageSquare },
 ];
 
 // Available specialized services
 const serviceOptions = [
-  "Next.js Architectures",
-  "UI/UX Design Systems",
-  "Technical SEO & AEO",
-  "AI & Growth Automation",
-  "Headless Commerce",
-  "Full-Cycle Web Apps",
+  "Web Development",
+  "UI/UX Design",
+  "SEO",
+  "Marketing",
+  "Content",
+  "Strategy",
 ];
 
 // Budget tiers
@@ -51,33 +51,34 @@ const budgetTiers = [
 ];
 
 // Office location (shared with the site's structured data)
-const globalOffices = [
-  {
-    city: business.address.region,
-    address: businessAddressLine,
-    timeZone: business.timeZone,
-    phone: business.phone,
-    phoneDisplay: business.phoneDisplay,
-  },
-];
+const office = {
+  city: business.address.region,
+  address: businessAddressLine,
+  phone: business.phone,
+  phoneDisplay: business.phoneDisplay,
+};
 
 // FAQ items
 const faqItems = [
   {
-    question: "How fast can we kick off a new engagement?",
-    answer: "Discovery and architectural roadmapping begin within 48 to 72 hours following the initial brief alignment and NDA execution. Sprint 1 kickoff typically commences inside 5 business days.",
+    question: "Do you work with clients outside Bangladesh?",
+    answer: "Yes. Almost all of our clients are abroad, in countries such as the United States, the United Kingdom, Canada and Saudi Arabia. We work by email, WhatsApp and video calls.",
   },
   {
-    question: "What is your engagement and pricing structure?",
-    answer: "We offer both fixed-scope milestone delivery for precisely defined builds and dedicated monthly sprint retainers for continuous agile engineering and digital transformation.",
+    question: "How soon can you start?",
+    answer: "We give you a start date in our proposal. It depends on the size of the project and our current schedule.",
   },
   {
-    question: "Who retains intellectual property (IP) rights?",
-    answer: "You retain 100% intellectual property ownership. Upon milestone sign-off, all repository source code, design systems, Figma assets, and production configs transfer fully to your organization.",
+    question: "How do you price a project?",
+    answer: "Most projects have a fixed price for an agreed scope, paid in milestones. Ongoing SEO and marketing work is billed monthly.",
   },
   {
-    question: "Do you sign non-disclosure agreements (NDAs) prior to review?",
-    answer: "Yes, standard practice. We provide our mutual enterprise NDA or review your corporate NDA prior to inspecting proprietary data, codebases, or strategic documentation.",
+    question: "Who owns the finished work?",
+    answer: "You do. Once the project is paid in full, the code, designs and content we made for you are yours.",
+  },
+  {
+    question: "Will you sign an NDA?",
+    answer: "Yes. If you need one, we are happy to sign your NDA before you share private details.",
   },
 ];
 
@@ -90,7 +91,7 @@ export default function ContactClient() {
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [phone, setPhone] = useState("");
-  const [selectedServices, setSelectedServices] = useState<string[]>(["Next.js Architectures"]);
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [budget, setBudget] = useState("Not sure yet");
   const [details, setDetails] = useState("");
 
@@ -100,48 +101,6 @@ export default function ContactClient() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
-
-  // Live Clocks for Global Offices
-  const [timeState, setTimeState] = useState<{ [key: string]: { time: string; isOpen: boolean } }>({});
-
-  useEffect(() => {
-    const updateClocks = () => {
-      const now = new Date();
-      const updated: { [key: string]: { time: string; isOpen: boolean } } = {};
-
-      globalOffices.forEach((office) => {
-        try {
-          const formatter = new Intl.DateTimeFormat("en-US", {
-            timeZone: office.timeZone,
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: true,
-          });
-          const timeString = formatter.format(now);
-
-          // Business hours check (9am to 6pm local)
-          const hourFormatter = new Intl.DateTimeFormat("en-US", {
-            timeZone: office.timeZone,
-            hour: "numeric",
-            hour12: false,
-          });
-          const currentHour = parseInt(hourFormatter.format(now), 10);
-          const isOpen = currentHour >= 9 && currentHour < 18;
-
-          updated[office.city] = { time: timeString, isOpen };
-        } catch {
-          updated[office.city] = { time: "--:--:--", isOpen: false };
-        }
-      });
-
-      setTimeState(updated);
-    };
-
-    updateClocks();
-    const interval = setInterval(updateClocks, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Copy email utility
   const handleCopyEmail = () => {
@@ -163,12 +122,12 @@ export default function ContactClient() {
     setErrorMessage(null);
 
     if (!name.trim() || !email.trim() || !email.includes("@")) {
-      setErrorMessage("Please provide a valid full name and work email address.");
+      setErrorMessage("Please enter your name and a valid email address.");
       return;
     }
 
     if (details.trim().length < 10) {
-      setErrorMessage("Please provide at least a brief summary of your project vision (min 10 characters).");
+      setErrorMessage("Please tell us a little about your project (at least 10 characters).");
       return;
     }
 
@@ -193,7 +152,7 @@ export default function ContactClient() {
       const data = await res.json();
 
       if (!res.ok || data.received !== true) {
-        throw new Error(data.error || "Failed to transmit message. Please try again.");
+        throw new Error(data.error || "We could not send your message. Please try again.");
       }
 
       setIsSuccess(true);
@@ -221,26 +180,26 @@ export default function ContactClient() {
           <div className="flex flex-wrap items-center gap-3 mb-6">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] backdrop-blur-md text-[12px] font-heading uppercase tracking-[0.25em] text-[#6324FC] font-semibold">
               <span className="w-2 h-2 rounded-full bg-[#6324FC] animate-pulse" />
-              COMMUNICATION NEXUS // 24/7 AVAILABILITY
+              Contact
             </div>
 
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-green-500/20 bg-green-500/5 text-[12px] font-heading uppercase tracking-[0.2em] text-green-600 dark:text-green-400 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-              Average Response SLA: &lt; 6 Hours
+              We reply within one business day
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
               <h1 className="font-heading text-5xl md:text-7xl  tracking-tighter leading-[0.9] capitalize">
-                LET&apos;S ARCHITECT <br />
-                <span className="text-[#6324FC] italic">THE FUTURE</span> TOGETHER.
+                Let&apos;s talk about <br />
+                <span className="text-[#6324FC] italic">your project.</span>
               </h1>
             </div>
 
             <div className="lg:col-span-4">
               <p className="font-sans font-light text-base sm:text-lg text-primary/70 leading-relaxed max-w-md">
-                We partner with visionary enterprises, high-growth scale-ups, and ambitious founders worldwide to build resilient software, bespoke design systems, and dominant search architectures.
+                Tell us what you need: a new website, a redesign, SEO or marketing. We read every message and reply with clear next steps.
               </p>
             </div>
           </div>
@@ -275,20 +234,20 @@ export default function ContactClient() {
 
                   <div className="space-y-3 max-w-md">
                     <span className="font-heading text-[14px] tracking-[0.3em] uppercase text-[#6324FC] font-semibold">
-                      Status: Inquiry received
+                      Message sent
                     </span>
                     <h2 className="font-heading text-4xl sm:text-5xl tracking-tight capitalize">
-                      Inquiry <br />
-                      <span className="text-[#6324FC] italic">Confirmed.</span>
+                      Thanks, we got <br />
+                      <span className="text-[#6324FC] italic">your message.</span>
                     </h2>
                     <p className="font-sans font-light text-primary/70 text-sm sm:text-base leading-relaxed">
-                      Thank you, <strong className="text-primary font-medium">{name}</strong>. We saved your brief for our team. We will reply to <strong className="text-primary font-medium">{email}</strong> within one business day.
+                      Thank you, <strong className="text-primary font-medium">{name}</strong>. We will reply to <strong className="text-primary font-medium">{email}</strong> within one business day.
                     </p>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 text-[14px] text-primary/60 max-w-sm flex items-center gap-3 text-left">
                     <ShieldCheck className="w-5 h-5 text-green-500 shrink-0" />
-                    <span>Your submission is encrypted and safeguarded under our enterprise NDA protocol.</span>
+                    <span>We only use your details to reply to you.</span>
                   </div>
 
                   <button
@@ -298,7 +257,7 @@ export default function ContactClient() {
                     }}
                     className="mt-4 px-8 py-3.5 rounded-full border border-black/15 dark:border-white/15 font-heading text-[14px] uppercase tracking-widest hover:border-[#6324FC] hover:text-[#6324FC] transition-all cursor-pointer font-medium"
                   >
-                    Submit Another Brief
+                    Send another message
                   </button>
                 </motion.div>
               ) : (
@@ -316,7 +275,7 @@ export default function ContactClient() {
                     <div className="flex items-center justify-between">
                       <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                        01. Objective Classification
+                        01. What is this about?
                       </label>
                       <span className="text-xs text-primary/40">Select one</span>
                     </div>
@@ -349,7 +308,7 @@ export default function ContactClient() {
                   <div className="space-y-4">
                     <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                      02. Identity & Enterprise Information
+                      02. Your details
                     </label>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -367,7 +326,7 @@ export default function ContactClient() {
                               setName(e.target.value);
                               if (errorMessage) setErrorMessage(null);
                             }}
-                            placeholder="John Visionary"
+                            placeholder="Your name"
                             aria-invalid={!!errorMessage && !name.trim()}
                             aria-describedby={errorMessage ? "contact-form-error" : undefined}
                             className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
@@ -377,7 +336,7 @@ export default function ContactClient() {
 
                       <div className="space-y-2">
                         <label htmlFor="contact-email" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
-                          Work Email <span aria-hidden="true" className="text-[#6324FC]">*</span>
+                          Email <span aria-hidden="true" className="text-[#6324FC]">*</span>
                         </label>
                         <div className="relative">
                           <input
@@ -389,7 +348,7 @@ export default function ContactClient() {
                               setEmail(e.target.value);
                               if (errorMessage) setErrorMessage(null);
                             }}
-                            placeholder="john@enterprise.com"
+                            placeholder="you@company.com"
                             aria-invalid={!!errorMessage && (!email.trim() || !email.includes("@"))}
                             aria-describedby={errorMessage ? "contact-form-error" : undefined}
                             className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
@@ -399,14 +358,14 @@ export default function ContactClient() {
 
                       <div className="space-y-2">
                         <label htmlFor="contact-company" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
-                          Company / Organization
+                          Company (optional)
                         </label>
                         <input
                           id="contact-company"
                           type="text"
                           value={company}
                           onChange={(e) => setCompany(e.target.value)}
-                          placeholder="Acme Global Inc."
+                          placeholder="Company name"
                           className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
                         />
                       </div>
@@ -432,7 +391,7 @@ export default function ContactClient() {
                     <div className="flex items-center justify-between">
                       <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                        03. Capability Alignment
+                        03. Services you need
                       </label>
                       <span className="text-xs text-primary/40">Select all that apply</span>
                     </div>
@@ -461,7 +420,7 @@ export default function ContactClient() {
                   <div className="space-y-4">
                     <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                      04. Anticipated Investment (USD)
+                      04. Budget (USD)
                     </label>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -489,7 +448,7 @@ export default function ContactClient() {
                     <div className="flex items-center justify-between">
                       <label htmlFor="contact-details" className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2 cursor-pointer">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                        05. Project Objective & Vision
+                        05. Project details
                       </label>
                       <span className="text-xs text-primary/40 font-mono">
                         {details.length} chars
@@ -505,7 +464,7 @@ export default function ContactClient() {
                         setDetails(e.target.value);
                         if (errorMessage) setErrorMessage(null);
                       }}
-                      placeholder="Briefly describe your objectives, existing architecture, target timeline, and primary technical challenges..."
+                      placeholder="What do you want to build or improve? Include your website (if you have one), goals and timeline."
                       aria-invalid={!!errorMessage && details.trim().length < 10}
                       aria-describedby={errorMessage ? "contact-form-error" : undefined}
                       className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] focus:ring-1 focus:ring-[#6324FC] transition-all resize-none leading-relaxed"
@@ -530,7 +489,7 @@ export default function ContactClient() {
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-black/5 dark:border-white/5">
                     <div className="flex items-center gap-2 text-[14px] text-primary/50">
                       <ShieldCheck className="w-4 h-4 text-green-500 shrink-0" />
-                      <span>100% Confidential. Protected by Mutual NDA.</span>
+                      <span>Your details stay private.</span>
                     </div>
 
                     <button
@@ -547,7 +506,7 @@ export default function ContactClient() {
                         <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                         <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
-                          {isSubmitting ? "TRANSMITTING BRIEF..." : "TRANSMIT PROJECT BRIEF"}
+                          {isSubmitting ? "Sending..." : "Send message"}
                           {isSubmitting ? (
                             <div className="w-4 h-4 border-2 border-[#6324FC] border-t-transparent rounded-full animate-spin" />
                           ) : (
@@ -571,9 +530,8 @@ export default function ContactClient() {
             <div className="bg-white dark:bg-[#08080A] border border-black/10 dark:border-white/10 rounded-[32px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
               <div className="flex items-center justify-between mb-6">
                 <span className="font-heading text-[14px] tracking-widest uppercase font-semibold text-[#6324FC]">
-                  Direct Channels
+                  Reach us directly
                 </span>
-                <span className="text-[11px] font-mono text-primary/40">VIP Fast-Track</span>
               </div>
 
               <div className="space-y-4">
@@ -584,10 +542,10 @@ export default function ContactClient() {
                       <Mail className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[10px] font-heading uppercase tracking-wider text-primary/40">Inquiries & Briefs</div>
+                      <div className="text-[10px] font-heading uppercase tracking-wider text-primary/40">Email</div>
                       <a
                         href="mailto:hello@injaazh.com"
-                        className="font-heading text-base sm:text-lg text-primary hover:text-[#6324FC] transition-colors truncate block"
+                        className="font-heading text-base sm:text-lg text-primary hover:text-[#6324FC] transition-colors truncate block normal-case"
                       >
                         hello@injaazh.com
                       </a>
@@ -618,8 +576,8 @@ export default function ContactClient() {
                       <Calendar className="w-5 h-5" />
                     </div>
                     <div className="text-left">
-                      <div className="text-[10px] font-heading uppercase tracking-wider text-[#6324FC] font-semibold">Guided Wizard</div>
-                      <div className="font-heading text-sm text-primary font-medium">Launch Interactive Pipeline Modal</div>
+                      <div className="text-[10px] font-heading uppercase tracking-wider text-[#6324FC] font-semibold">Quick form</div>
+                      <div className="font-heading text-sm text-primary font-medium">Start a project in 4 steps</div>
                     </div>
                   </div>
                   <ArrowUpRight className="w-4 h-4 text-[#6324FC] group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
@@ -627,79 +585,51 @@ export default function ContactClient() {
               </div>
             </div>
 
-            {/* Office (live local time) */}
+            {/* Office */}
             <div className="bg-white dark:bg-[#08080A] border border-black/10 dark:border-white/10 rounded-[32px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
-              <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2 font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80">
-                  <Globe2 className="w-4 h-4 text-[#6324FC]" />
-                  Our Office
-                </div>
-                <div className="flex items-center gap-1.5 text-[12px] text-green-600 dark:text-green-400 font-mono">
-                  <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping" />
-                  Live Sync
+              <div className="flex items-center gap-2 mb-6 font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80">
+                <Globe2 className="w-4 h-4 text-[#6324FC]" aria-hidden="true" />
+                Our Office
+              </div>
+
+              <div className="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5">
+                <div className="font-heading text-base font-medium text-primary mb-2">{office.city}</div>
+
+                <address className="not-italic text-xs text-primary/60 font-light leading-snug flex items-start gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 mt-px shrink-0 text-[#6324FC]" aria-hidden="true" />
+                  {office.address}
+                </address>
+
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                  <a
+                    href={`tel:${office.phone}`}
+                    className="inline-flex items-center gap-1.5 text-primary/70 hover:text-[#6324FC] transition-colors"
+                  >
+                    <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                    {office.phoneDisplay}
+                  </a>
+                  <a
+                    href={business.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-primary/70 hover:text-[#6324FC] transition-colors"
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    Get directions
+                  </a>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-3.5">
-                {globalOffices.map((office) => {
-                  const clock = timeState[office.city] || { time: "--:--:--", isOpen: false };
-                  return (
-                    <div
-                      key={office.city}
-                      className="p-4 rounded-2xl bg-black/[0.02] dark:bg-white/[0.02] border border-black/5 dark:border-white/5 hover:border-[#6324FC]/30 transition-all group"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-heading text-base font-medium text-primary">
-                          {office.city}
-                        </span>
-                        <span
-                          className={`text-[9px] font-heading uppercase px-2 py-0.5 rounded-full border ${clock.isOpen
-                            ? "border-green-500/30 text-green-500 bg-green-500/10"
-                            : "border-primary/20 text-primary/40 bg-primary/5"
-                            }`}
-                        >
-                          {clock.isOpen ? "Open" : "Standby"}
-                        </span>
-                      </div>
-
-                      <div className="font-mono text-sm text-[#6324FC] mb-2 font-medium tracking-wide">
-                        {clock.time}
-                      </div>
-
-                      <address className="not-italic text-xs text-primary/50 font-light leading-snug flex items-start gap-1.5">
-                        <MapPin className="w-3.5 h-3.5 mt-px shrink-0 text-[#6324FC]" aria-hidden="true" />
-                        {office.address}
-                      </address>
-
-                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                        <a
-                          href={`tel:${office.phone}`}
-                          className="inline-flex items-center gap-1.5 text-primary/70 hover:text-[#6324FC] transition-colors"
-                        >
-                          <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                          {office.phoneDisplay}
-                        </a>
-                        <a
-                          href={business.mapsUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-primary/70 hover:text-[#6324FC] transition-colors"
-                        >
-                          <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                          Get directions
-                        </a>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <p className="mt-4 text-[14px] text-primary/60 font-light leading-relaxed">
+                We work with clients around the world by email, WhatsApp and video call.
+              </p>
             </div>
 
             {/* Interactive FAQ Card */}
             <div className="bg-white dark:bg-[#08080A] border border-black/10 dark:border-white/10 rounded-[32px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(0,0,0,0.04)] dark:shadow-[0_20px_50px_rgba(0,0,0,0.4)]">
               <h2 className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 mb-6 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                Frequently Clarified Inquiries
+                Common questions
               </h2>
 
               <div className="space-y-3">

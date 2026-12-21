@@ -3,24 +3,22 @@ import ContactClient from "@/components/ContactClient";
 import { business, postalAddressSchema } from "@/lib/business";
 
 export const metadata: Metadata = {
-  title: "Contact INJAAZH | Enterprise Next.js & Digital Architecture Studio",
+  title: "Contact INJAAZH | Web Design, Development & SEO Agency",
   description:
-    "Get in touch with INJAAZH. Partner with our elite engineering and digital design teams to architect high-performance Next.js web applications, headless commerce, and dominant SEO platforms.",
+    "Contact INJAAZH about a new website, a redesign, SEO or marketing. Email hello@injaazh.com, call +880 1715-974542 or send a brief. We reply within one business day.",
   keywords: [
     "Contact INJAAZH",
-    "Hire Next.js Developers",
-    "Enterprise Web Architecture",
-    "UI/UX Design Studio",
-    "Technical SEO Agency",
-    "Digital Transformation Consultancy",
+    "Hire a web design agency",
+    "Website development agency",
+    "SEO agency",
   ],
   alternates: {
     canonical: "https://injaazh.com/contact",
   },
   openGraph: {
-    title: "Contact INJAAZH | Enterprise Next.js & Digital Architecture Studio",
+    title: "Contact INJAAZH | Web Design, Development & SEO Agency",
     description:
-      "Partner with our elite engineering and digital design teams to architect high-performance Next.js web applications, headless commerce, and dominant SEO platforms.",
+      "Tell us about your website, SEO or marketing project. We reply within one business day.",
     url: "https://injaazh.com/contact",
     siteName: "INJAAZH",
     images: [
@@ -28,7 +26,7 @@ export const metadata: Metadata = {
         url: "https://injaazh.com/assets/themes_jet_final.webp",
         width: 1200,
         height: 630,
-        alt: "INJAAZH Global Contact Nexus",
+        alt: "INJAAZH website design and development work",
       },
     ],
     locale: "en_US",
@@ -36,9 +34,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Contact INJAAZH | Enterprise Next.js & Digital Architecture Studio",
+    title: "Contact INJAAZH | Web Design, Development & SEO Agency",
     description:
-      "Partner with our elite engineering and digital design teams to architect high-performance Next.js web applications, headless commerce, and dominant SEO platforms.",
+      "Tell us about your website, SEO or marketing project. We reply within one business day.",
     images: ["https://injaazh.com/assets/themes_jet_final.webp"],
   },
 };
@@ -57,9 +55,9 @@ export default function ContactPage() {
                 "@type": "ContactPage",
                 "@id": "https://injaazh.com/contact/#webpage",
                 "url": "https://injaazh.com/contact",
-                "name": "Contact INJAAZH | Enterprise Next.js & Digital Architecture Studio",
+                "name": "Contact INJAAZH | Web Design, Development & SEO Agency",
                 "description":
-                  "Get in touch with INJAAZH to architect high-performance Next.js web applications, headless commerce, and dominant SEO platforms.",
+                  "Contact INJAAZH about website design, development, SEO and marketing projects.",
                 "isPartOf": {
                   "@id": "https://injaazh.com/#website",
                 },
@@ -94,8 +92,8 @@ export default function ContactPage() {
                     "contactType": "customer service",
                     "email": business.email,
                     "telephone": business.phone,
-                    "areaServed": ["BD", "GB", "US", "AU", "CA", "AE"],
-                    "availableLanguage": ["English", "Bengali"],
+                    "areaServed": ["US", "GB", "CA", "AU", "AE", "SA"],
+                    "availableLanguage": ["English"],
                   },
                 ],
                 "address": postalAddressSchema,
