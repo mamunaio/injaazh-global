@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import AgencyClient from "@/components/AgencyClient";
+import { business, postalAddressSchema } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Global Digital Agency | Enterprise Web Development & SEO | Injaazh",
@@ -26,13 +27,10 @@ export default function AgencyPage() {
     "url": "https://injaazh.com/agency",
 
     "priceRange": "$$$",
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "DIFC",
-      "addressLocality": "Dubai",
-      "addressCountry": "AE"
-    },
-    "areaServed": ["US", "GB", "AU", "CA", "AE"],
+    "address": postalAddressSchema,
+    "telephone": business.phone,
+    "hasMap": business.mapsUrl,
+    "areaServed": ["BD", "US", "GB", "AU", "CA", "AE"],
     "sameAs": [
       "https://twitter.com/injaazh",
       "https://linkedin.com/company/injaazh"

@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { ModalProvider } from "@/components/ProjectModalContext";
 import ClientWidgets from "@/components/ClientWidgets";
+import { business, postalAddressSchema } from "@/lib/business";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -21,13 +22,13 @@ const cabin = Cabin({
 export const metadata: Metadata = {
   metadataBase: new URL('https://injaazh.com'),
   title: "Injaazh | Top-Tier Global Digital Agency — Web Design, Technical SEO & Content",
-  description: "Injaazh is a premium full-service digital agency trusted by 1,200+ global brands. We engineer ultra-fast Next.js websites, dominate Google search rankings with Technical SEO, and scale revenue with data-driven content marketing.",
+  description: "Injaazh is a full-service digital agency building fast Next.js websites, technical SEO and conversion-focused content for businesses in Bangladesh and worldwide.",
   icons: {
     icon: "/fav.png",
   },
   openGraph: {
     title: "Injaazh | Top-Tier Global Digital Agency — Web Design & Technical SEO",
-    description: "Injaazh is a premium full-service digital agency trusted by 1,200+ global brands. We engineer ultra-fast websites, dominate Google search, and scale revenue.",
+    description: "Injaazh is a full-service digital agency building fast websites, technical SEO and content that grow revenue, for businesses in Bangladesh and worldwide.",
     type: "website",
     url: "https://injaazh.com",
     siteName: "Injaazh Global Digital Agency",
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Injaazh | Premium Global Digital Agency — Web Design & SEO",
-    description: "Injaazh is a premium full-service digital agency trusted by 1,200+ global brands. We engineer ultra-fast websites, dominate Google search, and scale revenue.",
+    description: "Injaazh is a full-service digital agency building fast websites, technical SEO and content that grow revenue, for businesses in Bangladesh and worldwide.",
     images: ["/og-image.png"],
   },
 };
@@ -87,11 +88,15 @@ const organizationSchema = {
     "Content Marketing",
     "Digital Marketing Strategy"
   ],
+  "address": postalAddressSchema,
+  "telephone": business.phone,
+  "email": business.email,
   "contactPoint": {
     "@type": "ContactPoint",
     "contactType": "customer service",
-    "availableLanguage": ["English"],
-    "email": "info@injaazh.com"
+    "availableLanguage": ["English", "Bengali"],
+    "telephone": business.phone,
+    "email": business.email
   },
   "sameAs": [
     "https://www.linkedin.com/company/injaazh",
@@ -109,10 +114,16 @@ const professionalServiceSchema = {
   "parentOrganization": {
     "@id": "https://injaazh.com/#organization"
   },
+  "image": "https://injaazh.com/og-image.png",
+  "telephone": business.phone,
+  "email": business.email,
+  "address": postalAddressSchema,
+  "hasMap": business.mapsUrl,
   "priceRange": "$$$",
   "currenciesAccepted": "USD, GBP, AUD",
   "paymentAccepted": "Credit Card, Bank Transfer, Payoneer",
   "areaServed": [
+    { "@type": "Country", "name": "Bangladesh" },
     { "@type": "Country", "name": "United States" },
     { "@type": "Country", "name": "United Kingdom" },
     { "@type": "Country", "name": "Australia" },
@@ -148,13 +159,6 @@ const professionalServiceSchema = {
         }
       }
     ]
-  },
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.9",
-    "bestRating": "5",
-    "worstRating": "1",
-    "ratingCount": "127"
   }
 };
 

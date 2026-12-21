@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import ContactClient from "@/components/ContactClient";
+import { business, postalAddressSchema } from "@/lib/business";
 
 export const metadata: Metadata = {
   title: "Contact INJAAZH | Enterprise Next.js & Digital Architecture Studio",
@@ -91,28 +92,13 @@ export default function ContactPage() {
                     "@type": "ContactPoint",
 
                     "contactType": "customer service",
-                    "email": "hello@injaazh.com",
-                    "areaServed": ["GB", "US", "AE", "SG", "Global"],
-                    "availableLanguage": ["English"],
+                    "email": business.email,
+                    "telephone": business.phone,
+                    "areaServed": ["BD", "GB", "US", "AU", "CA", "AE"],
+                    "availableLanguage": ["English", "Bengali"],
                   },
                 ],
-                "address": [
-                  {
-                    "@type": "PostalAddress",
-                    "streetAddress": "124 Shoreditch High St.",
-                    "addressLocality": "London",
-                    "postalCode": "EC1 6JE",
-                    "addressCountry": "GB",
-                  },
-                  {
-                    "@type": "PostalAddress",
-                    "streetAddress": "85 Broad Street",
-                    "addressLocality": "New York",
-                    "addressRegion": "NY",
-                    "postalCode": "10004",
-                    "addressCountry": "US",
-                  },
-                ],
+                "address": postalAddressSchema,
               },
             ],
           }),
