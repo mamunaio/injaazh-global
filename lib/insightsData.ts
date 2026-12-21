@@ -471,9 +471,9 @@ const rawArticles: InsightArticle[] = [
       "caption": "Visual 0x01 // Decoupled Front-End & Edge Content Architecture"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/themes_jet_final.webp",
+      "width": 1600,
+      "height": 1200,
       "alt": "The Future of Headless Architecture: Decoupling for Global Scale"
     },
     "cardExcerpt": "Discover why monolithic CMS platforms fail modern enterprises — and how decoupled architectures deliver architectural agility, edge resilience, and scalable content delivery.",
@@ -540,9 +540,9 @@ const rawArticles: InsightArticle[] = [
       "caption": "Visual 0x02 // Cognitive Interface & Visual Hierarchy Architecture"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/b2b_saas_dashboard_1780213845016.png",
+      "width": 1024,
+      "height": 1024,
       "alt": "Neuro-Design: The Psychology Behind High-Converting Interfaces"
     },
     "cardExcerpt": "How cognitive psychology, visual ergonomics, and mental-model alignment reduce extraneous friction and maximize decision clarity for enterprise buyers.",
@@ -610,9 +610,9 @@ const rawArticles: InsightArticle[] = [
       "caption": "Visual 0x03 // Global Edge Invalidation & Distributed Database Architecture"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/novacore.png",
+      "width": 1600,
+      "height": 1200,
       "alt": "Scaling Beyond 10 Million Users: Lessons from the Edge"
     },
     "cardExcerpt": "When user volume spikes, centralized databases choke. Explore how edge computing, stale-while-revalidate caching, and distributed read replicas deliver resilience under heavy load.",
@@ -681,9 +681,9 @@ const rawArticles: InsightArticle[] = [
       "caption": "Visual 0x04 // Edge-Rendered Privacy-Preserving Tailoring"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/enterprise_ecommerce_1780213870802.png",
+      "width": 1024,
+      "height": 1024,
       "alt": "Personalization at Scale: More Than Just a Buzzword"
     },
     "cardExcerpt": "How modern digital enterprises deliver real-time, privacy-first tailored user experiences without compromising Core Web Vitals, data protection compliance, or customer trust.",
@@ -752,14 +752,14 @@ const rawArticles: InsightArticle[] = [
     "formattedDate": "Apr 10, 2026",
     "readTime": "7 MIN READ",
     "heroImage": {
-      "url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200&h=630",
-      "alt": "The SEO Renaissance: Why Modern Brands are Ditching Old Strategies",
-      "caption": "Visual 0x05 // Semantic Search & Entity Graph Architecture"
+      "url": "/assets/tuss.png",
+      "alt": "The Ultrasound Source website, a healthcare SEO project by INJAAZH",
+      "caption": "The Ultrasound Source: medical equipment catalog and SEO by INJAAZH"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/tuss.png",
+      "width": 1000,
+      "height": 700,
       "alt": "The SEO Renaissance: Why Modern Brands are Ditching Old Strategies"
     },
     "cardExcerpt": "Why modern brands are ditching legacy keyword tactics in favor of technical architecture, structured entity graphs, and holistic page-experience engineering.",
@@ -826,14 +826,14 @@ const rawArticles: InsightArticle[] = [
     "formattedDate": "Apr 07, 2026",
     "readTime": "7 MIN READ",
     "heroImage": {
-      "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200&h=630",
-      "alt": "Performance as a Feature: Building Speed-First Architectures with Next.js",
-      "caption": "Visual 0x06 // Speed-First Next.js & Edge Runtime Architecture"
+      "url": "/assets/salam-medical.png",
+      "alt": "Salam Medical website, a fast bilingual healthcare site built by INJAAZH",
+      "caption": "Salam Medical: a lightweight Arabic and English healthcare site by INJAAZH"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/salam-medical.png",
+      "width": 1600,
+      "height": 1200,
       "alt": "Performance as a Feature: Building Speed-First Architectures with Next.js"
     },
     "cardExcerpt": "A deep dive into building speed-first digital products with Next.js, React Server Components, and main-thread optimization — because milliseconds matter.",
@@ -896,14 +896,14 @@ const rawArticles: InsightArticle[] = [
     "formattedDate": "Mar 31, 2026",
     "readTime": "6 MIN READ",
     "heroImage": {
-      "url": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=1200&h=630",
-      "alt": "From Clicks to Clients: The Blueprint for B2B Growth in Global Markets",
-      "caption": "Visual 0x07 // B2B Enterprise Conversion & Global Expansion Framework"
+      "url": "/assets/sps-foods-featured.png",
+      "alt": "SPS Foods website for a Danish food business, built by INJAAZH",
+      "caption": "SPS Foods: a website for a food business in Denmark by INJAAZH"
     },
     "socialImage": {
-      "url": "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=1200&h=630",
-      "width": 1200,
-      "height": 630,
+      "url": "https://injaazh.com/assets/sps-foods-featured.png",
+      "width": 1526,
+      "height": 1247,
       "alt": "From Clicks to Clients: The Blueprint for B2B Growth in Global Markets"
     },
     "cardExcerpt": "An architectural framework for enterprise B2B conversion, cross-border trust validation, and international expansion across North American, European, and Middle Eastern markets.",

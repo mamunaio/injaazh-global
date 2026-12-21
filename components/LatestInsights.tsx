@@ -1,62 +1,26 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { ArrowRight, Clock, Calendar, Sparkles } from "lucide-react";
+import { ArrowRight, Clock, Calendar } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useCardSpotlight } from "./ui/CardSpotlight";
+import type { InsightCardDTO } from "@/lib/insightsData";
 
-const posts = [
-  {
-    category: "TECHNICAL SEO",
-    badge: "SEMANTIC SEARCH BLUEPRINT",
-    title: "The SEO Renaissance: Why Modern Brands are Ditching Old Strategies",
-    slug: "the-seo-renaissance",
-    excerpt:
-      "Standard keyword-stuffing SEO is obsolete. Discover the seismic shift toward Semantic Search and why your headless Next.js architecture is now your biggest organic ranking factor.",
-    readTime: "5 min read",
-    date: "May 04, 2026",
-    image:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&q=80&w=800",
-    color: "#6324FC",
-  },
-  {
-    category: "NEXT.JS 15 ENGINEERING",
-    badge: "PERFORMANCE BENCHMARK",
-    title: "Performance as a Feature: Building Speed-First Architectures with Next.js",
-    slug: "performance-as-a-feature",
-    excerpt:
-      "A slow website is a silent revenue killer. We examine how migrating to headless React & Next.js architectures converts +140% higher and outperforms legacy monolith platforms.",
-    readTime: "7 min read",
-    date: "May 02, 2026",
-    image:
-      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=800",
-    color: "#00E5FF",
-  },
-  {
-    category: "GLOBAL EXPANSION",
-    badge: "B2B REVENUE PLAYBOOK",
-    title: "From Clicks to Clients: The Blueprint for B2B Growth in Global Markets",
-    slug: "from-clicks-to-clients",
-    excerpt:
-      "Scale across North America, Europe, and the Middle East without brand erosion. A granular breakdown of how we localized digital revenue engines across 5 international hubs.",
-    readTime: "6 min read",
-    date: "April 28, 2026",
-    image:
-      "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&q=80&w=800",
-    color: "#00FFA3",
-  },
-];
+export type LatestInsightPost = Pick<InsightCardDTO, "slug" | "title" | "excerpt" | "category" | "date" | "readTime" | "image">;
+
+const cardColors = ["#6324FC", "#00E5FF", "#00FFA3"];
 
 function ArticleMagazineCard({
   post,
   idx,
 }: {
-  post: (typeof posts)[0];
+  post: LatestInsightPost;
   idx: number;
 }) {
+  const color = cardColors[idx % cardColors.length];
   const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
-    useCardSpotlight(post.color, { elevation: "lift" });
+    useCardSpotlight(color, { elevation: "lift" });
 
   return (
     <motion.div
@@ -82,13 +46,14 @@ function ArticleMagazineCard({
           src={post.image}
           alt={post.title}
           fill
-          className="object-cover scale-105 group-hover:scale-110 transition-transform duration-1000 ease-out opacity-90 group-hover:opacity-100"
+          sizes="(max-width: 767px) 100vw, 33vw"
+          className="object-cover object-top scale-105 group-hover:scale-110 transition-transform duration-1000 ease-out opacity-90 group-hover:opacity-100"
         />
         {/* Cinematic Vignette Overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-white via-white/40 to-transparent dark:from-[#060608] dark:via-[#060608]/40 dark:to-transparent opacity-90" />
         <div
           className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-700 pointer-events-none"
-          style={{ backgroundColor: post.color }}
+          style={{ backgroundColor: color }}
         />
 
         {/* Top Category Badge */}
@@ -96,20 +61,14 @@ function ArticleMagazineCard({
           <span
             className="px-3.5 py-1.5 backdrop-blur-md text-white font-mono text-[12px] font-semibold tracking-wider uppercase rounded-full border shadow-lg"
             style={{
-              backgroundColor: `${post.color}CC`,
-              borderColor: `${post.color}`,
+              backgroundColor: `${color}CC`,
+              borderColor: color,
             }}
           >
             {post.category}
           </span>
         </div>
 
-        {/* Top Right Spec Chip */}
-        <div className="absolute top-6 right-6 z-10 hidden sm:block">
-          <span className="px-2.5 py-1 rounded-full bg-white/80 dark:bg-[#060608]/70 border border-black/10 dark:border-white/[0.08] font-mono text-[12px] text-neutral-700 dark:text-white/60 font-semibold uppercase tracking-wider backdrop-blur-md shadow-sm">
-            {post.badge}
-          </span>
-        </div>
       </Link>
 
       {/* Content Area */}
@@ -148,7 +107,7 @@ function ArticleMagazineCard({
             className="inline-flex items-center justify-between w-full text-neutral-700 dark:text-white/60 font-mono tracking-wider text-[14px] group/btn transition-colors duration-300 hover:text-neutral-900 dark:hover:text-white"
           >
             <span className="font-semibold uppercase flex items-center gap-2">
-              READ FULL BRIEFING
+              READ ARTICLE
             </span>
             <div className="w-8 h-8 rounded-full bg-neutral-100 dark:bg-white/[0.04] border border-black/10 dark:border-white/[0.08] flex items-center justify-center group-hover/btn:bg-[#6324FC] group-hover/btn:border-[#6324FC] group-hover/btn:text-white transition-all duration-300 shadow-sm">
               <ArrowRight className="w-4 h-4 text-neutral-700 dark:text-white/70 group-hover/btn:text-white group-hover/btn:translate-x-0.5 transition-all" />
@@ -160,7 +119,7 @@ function ArticleMagazineCard({
   );
 }
 
-export default function LatestInsights() {
+export default function LatestInsights({ posts }: { posts: readonly LatestInsightPost[] }) {
   return (
     <section className="w-full bg-[#F5F5F0] dark:bg-[#060608] py-20 md:py-28 relative overflow-hidden border-t border-black/5 dark:border-white/5 text-neutral-900 dark:text-white">
       {/* Background Ambient Glows - GPU Accelerated */}
@@ -181,7 +140,7 @@ export default function LatestInsights() {
             />
             <span className="font-mono text-[14px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              THE INTELLIGENCE HUB // RESEARCH & WHITE PAPERS
+              INSIGHTS & GUIDES
             </span>
           </div>
 
@@ -189,7 +148,7 @@ export default function LatestInsights() {
             {/* Signature Triad Heading */}
             <div className="max-w-2xl">
               <h2 className="sr-only">
-                The Intelligence Hub: Insights That Drive Growth - Web Design, Next.js Architecture, and SEO Strategy
+                Insights that drive growth: guides on web design, SEO and marketing
               </h2>
               <div
                 aria-hidden="true"
@@ -203,32 +162,13 @@ export default function LatestInsights() {
                 <span className="stroke-text opacity-95">DRIVE GROWTH.</span>
               </div>
 
-              {/* Research Capability Badges */}
-              <div className="flex flex-wrap items-center gap-2.5 mt-6 pt-5 border-t border-black/10 dark:border-white/[0.06]">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                  ORIGINAL RESEARCH
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
-                  NEXT.JS BENCHMARKS
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                  GLOBAL SEO PLAYBOOKS
-                </div>
-              </div>
             </div>
 
             {/* Editorial Description */}
             <div className="max-w-lg">
               <p className="font-sans font-light text-neutral-700 dark:text-white/75 text-sm sm:text-base leading-relaxed border-l-2 border-[#6324FC]/60 pl-5 sm:pl-6 py-0.5 mb-4">
-                Battle-tested engineering whitepapers, technical SEO teardowns, and actionable growth architectures engineered by our principal practitioners.
+                Practical guides on websites, SEO and marketing, based on the projects we build for clients.
               </p>
-              <div className="flex items-center gap-2 text-[14px] font-mono text-neutral-500 dark:text-white/40 pl-5 sm:pl-6">
-                <Sparkles className="w-3.5 h-3.5 text-[#00E5FF]" />
-                <span>DATA-BACKED AGENCY WHITE PAPERS</span>
-              </div>
             </div>
           </div>
         </div>
@@ -259,7 +199,7 @@ export default function LatestInsights() {
                 <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                 <span className="relative z-10 flex items-center justify-center gap-4 font-heading md:text-lg tracking-[0.2em] text-neutral-900 dark:text-white uppercase text-center font-bold">
-                  ACCESS THE VAULT
+                  VIEW ALL ARTICLES
                   <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#00E5FF]" />
                 </span>
               </div>
