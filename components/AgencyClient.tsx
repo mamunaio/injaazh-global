@@ -91,9 +91,9 @@ const featuredCaseStudies = [
     image: "/assets/themes-jet.png",
   },
   {
-    slug: "b2b-saas",
-    title: "SaaS Dashboard — UI/UX Design",
-    image: "/assets/b2b_saas_dashboard_1780213845016.png",
+    slug: "aegis",
+    title: "Aegis — B2B FinTech Platform",
+    image: "/assets/aegis.png",
   },
   {
     slug: "aka-moving",
@@ -101,9 +101,9 @@ const featuredCaseStudies = [
     image: "/assets/aka-moving.png",
   },
   {
-    slug: "apex-ecommerce",
-    title: "Apex E-Commerce — Marketing",
-    image: "/assets/enterprise_ecommerce_1780213870802.png",
+    slug: "pawsome",
+    title: "Pawsome — Pet Care E-Commerce",
+    image: "/assets/pawsome.png",
   },
   {
     slug: "nexus-esports",
