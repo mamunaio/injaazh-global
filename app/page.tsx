@@ -7,6 +7,7 @@ export const metadata: Metadata = {
 };
 
 import dynamic from "next/dynamic";
+import { getInsightCards } from "@/lib/insightsData";
 import HeroSlider from "@/components/HeroSlider";
 import HeroMarquee from "@/components/HeroMarquee";
 import DigitalExperience from "@/components/DigitalExperience";
@@ -24,6 +25,14 @@ const FreelancerRecognition = dynamic(() => import("@/components/FreelancerRecog
 const TeamPreview = dynamic(() => import("@/components/TeamPreview"), { ssr: true });
 const LatestInsights = dynamic(() => import("@/components/LatestInsights"), { ssr: true });
 
+// Newest article from each of the three most recent categories.
+function latestInsightPosts() {
+  const seen = new Set<string>();
+  return getInsightCards()
+    .filter((post) => !seen.has(post.category) && seen.add(post.category))
+    .slice(0, 3);
+}
+
 export default function Home() {
   return (
     <main className="w-full min-h-screen bg-[#060608]">
@@ -40,7 +49,7 @@ export default function Home() {
       <Testimonials />
       <FreelancerRecognition />
       <TeamPreview />
-      <LatestInsights />
+      <LatestInsights posts={latestInsightPosts()} />
     </main>
   );
 }
