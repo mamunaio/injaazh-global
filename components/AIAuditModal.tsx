@@ -447,7 +447,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                       <span className="relative z-10 flex items-center justify-center gap-3 sm:gap-4 font-heading text-sm sm:text-base tracking-[0.1em] text-neutral-900 dark:text-white uppercase text-center font-medium">
-                        REQUEST A DETAILED REPORT
+                        EMAIL ME THESE RESULTS
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-[#6324FC]" />
                       </span>
                     </div>
