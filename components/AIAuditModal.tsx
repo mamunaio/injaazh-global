@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowRight, Cpu, Globe, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
+import { AlertCircle, X, ArrowRight, Cpu, Globe, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
 
 interface AuditResult {
   isSimulated: boolean;
@@ -21,6 +21,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
   const [results, setResults] = useState<AuditResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [emailSent, setEmailSent] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -29,6 +30,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
   });
 
   const handleBack = () => {
+    setError(null);
     if (step === 3) setStep(1);
     if (step === 4) setStep(3);
   };
@@ -49,13 +51,15 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
           seo: results.seo,
           roi: results.roiPotential,
           gaps: results.gapsFound,
-          metrics: results.metrics
+          metrics: results.metrics,
+          isSimulated: results.isSimulated
         })
       });
 
       const data = await response.json();
 
       if (response.ok) {
+        setEmailSent(data.emailSent === true);
         setStep(5);
       } else {
         setError(data.error || "Neural transmission failed. Try again.");
@@ -443,7 +447,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                       <span className="relative z-10 flex items-center justify-center gap-3 sm:gap-4 font-heading text-sm sm:text-base tracking-[0.1em] text-neutral-900 dark:text-white uppercase text-center font-medium">
-                        REQUEST A DETAILED REPORT
+                        EMAIL ME THESE RESULTS
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-[#6324FC]" />
                       </span>
                     </div>
@@ -503,6 +507,8 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                     </div>
                   </div>
 
+                  {error && <p role="alert" className="w-full text-center font-sans text-sm text-red-600 dark:text-red-400">{error}</p>}
+
                   <button
                     onClick={handleSubmit}
                     disabled={isSubmitting || !formData.email || !formData.name}
@@ -528,7 +534,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                 </motion.div>
               )}
 
-              {/* STEP 5: SUCCESS MESSAGE */}
+              {/* STEP 5: EMAIL OUTCOME */}
               {step === 5 && (
                 <motion.div
                   key="step5"
@@ -536,16 +542,34 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   animate={{ opacity: 1, scale: 1 }}
                   className="w-full flex flex-col items-center gap-6 sm:gap-8 py-8"
                 >
-                  <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center border border-green-500/20 mb-2">
-                    <ShieldCheck className="w-10 h-10 text-green-500" />
-                  </div>
+                  {emailSent ? (
+                    <div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center border border-green-500/20 mb-2">
+                      <ShieldCheck className="w-10 h-10 text-green-500" />
+                    </div>
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center border border-amber-500/20 mb-2">
+                      <AlertCircle className="w-10 h-10 text-amber-500" />
+                    </div>
+                  )}
                   <h2 className="font-heading text-4xl sm:text-5xl text-neutral-900 dark:text-white capitalize tracking-tighter leading-none">
-                    Mission <br /><span className="text-[#6324FC] italic">Confirmed.</span>
+                    {emailSent ? "Report" : "Email"} <br /><span className="text-[#6324FC] italic">{emailSent ? "Sent." : "Not Sent."}</span>
                   </h2>
-                  <p className="font-sans text-neutral-600 dark:text-white/40 max-w-sm text-sm sm:text-base">
-                    Our specialists are now compiling your 20-page PDF report for <strong>{url}</strong>. Expect a deep-dive analysis in your inbox within 2 hours.
+                  <p role="status" className="font-sans text-neutral-600 dark:text-white/40 max-w-sm text-sm sm:text-base">
+                    {emailSent ? (
+                      <>We emailed a summary of {results?.isSimulated ? "the estimated" : "your"} results for <strong>{url}</strong> to <strong>{formData.email}</strong>. If you don&apos;t see it soon, check your spam folder.</>
+                    ) : (
+                      <>We could not email the results for <strong>{url}</strong>. You can still view them here, or write to <a href="mailto:hello@injaazh.com" className="normal-case underline">hello@injaazh.com</a>.</>
+                    )}
                   </p>
                   <div className="w-full h-[1px] bg-black/10 dark:bg-white/10 my-2" />
+                  {!emailSent && (
+                    <button
+                      onClick={() => setStep(3)}
+                      className="font-sans text-sm text-[#6324FC] underline cursor-pointer"
+                    >
+                      Back to results
+                    </button>
+                  )}
                   <button
                     onClick={onClose}
                     className="px-8 sm:px-10 py-3.5 sm:py-4 border border-black/15 dark:border-white/10 rounded-full font-heading text-[14px] text-neutral-600 dark:text-white/50 tracking-[0.25em] hover:text-neutral-900 dark:hover:text-white hover:border-black/30 dark:hover:border-white transition-all capitalize font-medium cursor-pointer"

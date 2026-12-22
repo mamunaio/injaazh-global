@@ -107,9 +107,10 @@ export async function POST(request: Request) {
     // 7. Environment & Provider Configuration Guard (Never report success if unconfigured)
     const apiKey = process.env.RESEND_API_KEY;
     const adminEmail = process.env.ADMIN_EMAIL;
+    const fromEmail = process.env.RESEND_FROM_EMAIL;
 
-    if (!apiKey || !adminEmail) {
-      console.warn("[Newsletter API] RESEND_API_KEY or ADMIN_EMAIL is not configured.");
+    if (!apiKey || !adminEmail || !fromEmail) {
+      console.warn("[Newsletter API] RESEND_API_KEY, ADMIN_EMAIL or RESEND_FROM_EMAIL is not configured.");
       return NextResponse.json(
         { error: "Newsletter subscription service is temporarily unavailable due to missing server configuration. Please contact hello@injaazh.com directly." },
         { status: 503 }
@@ -170,7 +171,7 @@ export async function POST(request: Request) {
       try {
         const resend = new Resend(apiKey);
         const sendResult = await resend.emails.send({
-          from: "Injaazh Newsletter <onboarding@resend.dev>",
+          from: fromEmail,
           to: adminEmail,
           replyTo: email,
           subject: `[Newsletter Subscription] New subscriber: ${email}`,

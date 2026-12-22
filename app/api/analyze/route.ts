@@ -156,11 +156,13 @@ export async function POST(request: Request) {
 
   if (!auditEmailsPerRecipient(email)) {
     return NextResponse.json(
-      { error: "An audit report was already sent to this address recently. Please check your inbox." },
+      { error: "Too many report requests for this address. Please try again in an hour." },
       { status: 429 },
     );
   }
 
+  // Treat the numbers as measured only when the scan explicitly said so.
+  const isEstimate = input.isSimulated !== false;
   const name = cleanText(input.name, 100) || "there";
   const goal = cleanText(input.goal, 120) || "growing your website";
   const roiValue = Number(input.roi);
@@ -169,8 +171,9 @@ export async function POST(request: Request) {
   const metric = (key: string) => escapeHtml(cleanText(rawMetrics[key], 40) || "N/A");
 
   const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) {
-    console.warn("[Audit API] RESEND_API_KEY is not configured. Audit email skipped.");
+  const fromEmail = process.env.AUDIT_FROM_EMAIL || process.env.RESEND_FROM_EMAIL;
+  if (!resendApiKey || !fromEmail) {
+    console.warn("[Audit API] RESEND_API_KEY or RESEND_FROM_EMAIL is not configured. Audit email skipped.");
     return NextResponse.json({ success: true, emailSent: false, message: "Audit completed. Email delivery is not configured." });
   }
 
@@ -178,14 +181,16 @@ export async function POST(request: Request) {
   try {
     const resend = new Resend(resendApiKey);
     const { error: resendError } = await resend.emails.send({
-      from: process.env.AUDIT_FROM_EMAIL || "Injaazh Global <onboarding@resend.dev>",
+      from: fromEmail,
       to: email,
-      subject: `Your website performance audit: ${new URL(url).hostname}`,
+      subject: `${isEstimate ? "Estimated website performance" : "Your website performance audit"}: ${new URL(url).hostname}`,
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #eee; padding: 20px; border-radius: 10px;">
-          <h2 style="color: #6324FC;">Website Performance Audit</h2>
+          <h2 style="color: #6324FC;">${isEstimate ? "Website Performance Estimate" : "Website Performance Audit"}</h2>
           <p>Hi ${escapeHtml(name)},</p>
-          <p>Here are the key results of the performance audit for <strong>${escapeHtml(url)}</strong>:</p>
+          ${isEstimate
+            ? `<p>We could not get live measurements for <strong>${escapeHtml(url)}</strong>. The scores and metrics below are simulated estimates, not measurements of your site.</p>`
+            : `<p>Here are the results of a single mobile scan of <strong>${escapeHtml(url)}</strong> with Google PageSpeed Insights:</p>`}
 
           <div style="display: flex; gap: 20px; margin: 20px 0;">
             <div style="background: #f4f4f4; padding: 15px; border-radius: 8px; text-align: center; flex: 1;">
@@ -198,7 +203,7 @@ export async function POST(request: Request) {
             </div>
           </div>
 
-          <h3>Technical Deep-Dive:</h3>
+          <h3>${isEstimate ? "Estimated metrics:" : "Metrics:"}</h3>
           <ul>
             <li><strong>LCP (Load Speed):</strong> ${metric("lcp")}</li>
             <li><strong>Total Blocking Time:</strong> ${metric("tbt")}</li>
@@ -206,7 +211,7 @@ export async function POST(request: Request) {
           </ul>
 
           <p style="background: #6324FC; color: white; padding: 15px; border-radius: 8px; text-align: center;">
-            <strong>ROI Potential: ${escapeHtml(roi)}x Growth</strong>
+            <strong>Estimated growth potential: ${escapeHtml(roi)}x ROI</strong>
           </p>
 
           <p>Based on your goal of <strong>"${escapeHtml(goal)}"</strong>, we recommend optimizing your Core Web Vitals to improve conversion rates.</p>
