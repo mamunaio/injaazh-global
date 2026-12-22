@@ -95,5 +95,6 @@ Identical normalized submissions within 10 minutes reuse the confirmation withou
 ## Webhooks and form protection
 
 - The WhatsApp webhook (`/api/webhook/whatsapp`) needs `WHATSAPP_VERIFY_TOKEN` for Meta's subscription check and `WHATSAPP_APP_SECRET` to verify the `X-Hub-Signature-256` header on every event. Without the app secret it refuses all events.
-- The audit report email (`POST /api/analyze`) is limited per visitor IP and per recipient address. Set `AUDIT_FROM_EMAIL` to a sender on a verified Resend domain; the default `onboarding@resend.dev` sender only delivers to the Resend account owner.
+- The audit report email (`POST /api/analyze`) is limited per visitor IP and per recipient address. `AUDIT_FROM_EMAIL` optionally overrides its sender.
+- `RESEND_FROM_EMAIL` is the sender for the newsletter, careers and audit report emails. It must be an address on a domain verified in Resend. Without it the newsletter and careers forms return 503, and the audit report email is skipped.
 - Form endpoints use in-memory rate limits (`lib/rateLimit.ts`). They apply per server process, so a deployment with several instances needs a shared store such as Redis.

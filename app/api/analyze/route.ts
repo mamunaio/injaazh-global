@@ -169,8 +169,9 @@ export async function POST(request: Request) {
   const metric = (key: string) => escapeHtml(cleanText(rawMetrics[key], 40) || "N/A");
 
   const resendApiKey = process.env.RESEND_API_KEY;
-  if (!resendApiKey) {
-    console.warn("[Audit API] RESEND_API_KEY is not configured. Audit email skipped.");
+  const fromEmail = process.env.AUDIT_FROM_EMAIL || process.env.RESEND_FROM_EMAIL;
+  if (!resendApiKey || !fromEmail) {
+    console.warn("[Audit API] RESEND_API_KEY or RESEND_FROM_EMAIL is not configured. Audit email skipped.");
     return NextResponse.json({ success: true, emailSent: false, message: "Audit completed. Email delivery is not configured." });
   }
 
@@ -178,7 +179,7 @@ export async function POST(request: Request) {
   try {
     const resend = new Resend(resendApiKey);
     const { error: resendError } = await resend.emails.send({
-      from: process.env.AUDIT_FROM_EMAIL || "Injaazh Global <onboarding@resend.dev>",
+      from: fromEmail,
       to: email,
       subject: `Your website performance audit: ${new URL(url).hostname}`,
       html: `
