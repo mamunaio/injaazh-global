@@ -11,7 +11,7 @@ import { getAllInsights } from "@/lib/insightsData";
 const pageUrl = "https://injaazh.com/industries/moving-companies";
 const title = "Website Design & SEO for Moving Companies | INJAAZH";
 const description =
-  "Websites and SEO for moving and vehicle transport companies in Canada, the UK and the US: quote forms people finish, city pages that rank, and fast mobile sites. See our moving-industry work.";
+  "Web design and SEO for moving and vehicle transport companies. See four client projects and request a free review of your website and quote form.";
 
 export const metadata: Metadata = {
   title,
@@ -31,27 +31,27 @@ export const metadata: Metadata = {
 const problems = [
   {
     title: "Quote forms people abandon",
-    desc: "One long form asking for every room, date and address at once. Visitors who were ready to book leave halfway through.",
+    desc: "A renter may know both ZIP codes and the move date. Asking for a full inventory up front can stall the request.",
   },
   {
     title: "Slow on a phone",
-    desc: "Most people look for movers on their phone. Heavy page builders and large images make the site slow exactly when it matters.",
+    desc: "Large images can make customers wait for the page to load before they can call or request a quote.",
   },
   {
     title: "No page for each city you serve",
-    desc: "One generic services page cannot rank in every city. Customers searching \"movers in Toronto\" find a competitor that has a Toronto page.",
+    desc: "A city list alone may leave customers guessing. Do you handle moves within their city, moves to another state, or both?",
   },
   {
     title: "Trust signals hidden",
-    desc: "Insurance, licences, reviews and real photos of your team decide who gets the call. On many moving sites they are buried or missing.",
+    desc: "Before calling, customers may want to see your crew, read reviews, and check your license and insurance details.",
   },
 ];
 
 const features = [
   {
     icon: FileText,
-    title: "Multi-step quote funnels",
-    desc: "Moving date, addresses and inventory asked in short steps, with address autocomplete, so more visitors finish the request.",
+    title: "Step-by-step quote forms",
+    desc: "Start with the move date and both ZIP codes. Ask for street addresses and a list of items in the next steps.",
     color: "#6324FC",
   },
   {
@@ -69,13 +69,13 @@ const features = [
   {
     icon: ShieldCheck,
     title: "Trust up front",
-    desc: "Reviews, insurance, licences and your own crew photos placed where customers decide, not hidden in the footer.",
+    desc: "Show customer reviews, crew photos, and license and insurance details near the quote form.",
     color: "#FF6B00",
   },
   {
     icon: BellRing,
     title: "Instant lead alerts",
-    desc: "New quote requests sent straight to your sales team by email or WhatsApp, so you call back before a competitor does.",
+    desc: "Get quote requests by email or WhatsApp so your sales team can follow up directly.",
     color: "#FF2D55",
   },
   {
@@ -92,28 +92,28 @@ const projects = [
     name: "AKA Moving",
     location: "Montreal, Canada",
     img: "/assets/aka-moving.png",
-    work: "Custom WordPress website built from scratch: residential, commercial and storage service pages, a multi-step quote form, service-area pages and an English/French version.",
+    work: "Montreal residents and businesses can explore home and office moving services and request an estimate in English or French.",
   },
   {
     slug: "deliver-my-motor",
     name: "Deliver My Motor",
     location: "United Kingdom",
     img: "/assets/deliver-my-motor.png",
-    work: "UI/UX design and full-stack Laravel platform for vehicle transport: an instant quote engine for UK routes and a portal where transport drivers find jobs.",
+    work: "Vehicle owners can request a quote for a UK delivery and read carrier reviews. Carriers can browse available jobs.",
   },
   {
     slug: "montreal-moving",
     name: "Montreal Moving",
     location: "Montreal, Canada",
     img: "/assets/montreal-moving-featured.png",
-    work: "Moving company website focused on local search and turning visitors into quote requests.",
+    work: "Residents can check the cashback offer, describe a move, and request local quotes.",
   },
   {
     slug: "across-canada-movers",
     name: "Across Canada Movers",
     location: "Canada (nationwide)",
     img: "/assets/across-canada-movers-featured.png",
-    work: "Website for long-distance moves across Canada, with a booking flow for nationwide relocation requests.",
+    work: "Customers moving between Canadian cities can check services and request a quote for their route.",
   },
 ];
 
@@ -150,12 +150,12 @@ const faqs = [
     a: "A complete moving company website with a quote funnel and service-area pages has typically taken us around 6 to 8 weeks from research to launch. Smaller redesigns can be faster.",
   },
   {
-    q: "Do you work with moving companies outside Canada and the UK?",
-    a: "Yes. Our moving-industry projects so far are in Canada and the UK, and we work remotely with companies in the US, Australia and other countries in the same way.",
+    q: "Do you work with U.S. moving companies?",
+    a: "Yes. We work remotely with U.S. businesses. The four moving and vehicle transport projects shown here are from Canada and the UK.",
   },
   {
     q: "Will redesigning my website hurt my Google rankings?",
-    a: "Not if the move is handled carefully. We map your existing pages, keep or redirect every URL that has traffic or links, and check search performance after launch.",
+    a: "Rankings can change after a redesign. We review your existing pages, redirect URLs that change, and check search performance after launch.",
   },
   {
     q: "Do you guarantee first place on Google?",
@@ -234,8 +234,8 @@ export default function MovingCompaniesPage() {
         image="/assets/aka-moving.png"
         imageAlt="AKA Moving website, designed and built by INJAAZH"
       >
-        We design, build and optimise websites for moving and vehicle transport companies in Canada, the UK and beyond:
-        quote forms people finish, city pages that rank, and sites that load fast on a phone.
+        We build websites for moving and vehicle transport companies.
+        Customers can check your service area, call your team, or request a quote from their phone.
       </WebDevDetailHero>
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-6 lg:px-12">
@@ -244,11 +244,11 @@ export default function MovingCompaniesPage() {
           <Eyebrow>Why moving websites lose bookings</Eyebrow>
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <h2 className="max-w-2xl font-heading text-3xl leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl md:text-6xl">
-              Customers are ready to book. <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Your site gets in the way.</span>
+              Can customers request a quote <span className="italic text-[#5220C6] dark:text-[#A78BFA]">from their phone?</span>
             </h2>
             <p className="max-w-md border-l-2 border-[#6324FC]/40 pl-6 font-sans text-lg font-light leading-relaxed text-neutral-600 dark:text-white/70">
-              People looking for movers compare two or three companies and request quotes the same day. Small problems on your
-              website send them to the next result.
+              A customer moving next month has three questions.
+              Do you serve both addresses? How do I get an estimate? Who will call me back?
             </p>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -287,7 +287,7 @@ export default function MovingCompaniesPage() {
         <section className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
           <Eyebrow>Our moving-industry work</Eyebrow>
           <h2 className="mb-12 max-w-3xl font-heading text-3xl leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl md:text-6xl">
-            Moving companies we have <span className="italic text-[#5220C6] dark:text-[#A78BFA]">built for.</span>
+            Moving & vehicle <span className="italic text-[#5220C6] dark:text-[#A78BFA]">transport sites.</span>
           </h2>
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {projects.map((p) => (
@@ -410,8 +410,8 @@ export default function MovingCompaniesPage() {
             Get more quote requests <span className="italic text-[#5220C6] dark:text-[#A78BFA]">from your website.</span>
           </h2>
           <p className="mx-auto mb-12 max-w-2xl font-sans text-lg leading-relaxed text-neutral-600 dark:text-white/70">
-            Send us your website and the cities you serve. We will review your speed, quote form and local search setup and tell
-            you what to fix first, free of charge.
+            Paste your URL in “Website to review” and add your service area if you like.
+            We’ll suggest fixes for mobile speed, your quote form, and local SEO.
           </p>
           <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
         </section>
