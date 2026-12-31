@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, getAllProjectSlugs, catalogProjects } from "@/lib/projectsData";
 import WorkDetailClient from "@/components/WorkDetailClient";
+import { ProjectDetails } from "./ProjectDetails";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -67,7 +68,9 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <WorkDetailClient key={project.slug} project={project} nextProject={next} nextHref={nextHref} archiveHref={archiveHref} />
+      <WorkDetailClient key={project.slug} project={project} nextProject={next} nextHref={nextHref} archiveHref={archiveHref}>
+        <ProjectDetails slug={project.slug} />
+      </WorkDetailClient>
     </>
   );
 }
