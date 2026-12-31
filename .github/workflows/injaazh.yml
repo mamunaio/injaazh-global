@@ -1,0 +1,92 @@
+name: Injaazh production build
+on:
+  push:
+    branches: [main]
+
+# Coalesce pushes without interrupting publication half way through.
+concurrency:
+  group: injaazh-main-delivery
+  cancel-in-progress: false
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'mamunaio/injaazh-global'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Prepare production runtime
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+          cp -R .next public server.js package.json package-lock.json "$RUNNER_TEMP/site/"
+          cd "$RUNNER_TEMP/site"
+          npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+          node "$GITHUB_WORKSPACE/.github/delivery/prepare.mjs"
+      - name: Test the actual packaged production files on loopback
+        working-directory: ${{ runner.temp }}/site
+        run: node "$GITHUB_WORKSPACE/.github/delivery/smoke.mjs"
+      - name: Seal deployment for the hosting account
+        working-directory: ${{ runner.temp }}/site
+        run: node "$GITHUB_WORKSPACE/.github/delivery/seal.mjs"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sealed-site
+          path: ${{ runner.temp }}/sealed/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: sealed-site
+          path: sealed
+      - name: Publish only sealed files for the host to collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          tag=injaazh-delivery-v1
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --prerelease --latest=false \
+              --title "Injaazh encrypted deployment packages" \
+              --notes "Encrypted build output for the website. The hosting service verifies the latest successful main run before activation."
+          fi
+          stem="site-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          gh release upload "$tag" "sealed/$stem-app.bin" "sealed/$stem-public.bin" "sealed/$stem-runtime.bin"
+          gh release upload "$tag" "sealed/$stem.json"
+          # Only this workflow's older encrypted packages are eligible for removal.
+          gh release view "$tag" --json assets --jq '.assets[].name' > assets.txt
+          python3 - <<'PY'
+          import re,subprocess
+          names = open('assets.txt').read().splitlines()
+          ids = sorted({(int(m[1]),int(m[2])) for name in names if (m:=re.fullmatch(r'site-(\d+)-(\d+)\.json',name))},reverse=True)
+          for run,attempt in ids[2:]:
+              for tail in ('.json','-app.bin','-public.bin','-runtime.bin'):
+                  name=f'site-{run}-{attempt}{tail}'
+                  if name in names:
+                      subprocess.run(['gh','release','delete-asset','injaazh-delivery-v1',name,'--yes'],check=False)
+          PY
