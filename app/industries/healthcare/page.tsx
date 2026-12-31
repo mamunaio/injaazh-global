@@ -10,7 +10,7 @@ import { CardSpotlight } from "@/components/ui/CardSpotlight";
 const pageUrl = "https://injaazh.com/industries/healthcare";
 const title = "Website Design & SEO for Clinics, Home Healthcare & Medical Suppliers | INJAAZH";
 const description =
-  "Websites and SEO for clinics, home healthcare providers and medical equipment suppliers: clear service pages, simple appointment booking, bilingual Arabic/English sites and medical-grade trust signals. See our healthcare work.";
+  "Web design and SEO for clinics, home health agencies, and medical suppliers. See three client websites and request a free website review.";
 
 export const metadata: Metadata = {
   title,
@@ -30,19 +30,19 @@ export const metadata: Metadata = {
 const problems = [
   {
     title: "Patients cannot find the service",
-    desc: "Every treatment listed on one long page. People searching for a specific service, such as home nursing or physiotherapy, land on a competitor that has a page for it.",
+    desc: "A family looking for physical therapy at home may find a list of treatments but no details about home visits or service areas.",
   },
   {
     title: "Booking is hard work",
-    desc: "A long contact form or a phone number only. Patients, or the family member booking for them, give up before they send a request.",
+    desc: "A patient who visits after office hours may have no way to request a callback if the only option is a phone number.",
   },
   {
-    title: "Not enough to trust",
-    desc: "No doctor profiles, credentials, licences or real photos. In healthcare, people need to see who will treat them before they book.",
+    title: "Who provides care?",
+    desc: "A name alone tells patients little. They may want to check a provider’s specialty, credentials, and location.",
   },
   {
-    title: "Weak for Google in a YMYL field",
-    desc: "Google holds health pages to a higher standard. Thin content without authors, sources or medical schema struggles to rank.",
+    title: "Hard-to-find product specs",
+    desc: "If a product page omits the model number or specifications, a buyer may have to call before asking for a quote.",
   },
 ];
 
@@ -50,19 +50,19 @@ const features = [
   {
     icon: Stethoscope,
     title: "A page for every service",
-    desc: "Clear pages for each treatment, department or product line, written for patients and set up with medical schema so search engines understand them.",
+    desc: "We organize service pages by type of care and location. Product pages group equipment by brand, use, or model.",
     color: "#00A3FF",
   },
   {
     icon: CalendarCheck,
     title: "Simple appointment requests",
-    desc: "A short booking flow that works on a phone, with requests sent straight to your team by email or WhatsApp.",
+    desc: "Patients can request a visit on their phone using the scheduling process your practice approves.",
     color: "#00FFA3",
   },
   {
     icon: ShieldCheck,
     title: "Doctor & credential profiles",
-    desc: "Profiles for your doctors and staff with qualifications and specialties, plus licences and accreditations placed where patients decide.",
+    desc: "Show each provider’s specialty, qualifications, and location so patients can choose whom to contact.",
     color: "#6324FC",
   },
   {
@@ -74,13 +74,13 @@ const features = [
   {
     icon: FileSearch,
     title: "Catalogs & quote requests",
-    desc: "For medical equipment suppliers: searchable product catalogs, detailed specification pages and request-a-quote forms for B2B buyers.",
+    desc: "Buyers can search by model, check specifications, and request pricing directly from the product page.",
     color: "#00E5FF",
   },
   {
     icon: Gauge,
-    title: "Fast and accessible",
-    desc: "Lightweight builds, readable text and good contrast for older patients, tested against Core Web Vitals on mobile.",
+    title: "Mobile readability",
+    desc: "We check mobile load times, text size, and contrast on service pages and request forms.",
     color: "#FF6B00",
   },
 ];
@@ -91,21 +91,21 @@ const projects = [
     name: "Salam Medical",
     location: "Jeddah, Saudi Arabia",
     img: "/assets/salam-medical.png",
-    work: "Hospital and home healthcare website in Arabic and English: service pages for home nursing, doctor visits and physiotherapy, a doctor directory and a short appointment booking flow.",
+    work: "Families in Jeddah can explore home care in Arabic or English, review doctor profiles, and request a home visit.",
   },
   {
     slug: "the-ultrasound-source",
     name: "The Ultrasound Source",
     location: "South Carolina, United States",
     img: "/assets/tuss.png",
-    work: "Medical imaging equipment store: a searchable catalog of ultrasound systems and probes, specification pages, a B2B request-for-quote funnel and healthcare SEO.",
+    work: "Clinics can browse by brand or application, check a model’s specifications, and request a quote from the product page.",
   },
   {
     slug: "ultrasound-battery",
     name: "Ultrasound Battery",
     location: "Medical equipment parts",
     img: "/assets/ultrasound-battery-desktop.png",
-    work: "E-commerce website for replacement batteries for ultrasound machines, built to load fast and make finding the right part simple.",
+    work: "Buyers can check which ultrasound machines a replacement battery fits before placing an order.",
   },
 ];
 
@@ -113,17 +113,17 @@ const steps = [
   {
     step: "01",
     title: "Research & plan",
-    desc: "We learn your services, patients and the providers who rank in your area, then plan the pages and the booking flow.",
+    desc: "We map how patients find a service or buyers find a product, then plan the steps for each request.",
   },
   {
     step: "02",
     title: "Design",
-    desc: "Calm, clear designs in Figma for desktop and mobile, in every language you need. You approve before we build.",
+    desc: "You review desktop and mobile designs in Figma and approve the layouts before development begins.",
   },
   {
     step: "03",
     title: "Build & connect",
-    desc: "We build the site and connect booking or quote requests to your email, WhatsApp or existing system.",
+    desc: "We connect appointment or quote requests to a system your team approves for the project.",
   },
   {
     step: "04",
@@ -143,19 +143,19 @@ const faqs = [
   },
   {
     q: "Do you handle patient medical records?",
-    a: "No. Our websites take appointment and contact requests only. We do not store medical records, and we keep forms short so you collect only what you need to call the patient back.",
+    a: "No. We don’t manage medical records. For a website review, send a public URL and leave out patient information. We’ll discuss scheduling requirements separately.",
   },
   {
     q: "Who writes the medical content?",
-    a: "We write and structure the pages, and your doctors or medical staff review anything clinical before it goes live. Pages can show the reviewer's name and credentials, which also helps with Google.",
+    a: "We draft and organize the pages. Your clinical team reviews medical information before publication. We can display the reviewer’s name and credentials.",
   },
   {
     q: "Do you guarantee first place on Google?",
-    a: "No one can honestly guarantee a ranking, and health searches are especially competitive. We build the pages, speed and structure search engines reward, track your positions and enquiries, and report progress every month.",
+    a: "No. We track rankings and inquiries and report progress each month. For a clinic, we look at appointment requests. For a supplier, we look at quote requests.",
   },
   {
     q: "Do you work with medical equipment suppliers too?",
-    a: "Yes. We have built catalogs and quote-request funnels for ultrasound equipment suppliers selling to clinics and hospitals.",
+    a: "Yes. We built an ultrasound catalog for The Ultrasound Source and a replacement parts store for Ultrasound Battery.",
   },
 ];
 
@@ -225,21 +225,21 @@ export default function HealthcarePage() {
         image="/assets/salam-medical.png"
         imageAlt="Salam Medical website, designed and built by INJAAZH"
       >
-        We design, build and optimise websites for clinics, home healthcare providers and medical equipment suppliers in
-        the US, the Gulf and beyond: clear service pages, simple booking and the trust signals patients look for.
+        We build websites for clinics and home health agencies so patients can request visits online.
+        For The Ultrasound Source in South Carolina, we built a catalog where buyers can check specs and request quotes.
       </WebDevDetailHero>
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-6 lg:px-12">
         {/* Problems */}
         <section className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
-          <Eyebrow>Why healthcare websites lose patients</Eyebrow>
+          <Eyebrow>Common website problems</Eyebrow>
           <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <h2 className="max-w-2xl font-heading text-3xl leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl md:text-6xl">
-              Patients need help. <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Your site should make it easy.</span>
+              Can visitors find <span className="italic text-[#5220C6] dark:text-[#A78BFA]">what they need?</span>
             </h2>
             <p className="max-w-md border-l-2 border-[#6324FC]/40 pl-6 font-sans text-lg font-light leading-relaxed text-neutral-600 dark:text-white/70">
-              People choosing a clinic or a home care provider compare a few options, often for a family member. If your site is
-              confusing or hard to trust, they call someone else.
+              A daughter arranging home care wants to know if you serve her parent’s ZIP code.
+              A clinic buying a new ultrasound machine needs specs and pricing.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
@@ -256,7 +256,7 @@ export default function HealthcarePage() {
         <section className="border-b border-black/5 py-16 md:py-24 dark:border-white/10">
           <Eyebrow>What we build for healthcare</Eyebrow>
           <h2 className="mb-12 max-w-3xl font-heading text-3xl leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl md:text-6xl">
-            Built to turn searches into <span className="italic text-[#5220C6] dark:text-[#A78BFA]">appointments.</span>
+            Simpler appointment and <span className="italic text-[#5220C6] dark:text-[#A78BFA]">quote requests.</span>
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
@@ -346,10 +346,10 @@ export default function HealthcarePage() {
             </div>
             <ul className="grid gap-4">
               {[
-                "A private clinic, hospital or medical centre",
-                "A home healthcare, nursing or physiotherapy provider",
+                "A clinic, hospital, or medical center",
+                "A home health or physical therapy provider",
                 "A medical equipment or parts supplier selling online",
-                "Getting website visitors but too few appointment requests",
+                "Getting too few appointment or quote requests",
                 "Serving patients in Arabic and English",
                 "Relying on a slow template or page-builder website",
               ].map((item) => (
@@ -370,11 +370,11 @@ export default function HealthcarePage() {
         {/* CTA */}
         <section className="py-16 text-center md:py-24">
           <h2 className="mb-8 font-heading text-3xl leading-[0.95] tracking-tighter [overflow-wrap:anywhere] sm:text-5xl md:text-6xl">
-            Get more appointment requests <span className="italic text-[#5220C6] dark:text-[#A78BFA]">from your website.</span>
+            How easy is it to request <span className="italic text-[#5220C6] dark:text-[#A78BFA]">a visit or a quote?</span>
           </h2>
           <p className="mx-auto mb-12 max-w-2xl font-sans text-lg leading-relaxed text-neutral-600 dark:text-white/70">
-            Send us your website and the services you offer. We will review your speed, booking flow and search setup and tell
-            you what to fix first, free of charge.
+            In the “Website to review” field, paste a public URL. Leave out patient information.
+            We’ll check speed, SEO, and how to request a visit or quote.
           </p>
           <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
         </section>
