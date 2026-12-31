@@ -1,16 +1,14 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
+import { websiteUrl } from "@/lib/websiteUrl";
+import { useDialogFocus } from "./useDialogFocus";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Cpu, Globe, ShieldCheck, Zap, Activity, ChevronLeft } from "lucide-react";
 
 interface AuditResult {
-  isSimulated: boolean;
-  message?: string;
   performance: number;
   seo: number;
-  roiPotential: string;
-  gapsFound: number;
   metrics: { lcp: string; tbt: string; cls: string; speedIndex: string };
 }
 
@@ -28,43 +26,69 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
     goal: "Increase Organic Traffic"
   });
 
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    pending.current?.abort();
+    pending.current = null;
+  }, [isOpen]);
+
+  const startScan = () => {
+    const normalized = websiteUrl(url);
+    if (!normalized) {
+      setError("Please enter a valid website, such as example.com.");
+      return;
+    }
+    setError(null);
+    setProgress(0);
+    setResults(null);
+    setUrl(normalized);
+    setStep(2);
+  };
+
   const handleBack = () => {
+    if (pending.current) return;
+    setError(null);
     if (step === 3) setStep(1);
     if (step === 4) setStep(3);
   };
 
   const handleSubmit = async () => {
-    if (!results) return;
+    if (!results || pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setIsSubmitting(true);
     setError(null);
     try {
       // Send data to our API
       const response = await fetch("/api/analyze", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
           url,
           performance: results.performance,
           seo: results.seo,
-          roi: results.roiPotential,
-          gaps: results.gapsFound,
           metrics: results.metrics
         })
       });
 
       const data = await response.json();
-
-      if (response.ok) {
+      if (controller.signal.aborted) return;
+      if (response.ok && data.emailSent === true) {
         setStep(5);
       } else {
-        setError(data.error || "Neural transmission failed. Try again.");
+        setError(data.error || "We couldn’t send the email. Your results are still available here.");
       }
-    } catch (err) {
-      console.error("Submission failed", err);
-      setError("Network connection unstable. Please try again.");
+    } catch {
+      if (!controller.signal.aborted) {
+        setError("We couldn’t confirm delivery. Check your connection and try again.");
+      }
     } finally {
-      setIsSubmitting(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setIsSubmitting(false);
+      }
     }
   };
 
@@ -94,7 +118,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
       "Measuring Largest Contentful Paint...",
       "Checking Cumulative Layout Shift...",
       "Identifying Technical SEO Gaps...",
-      "Calculating Growth Potential...",
+      "Checking Speed Index...",
     ];
     let currentProgress = 0;
     let finishTimer: ReturnType<typeof setTimeout> | undefined;
@@ -112,17 +136,19 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
     const runAudit = async () => {
       try {
         const response = await fetch("/api/analyze?url=" + encodeURIComponent(url), { signal: controller.signal });
-        const data: AuditResult | { error: string } = await response.json();
+        const data: (AuditResult & { isSimulated?: boolean }) | { error: string } = await response.json();
         if (controller.signal.aborted) return;
+        if ("error" in data || !response.ok || data.isSimulated || !data.metrics ||
+            !Number.isFinite(data.performance) || !Number.isFinite(data.seo)) {
+          clearInterval(interval);
+          setError("error" in data ? data.error : "We couldn’t measure this site. Please try again.");
+          setStep(1);
+          return;
+        }
 
         const remainingTime = Math.max(0, 8000 - (Date.now() - startTime));
         finishTimer = setTimeout(() => {
           clearInterval(interval);
-          if ("error" in data) {
-            setError(data.error);
-            setStep(1);
-            return;
-          }
           setResults(data);
           setProgress(100);
           setError(null);
@@ -132,7 +158,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
         if (controller.signal.aborted) return;
         clearInterval(interval);
         console.error("Audit fetch failed:", error);
-        setError("Neural link blocked or failed. Please disable ad-blockers and try again.");
+        setError("We couldn’t measure this site. Please try again.");
         setStep(1);
       }
     };
@@ -145,64 +171,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
     };
   }, [isOpen, step, url]);
 
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-
-  // Manage initial focus and restore focus on close
-  useEffect(() => {
-    if (isOpen) {
-      const activeTrigger = (document.activeElement && document.activeElement !== document.body)
-        ? (document.activeElement as HTMLElement)
-        : null;
-      previousFocusRef.current = activeTrigger;
-      const closeBtn = closeButtonRef.current;
-      const timer = setTimeout(() => {
-        closeBtn?.focus();
-      }, 50);
-      return () => {
-        clearTimeout(timer);
-        if (activeTrigger && typeof activeTrigger.focus === "function") {
-          activeTrigger.focus();
-        }
-      };
-    }
-  }, [isOpen]);
-
-  // Handle Escape key modal dismiss and Tab focus trap
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-        return;
-      }
-      if (e.key === "Tab") {
-        if (!dialogRef.current) return;
-        const focusable = Array.from(
-          dialogRef.current.querySelectorAll<HTMLElement>(
-            'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-          )
-        ).filter(el => (el.getClientRects().length > 0 && getComputedStyle(el).visibility !== "hidden") || el === closeButtonRef.current);
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        if (e.shiftKey) {
-          if (document.activeElement === first || !dialogRef.current.contains(document.activeElement)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else {
-          if (document.activeElement === last || !dialogRef.current.contains(document.activeElement)) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  const { dialogRef, closeButtonRef } = useDialogFocus(isOpen);
 
   if (!isOpen) return null;
 
@@ -238,6 +207,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                 <button
                   type="button"
                   onClick={handleBack}
+                disabled={isSubmitting}
                   className="flex items-center gap-1 text-neutral-500 hover:text-[#6324FC] dark:text-white/40 dark:hover:text-[#6324FC] transition-colors group cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
@@ -293,7 +263,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   )}
 
                   <p className="font-sans text-neutral-600 dark:text-white/40 max-w-sm text-sm sm:text-base">
-                    Enter your website URL to trigger a deep neural scan of your performance, SEO, and ROI potential.
+                  Enter your website address to check mobile performance, loading speed, and SEO.
                   </p>
 
                   <div className="w-full relative">
@@ -304,13 +274,14 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       id="ai-audit-url-input"
                       type="text"
                       value={url}
-                      onChange={(e) => setUrl(e.target.value)}
+                      onChange={(e) => { setUrl(e.target.value); setError(null); }}
+                      onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) startScan(); }}
                       placeholder="https://yourwebsite.com"
                       className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-full py-4 sm:py-5 px-6 sm:px-8 font-heading text-sm text-neutral-900 dark:text-white focus:outline-none focus:border-[#6324FC] transition-all placeholder:text-neutral-400 dark:placeholder:text-white/20"
                     />
                     <button
-                      onClick={() => url.includes('.') && setStep(2)}
-                      disabled={!url.includes('.')}
+                      onClick={startScan}
+                      disabled={!url.trim()}
                       className="group absolute right-2 top-2 bottom-2 px-6 sm:px-8 bg-black dark:bg-[#6324FC] text-white rounded-full font-heading text-[14px] sm:text-sm tracking-widest overflow-hidden hover:scale-105 transition-all duration-300 disabled:opacity-40 disabled:hover:scale-100 cursor-pointer"
                     >
                       <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#4310C7] translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-500 ease-out" />
@@ -373,18 +344,13 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                 >
                   <div
                     role="status"
-                    className={`w-full rounded-2xl border px-4 py-3 text-left ${results.isSimulated
-                      ? "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100"
-                      : "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-100"}`}
+                    className="w-full rounded-2xl border px-4 py-3 text-left border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-100"
                   >
                     <p className="font-heading text-sm font-semibold">
-                      {results.isSimulated ? "Estimated results" : "Measured scan results"}
+                      Measured scan results
                     </p>
-                    {results.isSimulated && results.message && <p className="mt-1 text-sm leading-relaxed">{results.message}</p>}
                     <p className="mt-1 text-sm leading-relaxed">
-                      {results.isSimulated
-                        ? "The scores and metrics below are simulated estimates."
-                        : "Performance, SEO, and timing metrics come from Google PageSpeed Insights for this URL."}
+                      Performance, SEO, and timing metrics come from Google PageSpeed Insights for this URL.
                     </p>
                   </div>
 
@@ -418,15 +384,13 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <div className="text-lg sm:text-xl font-heading text-neutral-900 dark:text-white">{results.metrics.cls}</div>
                     </div>
                     <div className="bg-black/[0.02] dark:bg-white/5 p-4 rounded-2xl border border-black/10 dark:border-white/10 text-left">
-                      <div className="text-[10px] font-heading text-neutral-500 dark:text-white/40 capitalize mb-1">Estimated Growth Potential</div>
-                      <div className="text-lg sm:text-xl font-heading text-[#00E5FF] font-semibold">{results.roiPotential}x ROI</div>
+                      <div className="text-[10px] font-heading text-neutral-500 dark:text-white/40 capitalize mb-1">Speed Index</div>
+                      <div className="text-lg sm:text-xl font-heading text-[#00E5FF] font-semibold">{results.metrics.speedIndex || "Unavailable"}</div>
                     </div>
                   </div>
 
                   <p className="font-sans text-neutral-600 dark:text-white/50 text-sm max-w-sm">
-                    {results.isSimulated
-                      ? "Use a measured scan to confirm the site’s performance and SEO scores."
-                      : "These measurements reflect a single mobile scan. Growth potential is an estimate."}
+                    These results reflect one mobile scan. Scores can vary between visits.
                   </p>
 
                   <button
@@ -443,7 +407,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
                       <span className="relative z-10 flex items-center justify-center gap-3 sm:gap-4 font-heading text-sm sm:text-base tracking-[0.1em] text-neutral-900 dark:text-white uppercase text-center font-medium">
-                        REQUEST A DETAILED REPORT
+                        EMAIL MY RESULTS
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 text-[#6324FC]" />
                       </span>
                     </div>
@@ -460,9 +424,13 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   className="w-full flex flex-col items-center gap-6 sm:gap-8 text-left"
                 >
                   <div className="w-full">
-                    <h3 className="font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white mb-2 capitalize italic text-center">Where should we send the report?</h3>
+                    <h3 className="font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white mb-2 capitalize italic text-center">Where should we send the results?</h3>
                     <p className="font-heading text-[12px] text-[#6324FC] text-center mb-6 sm:mb-8 tracking-[0.25em] font-medium">URL: {url}</p>
-
+                    {error && (
+                      <div role="alert" aria-live="assertive" className="bg-red-500/10 border border-red-500/20 text-red-500 font-heading text-[14px] py-2 px-4 rounded-full">
+                        {error}
+                      </div>
+                    )}
                     <div className="space-y-4 sm:space-y-5">
                       <div className="flex flex-col gap-2">
                         <label htmlFor="ai-audit-name" className="font-heading text-[12px] text-neutral-600 dark:text-white/40 capitalize tracking-widest font-semibold cursor-pointer">Full Name</label>
@@ -471,7 +439,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                           type="text"
                           placeholder="John Doe"
                           value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          onChange={(e) => { setError(null); setFormData({ ...formData, name: e.target.value }); }}
                           className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-4 text-neutral-900 dark:text-white focus:border-[#6324FC] outline-none transition-all placeholder:text-neutral-400 dark:placeholder:text-white/20"
                         />
                       </div>
@@ -482,7 +450,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                           type="email"
                           placeholder="john@company.com"
                           value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          onChange={(e) => { setError(null); setFormData({ ...formData, email: e.target.value }); }}
                           className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-4 text-neutral-900 dark:text-white focus:border-[#6324FC] outline-none transition-all placeholder:text-neutral-400 dark:placeholder:text-white/20"
                         />
                       </div>
@@ -491,7 +459,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                         <select
                           id="ai-audit-goal"
                           value={formData.goal}
-                          onChange={(e) => setFormData({ ...formData, goal: e.target.value })}
+                          onChange={(e) => { setError(null); setFormData({ ...formData, goal: e.target.value }); }}
                           className="w-full bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10 rounded-xl p-3.5 sm:p-4 text-neutral-900 dark:text-white focus:border-[#6324FC] outline-none transition-all appearance-none [&>option]:bg-white [&>option]:text-black dark:[&>option]:bg-[#0a0a0d] dark:[&>option]:text-white"
                         >
                           <option value="Increase Organic Traffic">Increase Organic Traffic</option>
@@ -516,7 +484,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                       <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-sm sm:text-base tracking-[0.1em] text-neutral-900 dark:text-white uppercase text-center font-medium">
-                        {isSubmitting ? "TRANSMITTING LEAD..." : "SEND MY REPORT NOW"}
+                        {isSubmitting ? "SENDING..." : "SEND MY SUMMARY"}
                         {isSubmitting ? (
                           <div className="w-4 h-4 border-2 border-[#6324FC] border-t-transparent rounded-full animate-spin" />
                         ) : (
@@ -540,10 +508,10 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                     <ShieldCheck className="w-10 h-10 text-green-500" />
                   </div>
                   <h2 className="font-heading text-4xl sm:text-5xl text-neutral-900 dark:text-white capitalize tracking-tighter leading-none">
-                    Mission <br /><span className="text-[#6324FC] italic">Confirmed.</span>
+                    Summary <br /><span className="text-[#6324FC] italic">sent.</span>
                   </h2>
                   <p className="font-sans text-neutral-600 dark:text-white/40 max-w-sm text-sm sm:text-base">
-                    Our specialists are now compiling your 20-page PDF report for <strong>{url}</strong>. Expect a deep-dive analysis in your inbox within 2 hours.
+                    We sent your scan results to the email address you provided.
                   </p>
                   <div className="w-full h-[1px] bg-black/10 dark:bg-white/10 my-2" />
                   <button

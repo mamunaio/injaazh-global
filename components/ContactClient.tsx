@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { containsWebsite } from "@/lib/websiteUrl";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mail,
@@ -82,11 +83,13 @@ const faqItems = [
   },
 ];
 
-export default function ContactClient() {
+export default function ContactClient({ initialType }: { initialType: "project" | "audit" }) {
   const { openModal } = useProjectModal();
 
   // Form State
-  const [inquiryType, setInquiryType] = useState("project");
+  const [inquiryType, setInquiryType] = useState<string>(initialType);
+  const reviewing = inquiryType === "audit";
+  const sending = useRef(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
@@ -119,6 +122,7 @@ export default function ContactClient() {
   // Form submission handler
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending.current) return;
     setErrorMessage(null);
 
     if (!name.trim() || !email.trim() || !email.includes("@")) {
@@ -126,11 +130,17 @@ export default function ContactClient() {
       return;
     }
 
-    if (details.trim().length < 10) {
+    if (reviewing && !containsWebsite(details)) {
+      setErrorMessage("Please include your website link, such as example.com.");
+      return;
+    }
+
+    if (!reviewing && details.trim().length < 10) {
       setErrorMessage("Please tell us a little about your project (at least 10 characters).");
       return;
     }
 
+    sending.current = true;
     setIsSubmitting(true);
 
     try {
@@ -149,17 +159,18 @@ export default function ContactClient() {
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
-      if (!res.ok || data.received !== true) {
-        throw new Error(data.error || "We could not send your message. Please try again.");
+      if (!res.ok || data?.received !== true) {
+        setErrorMessage(data?.error || "We couldn’t save your message. Please try again.");
+        return;
       }
 
       setIsSuccess(true);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Something went wrong. Please reach us directly at hello@injaazh.com";
-      setErrorMessage(msg);
+    } catch {
+      setErrorMessage("We couldn’t confirm your message. Check your connection and try again.");
     } finally {
+      sending.current = false;
       setIsSubmitting(false);
     }
   };
@@ -234,7 +245,7 @@ export default function ContactClient() {
 
                   <div className="space-y-3 max-w-md">
                     <span className="font-heading text-[14px] tracking-[0.3em] uppercase text-[#6324FC] font-semibold">
-                      Message sent
+                      Message received
                     </span>
                     <h2 className="font-heading text-4xl sm:text-5xl tracking-tight capitalize">
                       Thanks, we got <br />
@@ -288,7 +299,11 @@ export default function ContactClient() {
                           <button
                             type="button"
                             key={type.id}
-                            onClick={() => setInquiryType(type.id)}
+                            aria-pressed={isSelected}
+                    onClick={() => {
+                      setInquiryType(type.id);
+                      setErrorMessage(null);
+                    }}
                             className={`flex flex-col items-center justify-center p-3.5 sm:p-4 rounded-2xl border text-center transition-all duration-300 cursor-pointer ${isSelected
                               ? "bg-[#6324FC]/10 border-[#6324FC] text-[#6324FC] dark:text-white shadow-[0_0_20px_rgba(99,36,252,0.15)]"
                               : "bg-black/[0.02] dark:bg-white/[0.02] border-black/10 dark:border-white/10 text-primary/70 hover:border-[#6324FC]/40 hover:text-primary"
@@ -448,7 +463,7 @@ export default function ContactClient() {
                     <div className="flex items-center justify-between">
                       <label htmlFor="contact-details" className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2 cursor-pointer">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                        05. Project details
+                        05. {reviewing ? "Website to review" : "Project details"}
                       </label>
                       <span className="text-xs text-primary/40 font-mono">
                         {details.length} chars
@@ -464,8 +479,10 @@ export default function ContactClient() {
                         setDetails(e.target.value);
                         if (errorMessage) setErrorMessage(null);
                       }}
-                      placeholder="What do you want to build or improve? Include your website (if you have one), goals and timeline."
-                      aria-invalid={!!errorMessage && details.trim().length < 10}
+                      placeholder={reviewing
+                    ? "Paste your website link. What should we check?"
+                    : "What do you want to build or improve? Include your website (if you have one), goals and timeline."}
+                      aria-invalid={!!errorMessage && (reviewing ? !containsWebsite(details) : details.trim().length < 10)}
                       aria-describedby={errorMessage ? "contact-form-error" : undefined}
                       className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] focus:ring-1 focus:ring-[#6324FC] transition-all resize-none leading-relaxed"
                     />
@@ -502,11 +519,12 @@ export default function ContactClient() {
                         <div className="w-[150%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#00E5FF,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
                       </div>
 
-                      <div className="relative w-full h-full px-8 py-4 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10">
+                      {/* Offset the longer label inside the original button footprint. */}
+                      <div className={`relative w-full h-full ${reviewing && !isSubmitting ? "px-[1.453125rem]" : "px-8"} py-4 rounded-full bg-white dark:bg-[#060608] transition-colors duration-500 flex items-center justify-center gap-3 z-10`}>
                         <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                         <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
-                          {isSubmitting ? "Sending..." : "Send message"}
+                          {isSubmitting ? "Sending..." : reviewing ? "Request review" : "Send message"}
                           {isSubmitting ? (
                             <div className="w-4 h-4 border-2 border-[#6324FC] border-t-transparent rounded-full animate-spin" />
                           ) : (

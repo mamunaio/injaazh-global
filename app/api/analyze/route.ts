@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { websiteUrl } from "@/lib/websiteUrl";
 import { Resend } from "resend";
 import { createRateLimiter, escapeHtml, getClientIp } from "@/lib/rateLimit";
 
@@ -20,20 +21,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const suppliedUrl = new URL(request.url).searchParams.get("url");
-  if (!suppliedUrl) {
-    return NextResponse.json({ error: "URL is required" }, { status: 400 });
-  }
-
-  let targetUrl: string;
-  try {
-    const target = new URL(suppliedUrl);
-    if (!["http:", "https:"].includes(target.protocol) || target.username || target.password) {
-      return NextResponse.json({ error: "Enter a public HTTP or HTTPS URL without credentials." }, { status: 400 });
-    }
-    targetUrl = target.href;
-  } catch {
-    return NextResponse.json({ error: "Enter a valid HTTP or HTTPS URL." }, { status: 400 });
+  const targetUrl = websiteUrl(new URL(request.url).searchParams.get("url") ?? "");
+  if (!targetUrl) {
+    return NextResponse.json({ error: "Please enter a valid website, such as example.com." }, { status: 400 });
   }
 
   const configuredKey = process.env.GOOGLE_PSI_API_KEY?.trim();
@@ -45,8 +35,10 @@ export async function GET(request: Request) {
   psiUrl.searchParams.set("strategy", "mobile");
   if (apiKey) psiUrl.searchParams.set("key", apiKey);
 
-  const fallback = (reason: string) =>
-    NextResponse.json({ ...generateFallbackData(targetUrl), message: reason });
+  const scanFailed = () => NextResponse.json(
+    { error: "We couldn’t measure this site. Please try again." },
+    { status: 503 },
+  );
 
   try {
     const response = await fetch(psiUrl, {
@@ -56,15 +48,7 @@ export async function GET(request: Request) {
 
     if (!response.ok) {
       console.warn("PageSpeed Insights returned HTTP", response.status);
-      if (response.status === 429) {
-        return fallback(apiKey
-          ? "Google PageSpeed Insights has reached its request quota. Try again later for live measurements."
-          : "Google PageSpeed Insights has reached its unauthenticated request quota. A configured API key with available quota is needed for live measurements.");
-      }
-      if ([401, 403].includes(response.status)) {
-        return fallback("Google PageSpeed Insights denied access. Live measurements require an enabled API and a valid API key.");
-      }
-      return fallback("Google PageSpeed Insights could not complete this scan. Try again later or check that the URL is publicly reachable.");
+      return scanFailed();
     }
 
     const data: PageSpeedResult = await response.json();
@@ -74,9 +58,10 @@ export async function GET(request: Request) {
     if (
       lighthouse?.runtimeError ||
       typeof performance !== "number" || !Number.isFinite(performance) ||
-      typeof seo !== "number" || !Number.isFinite(seo)
+      performance < 0 || performance > 1 ||
+      typeof seo !== "number" || !Number.isFinite(seo) || seo < 0 || seo > 1
     ) {
-      return fallback("Google PageSpeed Insights did not return complete measurements for this URL.");
+      return scanFailed();
     }
 
     const performanceScore = Math.round(performance * 100);
@@ -91,16 +76,10 @@ export async function GET(request: Request) {
     return NextResponse.json({
       performance: performanceScore,
       seo: seoScore,
-      roiPotential: (performanceScore < 50 ? 4.8 : performanceScore < 80 ? 3.2 : 1.5).toFixed(1),
-      gapsFound: Math.floor((100 - seoScore) / 5) + (performanceScore < 70 ? 5 : 2),
       metrics,
-      isSimulated: false,
     });
-  } catch (error) {
-    const timedOut = error instanceof Error && error.name === "TimeoutError";
-    return fallback(timedOut
-      ? "Google PageSpeed Insights did not respond in time. Try again for live measurements."
-      : "Google PageSpeed Insights is temporarily unavailable. Try again for live measurements.");
+  } catch {
+    return scanFailed();
   }
 }
 
@@ -115,7 +94,8 @@ function cleanText(value: unknown, maxLength: number): string {
 }
 
 function cleanScore(value: unknown): number | null {
-  const score = typeof value === "number" ? value : Number(value);
+  if (typeof value !== "number") return null;
+  const score = value;
   return Number.isFinite(score) && score >= 0 && score <= 100 ? Math.round(score) : null;
 }
 
@@ -136,48 +116,47 @@ export async function POST(request: Request) {
 
   const email = cleanText(input.email, 254).toLowerCase();
   if (!email || !emailPattern.test(email)) {
-    return NextResponse.json({ error: "Please enter a valid email address to receive the audit report." }, { status: 400 });
+    return NextResponse.json({ error: "Please enter a valid email address to receive the summary." }, { status: 400 });
   }
 
-  let url: string;
-  try {
-    const parsed = new URL(cleanText(input.url, 2048));
-    if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
-    url = parsed.href;
-  } catch {
-    return NextResponse.json({ error: "Enter a valid HTTP or HTTPS URL." }, { status: 400 });
+  const url = typeof input.url === "string" && websiteUrl(input.url);
+  if (!url) {
+    return NextResponse.json({ error: "Please enter a valid website." }, { status: 400 });
   }
 
   const performance = cleanScore(input.performance);
   const seo = cleanScore(input.seo);
-  if (performance === null || seo === null) {
-    return NextResponse.json({ error: "Run the audit before requesting the report." }, { status: 400 });
+  if (performance === null || seo === null || input.isSimulated === true) {
+    return NextResponse.json({ error: "Run the audit before requesting the summary." }, { status: 400 });
   }
 
   if (!auditEmailsPerRecipient(email)) {
     return NextResponse.json(
-      { error: "An audit report was already sent to this address recently. Please check your inbox." },
+      { error: "Too many requests for this address. Please try again in an hour." },
       { status: 429 },
     );
   }
 
   const name = cleanText(input.name, 100) || "there";
   const goal = cleanText(input.goal, 120) || "growing your website";
-  const roiValue = Number(input.roi);
-  const roi = Number.isFinite(roiValue) && roiValue >= 0 && roiValue <= 100 ? roiValue.toFixed(1) : "N/A";
   const rawMetrics = input.metrics && typeof input.metrics === "object" ? (input.metrics as Record<string, unknown>) : {};
-  const metric = (key: string) => escapeHtml(cleanText(rawMetrics[key], 40) || "N/A");
+  const metric = (key: string) => escapeHtml(cleanText(rawMetrics[key], 40) || "Unavailable");
+
+  const emailFailed = () => NextResponse.json({
+    success: false,
+    emailSent: false,
+    error: "We couldn’t send the email. Your results are still available here.",
+  }, { status: 503 });
 
   const resendApiKey = process.env.RESEND_API_KEY;
   if (!resendApiKey) {
     console.warn("[Audit API] RESEND_API_KEY is not configured. Audit email skipped.");
-    return NextResponse.json({ success: true, emailSent: false, message: "Audit completed. Email delivery is not configured." });
+    return emailFailed();
   }
 
-  let emailSent = false;
   try {
     const resend = new Resend(resendApiKey);
-    const { error: resendError } = await resend.emails.send({
+    const { data: receipt, error: resendError } = await resend.emails.send({
       from: process.env.AUDIT_FROM_EMAIL || "Injaazh Global <onboarding@resend.dev>",
       to: email,
       subject: `Your website performance audit: ${new URL(url).hostname}`,
@@ -206,7 +185,7 @@ export async function POST(request: Request) {
           </ul>
 
           <p style="background: #6324FC; color: white; padding: 15px; border-radius: 8px; text-align: center;">
-            <strong>ROI Potential: ${escapeHtml(roi)}x Growth</strong>
+            <strong>Speed Index: ${metric("speedIndex")}</strong>
           </p>
 
           <p>Based on your goal of <strong>"${escapeHtml(goal)}"</strong>, we recommend optimizing your Core Web Vitals to improve conversion rates.</p>
@@ -216,43 +195,13 @@ export async function POST(request: Request) {
       `,
     });
 
-    if (resendError) {
-      console.error("[Audit API] Email provider rejected the audit report.");
-    } else {
-      emailSent = true;
+    if (resendError || !receipt?.id) {
+      console.error("[Audit API] Email provider rejected the audit summary.");
+      return emailFailed();
     }
+    return NextResponse.json({ success: true, emailSent: true });
   } catch {
     console.warn("[Audit API] Email provider error; audit email skipped.");
+    return emailFailed();
   }
-
-  // The report is still shown in the UI even if the email could not be sent.
-  return NextResponse.json({
-    success: true,
-    emailSent,
-    message: emailSent ? "Audit report sent successfully!" : "Audit completed. The email report could not be sent.",
-  });
-}
-
-// Smart Fallback Generator
-function generateFallbackData(url: string) {
-  // Use URL length or string to generate semi-consistent "random" data
-  const seed = url.length;
-  const performance = 45 + (seed % 35); 
-  const seo = 60 + (seed % 30);
-  const gaps = Math.floor((100 - seo) / 4) + (performance < 60 ? 6 : 2);
-  const roi = (performance < 50 ? 5.2 : 3.4).toFixed(1);
-
-  return {
-    performance,
-    seo,
-    roiPotential: roi,
-    gapsFound: gaps,
-    metrics: {
-      lcp: "5.2s",
-      tbt: "480ms",
-      cls: "0.12",
-      speedIndex: "3.4s"
-    },
-    isSimulated: true
-  };
 }

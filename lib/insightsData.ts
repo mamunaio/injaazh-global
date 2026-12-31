@@ -297,7 +297,7 @@ const rawArticles: InsightArticle[] = [
       "**Honest pricing:** explain what affects the price so visitors do not leave to find out elsewhere.",
       "**Pages per service and city:** they help people find the right answer and are the base of local SEO.",
       "**Mobile first:** fast pages and a short, easy form on phones.",
-      "**Next step:** see how we build websites for movers on our [moving company page](/industries/moving-companies), or [ask for a free website review](/contact)."
+      "**Next step:** see how we build websites for movers on our [moving company page](/industries/moving-companies), or [ask for a free website review](/contact?type=review)."
     ]
   },
   {
@@ -369,7 +369,7 @@ const rawArticles: InsightArticle[] = [
       "**City pages with real local detail:** avoid near-identical doorway pages.",
       "**Same name, address and phone everywhere:** website, Google, social pages and directories.",
       "**`MovingCompany` structured data:** only for information that is true and visible on the page.",
-      "**Next step:** we build moving company websites with city pages and local SEO from day one. See our [moving company page](/industries/moving-companies) or [ask for a free review](/contact)."
+      "**Next step:** we build moving company websites with city pages and local SEO from day one. See our [moving company page](/industries/moving-companies) or [ask for a free review](/contact?type=review)."
     ]
   },
   {
@@ -441,7 +441,7 @@ const rawArticles: InsightArticle[] = [
       "**Choices over typing:** buttons, dropdowns and checkboxes are faster on phones and give cleaner data.",
       "**Ask less:** keep only what you need for a first quote; the rest can wait for the call.",
       "**Reassure at submit:** free, non-binding, reply time and privacy, then a clear confirmation.",
-      "**Next step:** read our [moving company website guide](/insights/moving-company-website-guide), see our [moving company page](/industries/moving-companies) or [ask for a free website review](/contact)."
+      "**Next step:** read our [moving company website guide](/insights/moving-company-website-guide), see our [moving company page](/industries/moving-companies) or [ask for a free website review](/contact?type=review)."
     ]
   },
   {

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
+import { useDialogFocus } from "./useDialogFocus";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Code, Paintbrush, Search, TrendingUp, PenTool, LayoutDashboard, CheckCircle2 } from "lucide-react";
@@ -60,12 +61,22 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
     }
   }
 
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => {
+    pending.current?.abort();
+    pending.current = null;
+  }, [isOpen]);
+
   const handleSubmit = async () => {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
     setIsSubmitting(true);
     setError(null);
     try {
       const response = await fetch("/api/pipeline", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: contact.name,
@@ -78,29 +89,45 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
       });
 
       const data = await response.json();
+      if (controller.signal.aborted) return;
 
       if (response.ok && data.received === true) {
         setStep(5);
       } else {
         setError(data.error || "Something went wrong. Please try again.");
       }
-    } catch (err) {
-      console.error("Project submission failed", err);
+    } catch {
+      if (controller.signal.aborted) return;
       setError("We could not send your request. Check your connection and try again, or email hello@injaazh.com.");
     } finally {
-      setIsSubmitting(false);
+      if (pending.current === controller) {
+        pending.current = null;
+        setIsSubmitting(false);
+      }
     }
+  };
+
+  // Keep automatic advance and a rapid manual Next on the same destination.
+  const budgetTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(budgetTimer.current), [isOpen, step]);
+
+  const selectBudget = (choice: string) => {
+    setBudget(choice);
+    clearTimeout(budgetTimer.current);
+    budgetTimer.current = setTimeout(() => {
+      setStep(current => current === 2 ? 3 : current);
+    }, 400);
   };
 
   const handleNext = () => {
     if (step === 4) {
       handleSubmit();
     } else {
-      setStep(prev => Math.min(prev + 1, 5));
+      setStep(step + 1);
     }
   };
 
-  const handlePrev = () => setStep(prev => Math.max(prev - 1, 1));
+  const handlePrev = () => setStep(Math.max(step - 1, 1));
 
   const toggleService = (service: string) => {
     setSelectedServices(prev =>
@@ -108,17 +135,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
     );
   };
 
-  // Handle Escape key modal dismiss
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  const { dialogRef, closeButtonRef } = useDialogFocus(isOpen);
 
   if (!isOpen) return null;
 
@@ -139,6 +156,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
         />
 
         <motion.div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Start a project"
@@ -153,12 +171,13 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
             <div className="flex items-center gap-3">
               <div className="w-8 h-[2px] bg-[#6324FC]" />
               <div className="font-heading text-[12px] tracking-[0.25em] uppercase font-semibold text-neutral-500 dark:text-white/40">
-                {step < 5 ? `Step ${step} of 4` : "Request sent"}
+                {step < 5 ? `Step ${step} of 4` : "Request received"}
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
+              ref={closeButtonRef}
               aria-label="Close project brief modal"
               className="w-8 h-8 rounded-full border border-black/10 dark:border-white/10 flex items-center justify-center text-neutral-500 hover:text-black dark:text-white/40 dark:hover:text-white hover:bg-black/5 dark:hover:bg-white/5 transition-all duration-300 cursor-pointer"
             >
@@ -250,7 +269,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
                     {budgetsList.map((b) => (
                       <button
                         key={b}
-                        onClick={() => { setBudget(b); setTimeout(handleNext, 400); }}
+                        onClick={() => selectBudget(b)}
                         className={`group flex items-center justify-between p-5 sm:p-6 rounded-2xl border transition-all duration-300 cursor-pointer ${budget === b
                           ? 'bg-[#6324FC]/10 border-[#6324FC] text-[#6324FC] dark:text-white shadow-[0_0_20px_rgba(99,36,252,0.15)]'
                           : 'bg-black/[0.02] dark:bg-white/[0.02] border-black/10 dark:border-white/10 text-neutral-700 dark:text-white/50 hover:border-[#6324FC]/40 hover:text-neutral-900 dark:hover:text-white'
@@ -399,6 +418,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
               {step > 1 ? (
                 <button
                   onClick={handlePrev}
+                  disabled={isSubmitting}
                   className="font-heading text-[14px] tracking-wider capitalize text-neutral-500 hover:text-neutral-900 dark:text-white/40 dark:hover:text-white transition-colors cursor-pointer"
                 >
                   ← Back
@@ -408,6 +428,7 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
               <button
                 onClick={handleNext}
                 disabled={
+                  isSubmitting ||
                   (step === 1 && selectedServices.length === 0) ||
                   (step === 2 && !budget) ||
                   (step === 3 && details.trim().length < 10) ||

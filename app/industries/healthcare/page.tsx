@@ -221,6 +221,7 @@ export default function HealthcarePage() {
         title="Websites & SEO for"
         accentTitle="Healthcare."
         action="GET A FREE WEBSITE REVIEW"
+        actionHref="/contact?type=review"
         image="/assets/salam-medical.png"
         imageAlt="Salam Medical website, designed and built by INJAAZH"
       >
@@ -375,7 +376,7 @@ export default function HealthcarePage() {
             Send us your website and the services you offer. We will review your speed, booking flow and search setup and tell
             you what to fix first, free of charge.
           </p>
-          <ServiceAuditCta href="/contact">Request a free website review</ServiceAuditCta>
+          <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
         </section>
       </div>
     </main>

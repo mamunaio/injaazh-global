@@ -230,6 +230,7 @@ export default function MovingCompaniesPage() {
         title="Websites & SEO for"
         accentTitle="Moving Companies."
         action="GET A FREE WEBSITE REVIEW"
+        actionHref="/contact?type=review"
         image="/assets/aka-moving.png"
         imageAlt="AKA Moving website, designed and built by INJAAZH"
       >
@@ -412,7 +413,7 @@ export default function MovingCompaniesPage() {
             Send us your website and the cities you serve. We will review your speed, quote form and local search setup and tell
             you what to fix first, free of charge.
           </p>
-          <ServiceAuditCta href="/contact">Request a free website review</ServiceAuditCta>
+          <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
         </section>
       </div>
     </main>

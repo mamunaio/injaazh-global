@@ -41,7 +41,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: {
+  searchParams: Promise<{ type?: string | string[] }>;
+}) {
+  const initialType = (await searchParams).type === "review" ? "audit" : "project";
   return (
     <>
       {/* JSON-LD Schema: ContactPage & Organization */}
@@ -102,7 +105,7 @@ export default function ContactPage() {
           }),
         }}
       />
-      <ContactClient />
+      <ContactClient key={initialType} initialType={initialType} />
     </>
   );
 }
