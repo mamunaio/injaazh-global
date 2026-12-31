@@ -289,7 +289,7 @@ export default function FeaturedWork() {
 
             <div className="max-w-xl border-l-2 border-[#6324FC]/40 pl-6 sm:pl-8 py-1">
               <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/70 text-base sm:text-lg leading-relaxed mb-4 transition-colors">
-            Browse client websites, an Injaazh product, and a design demo. Open a project to explore the screens or follow its link to see the site.
+            See a medical equipment catalog, a bilingual moving site, and a home care website. Explore our own product and a design demo, too.
               </p>
               <Link
                 href="/work"

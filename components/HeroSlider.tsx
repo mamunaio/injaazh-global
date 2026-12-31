@@ -60,7 +60,7 @@ export default function HeroSlider() {
         className="absolute top-[16%] left-[6%] w-[32vw] h-[16vh] md:top-[35%] md:left-[5%] md:w-[18vw] md:h-[25vh] rounded-3xl overflow-hidden shadow-2xl shadow-black/50 border border-primary/10 z-10 block"
       >
         <div className="absolute inset-0 bg-black/20 hover:bg-transparent transition-colors duration-500 z-10" />
-        <Image src="/assets/aka_moving_final.webp" alt="Project 1" fill sizes="(max-width: 768px) 100vw, (min-width: 768px) 18vw, 32vw" className="object-cover" priority />
+        <Image src="/assets/aka_moving_final.webp" alt="AKA Moving website" fill sizes="(max-width: 768px) 100vw, (min-width: 768px) 18vw, 32vw" className="object-cover" priority />
       </motion.div>
 
       {/* Floating Image 2 - Bottom Right */}
@@ -72,7 +72,7 @@ export default function HeroSlider() {
         className="absolute bottom-[17%] right-[3%] w-[32vw] h-[16vh] md:bottom-[6%] md:right-[5%] md:w-[22vw] md:h-[30vh] rounded-3xl overflow-hidden shadow-2xl shadow-black/50 border border-primary/10 z-10 block"
       >
         <div className="absolute inset-0 bg-black/20 hover:bg-transparent transition-colors duration-500 z-10" />
-        <Image src="/assets/nexus_esports.png" alt="Project 2" fill sizes="(max-width: 768px) 100vw, (min-width: 768px) 22vw, 32vw" className="object-cover" priority />
+        <Image src="/assets/nexus_esports.png" alt="Nexus Esports design demo" fill sizes="(max-width: 768px) 100vw, (min-width: 768px) 22vw, 32vw" className="object-cover" priority />
       </motion.div>
 
       {/* Floating Image 3 - Center Top */}
@@ -84,7 +84,7 @@ export default function HeroSlider() {
         className="absolute top-[12%] right-[20%] w-[15vw] h-[20vh] rounded-3xl overflow-hidden shadow-2xl shadow-black/50 border border-primary/10 z-0 hidden md:block"
       >
         <div className="absolute inset-0 bg-black/40 z-10" />
-        <Image src="/assets/themes-jet.png" alt="Project 3" fill sizes="(max-width: 768px) 100vw, 15vw" className="object-cover" priority />
+        <Image src="/assets/themes-jet.png" alt="Themes Jet template marketplace" fill sizes="(max-width: 768px) 100vw, 15vw" className="object-cover" priority />
       </motion.div>
 
       {/* Massive Central Typography */}
@@ -102,7 +102,7 @@ export default function HeroSlider() {
 
           <div className="relative font-heading text-neutral-900 dark:text-white tracking-[0.1em] sm:tracking-[0.2em] md:tracking-[0.4em] text-[12px] md:text-[11px] bg-white dark:bg-black backdrop-blur-xl px-4 md:px-8 py-3 rounded-full border border-black/10 dark:border-white/10 capitalize flex items-center justify-center gap-2 md:gap-4 text-center whitespace-nowrap overflow-hidden text-ellipsis shadow-sm dark:shadow-none">
             <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0" />
-            <span className="truncate">TOP-TIER WEB ENGINEERING & SEO AGENCY</span>
+            <span className="w-[23.55em] truncate sm:w-[27.25em] md:w-[34.66em]">WEB DESIGN, DEVELOPMENT & SEO</span>
           </div>
         </motion.div>
 
@@ -130,7 +130,7 @@ export default function HeroSlider() {
           transition={{ duration: 1, delay: 1.4 }}
           className="hero-description mt-6 md:mt-8 max-w-[700px] font-sans font-light text-sm md: text-primary/80 leading-relaxed px-2 md:px-0"
         >
-          We engineer high-performance Next.js websites, dominate search through Technical SEO, and build revenue infrastructure that scales globally — for the US, UK, and beyond.
+          We build websites and online stores for small and midsize businesses. We help people find you on Google and make it easy to request a quote, book a service, or buy online.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -138,9 +138,10 @@ export default function HeroSlider() {
           transition={{ duration: 1, delay: 1.6 }}
           className="hero-button-container mt-8 pointer-events-auto"
         >
+          {/* Keep the original pill width as the quote label changes. */}
           <button
             onClick={() => openModal()}
-            className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105"
+            className="group relative w-[12.629em] whitespace-nowrap p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 active:scale-95 hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] hover:scale-105"
           >
             {/* Centered square spinning infinitely to produce a perfect 360-degree rotating border */}
             <div className="absolute inset-0 flex items-center justify-center z-0 overflow-hidden rounded-full">
@@ -155,7 +156,7 @@ export default function HeroSlider() {
               <span className="w-2.5 h-2.5 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
               <span className="relative z-10 flex items-center gap-2 font-heading tracking-wider text-neutral-900 dark:text-white capitalize transition-colors duration-500 font-semibold">
-                {"LET'S TALK"}
+                {"GET A QUOTE"}
                 <ArrowRight className="w-5 h-5 -rotate-45 group-hover:rotate-0 transition-transform duration-500 text-[#6324FC] dark:group-hover:text-white" />
               </span>
             </div>

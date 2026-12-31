@@ -286,7 +286,7 @@ export default function TeamPreview() {
             {/* Editorial Authority Copy */}
             <div className="max-w-lg">
               <p className="font-sans font-light text-neutral-700 dark:text-white/75 text-sm sm:text-base leading-relaxed border-l-2 border-[#6324FC]/60 pl-5 sm:pl-6 py-0.5 mb-4">
-                A specialized collective of enterprise software architects, technical SEO scientists, and digital growth engineers — operating with surgical precision to outperform legacy agencies ten times our size.
+                Meet the people who plan your pages, design and build your website, and help customers find your business through search. Read their profiles to learn more about each person’s role on your project.
               </p>
               <div className="flex items-center gap-2 text-[14px] font-mono text-neutral-500 dark:text-white/40 pl-5 sm:pl-6">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#00E5FF]" />

@@ -17,7 +17,7 @@ const markets = [
     code: "US",
     flag: "🇺🇸",
     cities: "New York · San Francisco",
-    focus: "Enterprise & High-Growth SaaS",
+    focus: "Web Design & Local SEO",
     color: "#6324FC",
   },
   {
@@ -25,7 +25,7 @@ const markets = [
     code: "UK",
     flag: "🇬🇧",
     cities: "London · Manchester",
-    focus: "Fintech & B2B Platforms",
+    focus: "Service Business Websites",
     color: "#00E5FF",
   },
   {
@@ -33,7 +33,7 @@ const markets = [
     code: "CA",
     flag: "🇨🇦",
     cities: "Toronto · Vancouver",
-    focus: "Next.js Tech & Cloud",
+    focus: "Websites & Quote Requests",
     color: "#FF2D55",
   },
   {
@@ -41,7 +41,7 @@ const markets = [
     code: "AU",
     flag: "🇦🇺",
     cities: "Sydney · Melbourne",
-    focus: "Global Headless Commerce",
+    focus: "Online Stores & SEO",
     color: "#00FFA3",
   },
   {
@@ -49,7 +49,7 @@ const markets = [
     code: "AE",
     flag: "🇦🇪",
     cities: "Dubai · Abu Dhabi",
-    focus: "Luxury Portals & Enterprise",
+    focus: "Business Websites",
     color: "#F59E0B",
   },
 ];

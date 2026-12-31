@@ -24,14 +24,15 @@ gsap.registerPlugin(ScrollTrigger);
 export default function DigitalExperience() {
   const [activeTab, setActiveTab] = useState(0);
   const sectionRef = useRef<HTMLDivElement>(null);
-  const { openModal } = useProjectModal();
+  const { openModal, openAuditModal } = useProjectModal();
 
+  // Keep the existing desktop tab and action widths when labels change.
   const tabs = [
-    { name: "ENGINEERING", icon: Code },
-    { name: "VISIBILITY", icon: Search },
-    { name: "REVENUE", icon: TrendingUp },
-    { name: "NARRATIVE", icon: PenTool },
-    { name: "STRATEGY", icon: LayoutDashboard },
+    { name: "WEBSITES", icon: Code, service: "Web Dev", width: "md:w-[12.164rem]", actionWidth: "md:min-w-[6.97em]" },
+    { name: "SEO", icon: Search, service: null, width: "md:w-[10.486rem]", actionWidth: "md:min-w-[7.93em]" },
+    { name: "MARKETING", icon: TrendingUp, service: "Marketing", width: "md:w-[10.128rem]", actionWidth: "md:min-w-[8.145em]" },
+    { name: "CONTENT", icon: PenTool, service: "Content", width: "md:w-[10.948rem]", actionWidth: "md:min-w-[8.292em]" },
+    { name: "STRATEGY", icon: LayoutDashboard, service: "Strategy", width: "md:w-[10.473rem]", actionWidth: "md:min-w-[8.373em]" },
   ];
 
   // 3D Tilt Values
@@ -67,9 +68,9 @@ export default function DigitalExperience() {
     {
       badge: "ARCHITECTURE // 01",
       headlineSegments: [
-        { text: "HEADLESS", type: "solid" },
-        { text: "COMMERCE &", type: "purple" },
-        { text: "NEXTJS", type: "outline" },
+        { text: "WEBSITES", type: "solid" },
+        { text: "& ONLINE", type: "purple", basis: "5.65em" },
+        { text: "STORES", type: "outline" },
       ],
       desc: "We build websites, stores, and custom applications around the tasks your customers need to complete.",
       tags: [
@@ -79,14 +80,14 @@ export default function DigitalExperience() {
       ],
       steps: ["Plan the page structure", "Build responsive templates", "Test the path to purchase"],
 
-      cta: "INITIATE PROJECT",
+      cta: "GET A QUOTE",
     },
     {
       badge: "SEO DOMINANCE // 02",
       headlineSegments: [
-        { text: "TECHNICAL", type: "solid" },
-        { text: "SEARCH", type: "purple" },
-        { text: "ARCHITECTURE", type: "solid" },
+        { text: "LOCAL", type: "solid" },
+        { text: "& TECHNICAL", type: "purple" },
+        { text: "SEO", type: "solid" },
       ],
       desc: "We review how search engines discover your pages and where customers can find your services.",
       tags: [
@@ -101,9 +102,9 @@ export default function DigitalExperience() {
     {
       badge: "PERFORMANCE // 03",
       headlineSegments: [
-        { text: "ROI", type: "solid" },
-        { text: "FOCUSED", type: "purple" },
-        { text: "PERFORMANCE", type: "solid" },
+        { text: "ADS", type: "solid" },
+        { text: "& LANDING", type: "purple" },
+        { text: "PAGES", type: "solid" },
       ],
       desc: "We connect campaigns with landing pages and define how to measure inquiries and sales.",
       tags: [
@@ -113,14 +114,14 @@ export default function DigitalExperience() {
       ],
       steps: ["Define the audience", "Match ads to landing pages", "Review lead quality"],
 
-      cta: "LAUNCH CAMPAIGN",
+      cta: "GET A QUOTE",
     },
     {
       badge: "CREATIVE // 04",
       headlineSegments: [
-        { text: "EDITORIAL", type: "solid" },
-        { text: "CONTENT", type: "purple" },
-        { text: "ENGINES", type: "solid" },
+        { text: "WEBSITE", type: "solid" },
+        { text: "COPY &", type: "purple" },
+        { text: "BLOGS", type: "solid" },
       ],
       desc: "We turn product details and customer questions into useful pages, articles, and guides.",
       tags: [
@@ -130,20 +131,19 @@ export default function DigitalExperience() {
       ],
       steps: ["Plan topics around buyer questions", "Write and edit page content", "Review links and next steps"],
 
-      cta: "GET CONTENT BRIEF",
+      cta: "GET A QUOTE",
     },
     {
       badge: "STRATEGIC // 05",
       headlineSegments: [
-        { text: "ELITE", type: "solid" },
-        { text: "PRODUCT", type: "purple" },
-        { text: "STRATEGY", type: "solid" },
+        { text: "WEBSITE", type: "solid" },
+        { text: "STRATEGY", type: "purple", basis: "4.85em" },
       ],
       desc: "We work with your team to prioritize the changes that support your business goals.",
       tags: ["POSITIONING", "UX AUDIT", "SCALE"],
       steps: ["Clarify business goals", "Review the customer journey", "Agree on a practical roadmap"],
 
-      cta: "CONSULT STRATEGY",
+      cta: "GET A QUOTE",
     },
   ];
 
@@ -174,7 +174,7 @@ export default function DigitalExperience() {
                   key={idx}
                   onClick={() => setActiveTab(idx)}
                   onMouseEnter={() => setActiveTab(idx)}
-                  className={`relative py-3 md:py-4 rounded-full font-heading text-[14px] sm:text-sm md: tracking-widest transition-all duration-500 flex items-center justify-center ${activeTab === idx
+                  className={`relative ${tab.width} py-3 md:py-4 rounded-full font-heading text-[14px] sm:text-sm md: tracking-widest transition-all duration-500 flex items-center justify-center ${activeTab === idx
                     ? "px-4 sm:px-5 md:px-8 !text-white flex-grow md:flex-grow-0"
                     : "px-3 sm:px-4 md:px-8 text-neutral-600 dark:text-white/40 hover:text-neutral-900 dark:hover:text-white/70 flex-shrink-0"
                     }`}
@@ -191,7 +191,7 @@ export default function DigitalExperience() {
                     />
                   )}
                   <span
-                    className={`relative z-10 flex items-center justify-center ${activeTab === idx ? "!text-white" : ""}`}
+                    className={`relative z-10 flex items-center justify-center md:shrink-0 ${activeTab === idx ? "!text-white" : ""}`}
                     style={activeTab === idx ? { color: "#ffffff" } : undefined}
                   >
                     <tab.icon
@@ -241,6 +241,7 @@ export default function DigitalExperience() {
                         <span
                           key={idx}
                           className="inline-block italic text-[#6324FC]"
+                          style={"basis" in seg ? { flexBasis: seg.basis } : undefined}
                         >
                           {seg.text}
                         </span>
@@ -280,7 +281,11 @@ export default function DigitalExperience() {
                 </div>
 
                 <motion.button
-                  onClick={() => openModal()}
+                  onClick={() => {
+                    const { service } = tabs[activeTab];
+                    if (service === null) openAuditModal();
+                    else openModal(service);
+                  }}
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   className="group relative p-[1.5px] rounded-full overflow-hidden flex items-center justify-center cursor-pointer transition-all duration-300 w-full md:w-auto hover:shadow-[0_0_30px_rgba(99,36,252,0.3)] isolate"
@@ -297,7 +302,7 @@ export default function DigitalExperience() {
                     {/* Bouncing/pulsating dot */}
                     <span className="w-2 h-2 rounded-full bg-[#6324FC] shadow-[0_0_10px_rgba(99,36,252,0.8)] animate-pulse shrink-0 relative z-10" />
 
-                    <span className="relative z-10 flex items-center justify-center gap-4 font-heading text-lg tracking-tighter text-primary capitalize text-center">
+                    <span className={`relative z-10 flex items-center justify-center gap-4 font-heading text-lg tracking-tighter text-primary capitalize text-center ${tabs[activeTab].actionWidth}`}>
                       {content[activeTab].cta}
                     </span>
                   </div>

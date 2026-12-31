@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  title: "Web Design & SEO for Small and Midsize Businesses | Injaazh",
+  description: "Injaazh designs websites and online stores for small and midsize businesses. Explore our work in web design, development, and SEO, and request a quote.",
   alternates: {
     canonical: "https://injaazh.com",
   },

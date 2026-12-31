@@ -18,7 +18,7 @@ const steps = [
   {
     id: "01",
     phase: "PHASE 01 // 1-2 WEEKS",
-    title: "DISCOVERY & FORENSIC AUDIT",
+    title: "GOALS & PLANNING",
     subtitle: "Data-Driven Gap Analysis & Technical Architecture",
     icon: Hexagon,
     desc: "Every Injaazh engagement begins with a forensic technical SEO audit, full Core Web Vitals profiling, and competitor keyword gap analysis. We uncover structural bottlenecks and engineer a surgical roadmap tailored for global search dominance.",
@@ -34,7 +34,7 @@ const steps = [
   {
     id: "02",
     phase: "PHASE 02 // 2-3 WEEKS",
-    title: "ENTERPRISE SYSTEM DESIGN",
+    title: "WEBSITE DESIGN",
     subtitle: "Awwwards Aesthetics Mapped to Conversion Psychology",
     icon: Layers,
     desc: "We bridge high-end visual elegance with cognitive conversion psychology. We engineer headless design systems, bespoke component libraries, and dynamic micro-interactions engineered to engage enterprise decision-makers.",
@@ -50,7 +50,7 @@ const steps = [
   {
     id: "03",
     phase: "PHASE 03 // 4-8 WEEKS",
-    title: "NEXT.JS CORE ENGINEERING",
+    title: "BUILD & TEST",
     subtitle: "Edge Runtime Infrastructure & Sub-Second Latency",
     icon: Cpu,
     desc: "We build the agreed features, check the main customer journeys, and test speed and accessibility before launch.",
@@ -200,17 +200,17 @@ export default function OurProcess() {
                 aria-hidden="true"
                 className="font-heading text-4xl sm:text-5xl lg:text-6xl leading-[0.9] tracking-tighter text-neutral-900 dark:text-white"
               >
-                The Architecture <br />
+                How We Build <br />
                 <span className="inline-block italic text-[#6324FC] mr-3">
-                  Of
+                  Your
                 </span>
                 <span className="inline-block stroke-text opacity-90">
-                  Dominance.
+                  Website.
                 </span>
               </div>
 
               <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-base sm:text-lg border-l-2 border-[#6324FC]/40 pl-6 leading-relaxed">
-                We don&apos;t just build websites. We engineer high-performance digital ecosystems — designed to capture market share, outrank competitors in Google search, and dominate every channel your enterprise clients use to find you.
+                We start with what your customers need to do on your website. Then we plan the pages, design your website, and test key steps like finding the right service, requesting an estimate, booking an appointment, or completing a purchase.
               </p>
 
               <motion.button
@@ -223,8 +223,8 @@ export default function OurProcess() {
                   <div className="w-[160%] aspect-square bg-[conic-gradient(from_0deg,#6324FC,#8B5CF6,#6324FC)] animate-[spin_6s_linear_infinite] rounded-full" />
                 </div>
                 <div className="relative w-full h-full px-7 py-3.5 rounded-full bg-white dark:bg-[#060608] flex items-center justify-center gap-3 z-10">
-                  <span className="font-heading text-[14px] tracking-widest text-neutral-900 dark:text-white uppercase font-bold">
-                    INITIATE YOUR BLUEPRINT
+                  <span className="w-[14.4em] max-[340px]:min-h-[2lh] font-heading text-[14px] tracking-widest text-neutral-900 dark:text-white uppercase font-bold">
+                    DISCUSS YOUR PROJECT
                   </span>
                   <ArrowRight className="w-3.5 h-3.5 text-[#8B5CF6] group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -264,7 +264,7 @@ export default function OurProcess() {
                         </span>
                         <div>
                           <span
-                            className={`font-heading text-sm font-bold block leading-tight transition-colors ${
+                            className={`font-heading text-sm font-bold block leading-tight transition-colors ${idx < 2 ? "max-[345px]:min-h-[2lh]" : ""} ${
                               isActive
                                 ? "text-neutral-900 dark:text-white"
                                 : "text-neutral-600 dark:text-white/60 group-hover:text-neutral-900 dark:group-hover:text-white"
@@ -356,7 +356,7 @@ export default function OurProcess() {
 
                     {/* Title & Subtitle */}
                     <div>
-                      <h3 className="font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white font-bold tracking-tight mb-1.5 leading-tight">
+                      <h3 className={`font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white font-bold tracking-tight mb-1.5 leading-tight ${step.id === "01" ? "max-[445px]:min-h-[2lh]" : step.id !== "04" ? "max-[410px]:min-h-[2lh]" : ""}`}>
                         {step.title}
                       </h3>
                       <div className="font-mono text-xs sm:text-[13px] text-neutral-500 dark:text-white/60 tracking-wide">

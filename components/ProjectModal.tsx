@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Code, Paintbrush, Search, TrendingUp, PenTool, LayoutDashboard, CheckCircle2 } from "lucide-react";
 
@@ -25,6 +26,7 @@ const budgetsList = [
 ];
 
 export default function ProjectModal({ isOpen, onClose, defaultService }: { isOpen: boolean, onClose: () => void, defaultService: string }) {
+  const onHomepage = usePathname() === "/";
   const [step, setStep] = useState(1);
   const auditService = seoAuditServices.find((service) => service === defaultService);
   const availableServices = auditService ? [{ id: auditService, icon: Search }, ...servicesList] : servicesList;
@@ -52,7 +54,9 @@ export default function ProjectModal({ isOpen, onClose, defaultService }: { isOp
       const retained = selectedServices.filter((service) =>
         !seoAuditServices.some((audit) => audit === service && audit !== defaultService)
       );
-      setSelectedServices(defaultService && !retained.includes(defaultService) ? [defaultService] : retained);
+      // A second homepage quote button should add to the visitor's draft.
+      const initial = onHomepage ? retained : [];
+      setSelectedServices(defaultService && !retained.includes(defaultService) ? [...initial, defaultService] : retained);
     }
   }
 
