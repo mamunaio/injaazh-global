@@ -46,3 +46,8 @@ update.tar.gz
 
 # Local inquiry database
 /.pipeline/
+
+# Keep private Injaazh OS screenshots on the workstation.
+injaazh-os-featured.png
+injaazh-os-full.png
+injaazh-os-mobile.png
