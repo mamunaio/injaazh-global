@@ -1,5 +1,6 @@
 "use client";
 
+import { getProject } from "@/lib/projectsData";
 import type { LucideIcon } from "lucide-react";
 import { ArrowUpRight, Check } from "lucide-react";
 import Image from "next/image";
@@ -231,7 +232,10 @@ export default function PillarPage({ content: c }: { content: PillarContent }) {
                   </div>
                   <div className="flex flex-1 flex-col p-6">
                     <div className="mb-2 flex items-center justify-between gap-4">
-                      <h3 className="font-heading text-xl">{w.name}</h3>
+                      <div>
+                        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#5220C6] dark:text-[#A78BFA]">{getProject(w.slug)?.kind}</p>
+                        <h3 className="font-heading text-xl">{w.name}</h3>
+                      </div>
                       <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-[#6324FC] dark:text-[#A78BFA]" />
                     </div>
                     <p className="font-sans text-base leading-relaxed text-neutral-600 dark:text-white/65">{w.desc}</p>

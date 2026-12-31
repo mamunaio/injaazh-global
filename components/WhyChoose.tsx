@@ -6,15 +6,11 @@ import {
   Globe,
   Clock,
   BarChart2,
-  ShieldCheck,
+
   Cpu,
-  ArrowUpRight,
-  Star,
-  Award,
-  CheckCircle2,
-  Lock,
+
 } from "lucide-react";
-import React from "react";
+import Link from "next/link";
 import { useProjectModal } from "./ProjectModalContext";
 import { useCardSpotlight } from "./ui/CardSpotlight";
 
@@ -22,32 +18,32 @@ const reasons = [
   {
     id: "01",
     icon: Zap,
-    title: "One Digital Agency. Everything.",
-    body: "Enterprise web development, Technical SEO, B2B marketing, and content — all under one roof, one data-driven strategy. No fragmented vendors, no misaligned teams.",
+    title: "One team for your website",
+    body: "Plan design, development, content, and search together so each page gives your visitors a clear next step.",
     size: "large",
     color: "#6324FC",
   },
   {
     id: "02",
     icon: Globe,
-    title: "Global Search Dominance",
-    body: "We understand US, UK, Canada, and Australian search intent and consumer psychology. We build international SEO strategies that convert global traffic into enterprise clients — not just rankings.",
+    title: "Local search",
+    body: "We organize service and location pages around the questions customers ask in your market.",
     size: "small",
     color: "#00E5FF",
   },
   {
     id: "03",
     icon: Clock,
-    title: "24-Hour Response. Always.",
-    body: "Every Injaazh client gets a dedicated project manager and a guaranteed 24-hour response — regardless of timezone, day, or deadline pressure. Your urgency is our urgency.",
+    title: "Project communication",
+    body: "Agree on a point of contact, a time zone, and an update schedule that works for your team.",
     size: "small",
     color: "#FF2D55",
   },
   {
     id: "04",
     icon: BarChart2,
-    title: "Data-Driven Performance",
-    body: "We agree on clear KPIs before every engagement. Every campaign, build, and SEO strategy is tracked, reported, and optimized against the numbers that matter — revenue, not vanity metrics.",
+    title: "Goals you can measure",
+    body: "Choose the actions that matter to your business, from a quote request to a completed booking. Use those actions to guide the next round of improvements.",
     size: "large",
     color: "#00FFA3",
   },
@@ -133,114 +129,8 @@ function FeatureCard({
       </div>
 
       {/* Productive Accents */}
-      <div className="relative z-10 mt-8 pt-8 border-t border-black/5 dark:border-white/[0.05] flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ backgroundColor: item.color }}
-          />
-          <span className="font-heading text-[12px] tracking-widest text-neutral-500 dark:text-white/20 capitalize ">
-            OPERATIONAL STATUS: OPTIMAL
-          </span>
-        </div>
-        <ArrowUpRight className="w-5 h-5 text-neutral-400 dark:text-white/10 group-hover:text-neutral-900 dark:group-hover:text-white transition-all group-hover:translate-x-1 group-hover:-translate-y-1" />
-      </div>
+
     </motion.div>
-  );
-}
-
-function InstitutionalTrustSeal() {
-  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets } =
-    useCardSpotlight("#6324FC");
-
-  return (
-    <div
-      onMouseMove={handlers.onMouseMove}
-      onMouseEnter={handlers.onMouseEnter}
-      onMouseLeave={handlers.onMouseLeave}
-      className="relative group/seal rounded-3xl bg-gradient-to-b from-[#6324FC]/15 via-black/[0.04] to-black/[0.02] dark:from-white/[0.08] dark:via-white/[0.02] dark:to-transparent p-[1px] overflow-hidden shadow-[0_10px_35px_-5px_rgba(0,0,0,0.06),0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-2xl transition-all duration-500"
-      style={hoverStyle}
-    >
-      <SpotlightOverlay />
-      <CornerBrackets />
-
-      {/* Dynamic Ambient Background Glow */}
-      <div className="absolute -top-12 -right-12 w-36 h-36 bg-[#6324FC]/20 rounded-full blur-3xl pointer-events-none group-hover/seal:bg-[#00E5FF]/25 transition-all duration-700" />
-      <div className="absolute -bottom-12 -left-12 w-36 h-36 bg-[#00FFA3]/15 rounded-full blur-3xl pointer-events-none" />
-
-      {/* Shimmer Light Sweep on Hover */}
-      <div className="absolute inset-0 -translate-x-full group-hover/seal:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent pointer-events-none" />
-
-      <div className="relative z-10 bg-white dark:bg-[#0A0A0E]/95 backdrop-blur-2xl rounded-[23px] p-5 sm:p-6">
-        {/* Top Seal Bar */}
-        <div className="flex items-center justify-between gap-4 mb-4 pb-4 border-b border-[#E8E8EE] dark:border-white/[0.08]">
-          <div className="flex items-center gap-3.5">
-            {/* Rotating Metallic Crest Icon */}
-            <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-[#6324FC]/25 to-white/[0.05] border border-[#E2E2E8] dark:border-white/10 flex items-center justify-center shrink-0 shadow-inner group-hover/seal:border-[#6324FC]/60 transition-colors">
-              <div className="absolute inset-1 rounded-xl border border-dashed border-[#6324FC]/40 animate-[spin_25s_linear_infinite]" />
-              <ShieldCheck className="w-6 h-6 text-[#6324FC] dark:text-[#00E5FF] group-hover/seal:text-[#6324FC] dark:group-hover/seal:text-white transition-colors dark:drop-shadow-[0_0_10px_rgba(0,229,255,0.6)]" />
-              <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500 border-2 border-white dark:border-[#0A0A0E]" />
-              </span>
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-heading text-sm sm:text-base text-neutral-900 dark:text-white font-bold tracking-wide">
-                  Institutional Trust Seal
-                </span>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 font-mono text-[12px] font-bold uppercase tracking-wider">
-                  VERIFIED
-                </span>
-              </div>
-              <span className="font-mono text-[12px] text-neutral-500 dark:text-white/45 uppercase tracking-widest block mt-0.5">
-                SPEC // SLA-99.9-GLOBAL-AUDIT
-              </span>
-            </div>
-          </div>
-
-          {/* Micro Security Chip */}
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F8F8FA] dark:bg-white/[0.03] border border-[#E8E8EE] dark:border-white/[0.06] text-[12px] font-mono text-neutral-500 dark:text-white/50">
-            <Lock className="w-3 h-3 text-[#6324FC]" />
-            SOC2 / ISO COMPLIANT
-          </div>
-        </div>
-
-        {/* Proof Telemetry Grid */}
-        <div className="grid grid-cols-3 gap-2.5 sm:gap-3 pt-1 text-left">
-          <div className="p-2.5 rounded-xl bg-[#F8F8FA] dark:bg-white/[0.02] border border-[#E8E8EE] dark:border-white/[0.05]">
-            <div className="flex items-center gap-1 text-amber-400 mb-1">
-              <Star className="w-3.5 h-3.5 fill-amber-400" />
-              <span className="font-heading text-[14px] font-bold text-neutral-900 dark:text-white">4.9 / 5.0</span>
-            </div>
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/50 block leading-tight">
-              Clutch & Google Verified
-            </span>
-          </div>
-
-          <div className="p-2.5 rounded-xl bg-[#F8F8FA] dark:bg-white/[0.02] border border-[#E8E8EE] dark:border-white/[0.05]">
-            <div className="flex items-center gap-1 text-emerald-500 dark:text-emerald-400 mb-1">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span className="font-heading text-[14px] font-bold text-neutral-900 dark:text-white">99.98%</span>
-            </div>
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/50 block leading-tight">
-              Guaranteed SLA Uptime
-            </span>
-          </div>
-
-          <div className="p-2.5 rounded-xl bg-[#F8F8FA] dark:bg-white/[0.02] border border-[#E8E8EE] dark:border-white/[0.05]">
-            <div className="flex items-center gap-1 text-[#0891B2] dark:text-[#00E5FF] mb-1">
-              <Award className="w-3.5 h-3.5" />
-              <span className="font-heading text-[14px] font-bold text-neutral-900 dark:text-white">24H Res</span>
-            </div>
-            <span className="font-mono text-[12px] text-neutral-500 dark:text-white/50 block leading-tight">
-              Direct PM Guarantee
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
   );
 }
 
@@ -270,7 +160,7 @@ function AIAuditBanner({ onOpenModal }: { onOpenModal: () => void }) {
               <Cpu className="w-5 h-5 text-neutral-800 dark:text-white animate-spin-slow" />
             </div>
             <span className="font-heading text-[14px] text-[#6324FC] tracking-[0.4em] capitalize ">
-              NEURAL ENGINE V2.0
+              WEBSITE REVIEW
             </span>
           </div>
           <h2 className="font-heading text-3xl md:text-5xl text-neutral-900 dark:text-white leading-none tracking-tighter mb-6 capitalize ">
@@ -278,9 +168,8 @@ function AIAuditBanner({ onOpenModal }: { onOpenModal: () => void }) {
             <span className="italic text-[#6324FC] dark:text-[#00E5FF]">Free Audit</span>
           </h2>
           <p className="font-sans font-light text-neutral-600 dark:text-white/80 text-xl max-w-xl leading-relaxed">
-            We analyze your technical architecture, SEO gaps, and revenue
-            potential — then deliver a custom growth report within 24
-            hours. No automation. Real experts. Real insights.
+              Start with an automated check of your site. Share your goals to discuss the findings and possible next steps with our team.
+
           </p>
         </div>
 
@@ -345,14 +234,14 @@ export default function WhyChoose() {
             />
             <span className="font-mono text-[14px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              ENGINEERED GROWTH // VALUE PROPOSITION
+            HOW WE WORK
             </span>
           </div>
 
           <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-12">
             <div>
               <h2 className="sr-only">
-                Why Choose Our Elite Web Design & SEO Services: The Injaazh Advantage
+            Working with Injaazh
               </h2>
               <div
                 aria-hidden="true"
@@ -367,28 +256,15 @@ export default function WhyChoose() {
               </div>
 
               <p className="font-sans font-light text-neutral-700 dark:text-white/75 text-sm sm:text-base leading-relaxed mt-6 max-w-xl border-l-2 border-[#6324FC]/60 pl-5 sm:pl-6 py-0.5">
-                Backed by proven global expertise, we engineer complete digital ecosystems that dominate search engines, convert high-ticket B2B traffic, and generate scalable enterprise revenue — measured transparently against predefined KPIs.
+              See how our team approaches real client websites, from a medical equipment catalog to a bilingual moving service.
               </p>
 
-              {/* Enterprise Architectural Pillar Badges */}
-              <div className="flex flex-wrap items-center gap-2.5 mt-6 pt-5 border-t border-black/10 dark:border-white/[0.06]">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                  NEXT.JS 15 ARCHITECTURE
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
-                  GLOBAL SERP RANKING
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                  CONTRACTED KPIS
-                </div>
-              </div>
             </div>
 
             <div className="max-w-xl">
-              <InstitutionalTrustSeal />
+            <Link href="/work?category=clients" className="inline-flex items-center gap-2 rounded-full bg-[#6324FC] px-6 py-4 font-semibold text-white hover:underline">
+              Explore client websites ↗
+            </Link>
             </div>
           </div>
         </div>

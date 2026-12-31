@@ -192,7 +192,7 @@ export default function BrandIdentityPage() {
             </div>
 
             <CardSpotlight elevation="subtle" className="min-w-0 rounded-3xl border border-black/10 bg-white p-5 text-neutral-900 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#0D0D14]/90 dark:text-white space-y-5">
-              <h3 className="font-heading text-2xl">Related work: Nexus Esports</h3>
+              <h3 className="font-heading text-2xl">Nexus Esports design demo</h3>
               <p className="text-base leading-relaxed text-neutral-600 dark:text-white/70">
                 Explore the visual direction of our esports website, including its dark palette, typography, and interface.
               </p>

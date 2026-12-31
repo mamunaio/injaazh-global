@@ -7,10 +7,7 @@ import {
   useTransform,
 } from "framer-motion";
 import {
-  type LucideIcon,
-  TrendingUp,
-  Zap,
-  Target,
+
   ArrowRight,
   Lock,
   ExternalLink,
@@ -18,198 +15,28 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useState, useEffect } from "react";
+import { getProject, projectLinkLabel } from "@/lib/projectsData";
 
-interface CaseMetric {
-  label: string;
-  val: number;
-  suffix: string;
-  prefix?: string;
-  icon: LucideIcon;
-}
+const cases = [
+  { slug: "the-ultrasound-source", location: "United States", image: "/assets/tuss.png" },
+  { slug: "aka-moving", location: "Canada", image: "/assets/aka_moving_final.webp" },
+  { slug: "deliver-my-motor", location: "United Kingdom" },
+  { slug: "salam-medical", location: "Saudi Arabia" },
+  { slug: "themesjet", location: "Marketplace", image: "/assets/themes_jet_final.webp" },
+  { slug: "nexus-esports", location: "Gaming" },
+].flatMap(({ slug, location, image }) => {
+  const project = getProject(slug);
+  if (!project?.link) return [];
+  return [{
+    ...project,
+    location,
+    image: image ?? project.img,
+    liveUrl: project.link,
+    displayUrl: new URL(project.link).hostname.replace(/^www\./, ""),
+  }];
+});
 
-interface CaseItem {
-  id: string;
-  slug: string;
-  category: string;
-  title: string;
-  location: string;
-  liveUrl: string;
-  displayUrl: string;
-  status: string;
-  metrics: CaseMetric[];
-  body: string;
-  tags: string[];
-  image: string;
-  color: string;
-  accentGlow: string;
-}
-
-const cases: CaseItem[] = [
-  {
-    id: "01",
-    slug: "themesjet",
-    category: "WEB DEV · MARKETPLACE",
-    title: "ThemesJet — Build Faster. Choose Better.",
-    location: "🌐 GLOBAL",
-    liveUrl: "https://themesjet.com",
-    displayUrl: "themesjet.com",
-    status: "LIVE PRODUCTION",
-    metrics: [
-      { label: "PREMIUM ASSETS", val: 500, suffix: "+", prefix: "", icon: Zap },
-      { label: "DEVELOPERS", val: 10, suffix: "k+", icon: TrendingUp },
-    ],
-    body: "A high-performance digital marketplace built with Next.js 15, React, and Edge Runtime. Engineered for instant digital asset downloads, verified code standards, and seamless Stripe checkout.",
-    tags: ["Next.js 15", "Marketplace", "Stripe Connect", "Edge SEO"],
-    image: "/assets/themes_jet_final.webp",
-    color: "#6324FC",
-    accentGlow: "rgba(99, 36, 252, 0.25)",
-  },
-  {
-    id: "02",
-    slug: "aka-moving",
-    category: "LOGISTICS · SERVICE",
-    title: "AKA Moving — Enterprise Logistics Platform",
-    location: "🇨🇦 CANADA",
-    liveUrl: "https://akamoving.ca",
-    displayUrl: "akamoving.ca",
-    status: "CLIENT WEBSITE",
-    metrics: [
-      { label: "BOOKING CONV.", val: 150, suffix: "%", prefix: "+", icon: Zap },
-      { label: "AUTO DISPATCH", val: 24, suffix: "/7", icon: Target },
-    ],
-    body: "Complete relocation logistics and automated booking portal for the Canadian market. Integrated with custom distance calculation, live pricing estimations, and 24/7 client management.",
-    tags: ["WordPress", "Logistics Engine", "Automation", "Local SEO"],
-    image: "/assets/aka_moving_final.webp",
-    color: "#00E5FF",
-    accentGlow: "rgba(0, 229, 255, 0.25)",
-  },
-  {
-    id: "03",
-    slug: "nexus-esports",
-    category: "GAMING · ESPORTS",
-    title: "Nexus Esports — Competitive Gaming UI",
-    location: "GLOBAL GAMING",
-    liveUrl: "https://nexus-esports.netlify.app/",
-    displayUrl: "nexus-esports.netlify.app",
-    status: "LIVE PLATFORM",
-    metrics: [
-      {
-        label: "REGISTRATION",
-        val: 200,
-        suffix: "%",
-        prefix: "+",
-        icon: Target,
-      },
-      { label: "LOAD SPEED", val: 0.9, suffix: "s", icon: Zap },
-    ],
-    body: "An adrenaline-fueled, cyberpunk-inspired web architecture for elite esports collectives — featuring ultra-low latency tournament trackers, roster showcases, and sub-second load times.",
-    tags: ["Next.js", "Tailwind CSS", "Framer Motion", "Dark Theme"],
-    image: "/assets/nexus_esports.png",
-    color: "#FF2D55",
-    accentGlow: "rgba(255, 45, 85, 0.25)",
-  },
-  {
-    id: "04",
-    slug: "the-ultrasound-source",
-    category: "MEDTECH · E-COMMERCE",
-    title: "The Ultrasound Source — Diagnostic Medical Imaging",
-    location: "🇺🇸 GREER, SC",
-    liveUrl: "https://theultrasoundsource.com/",
-    displayUrl: "theultrasoundsource.com",
-    status: "CLIENT WEBSITE",
-    metrics: [
-      { label: "B2B RFQ SURGE", val: 310, suffix: "%", prefix: "+", icon: Zap },
-      { label: "PAGE LOAD", val: 0.7, suffix: "s", icon: Target },
-    ],
-    body: "Sub-second medical imaging catalog and diagnostic equipment consultation funnel for hospitals and clinics across North America. Engineered with Next.js 15, YMYL healthcare SEO, and AI answer engine schemas.",
-    tags: ["Next.js 15", "Medical Tech", "Headless RFQ", "YMYL SEO"],
-    image: "/assets/tuss.png",
-    color: "#00E5FF",
-    accentGlow: "rgba(0, 229, 255, 0.25)",
-  },
-  {
-    id: "05",
-    slug: "deliver-my-motor",
-    category: "LOGISTICS · MARKETPLACE",
-    title: "Deliver My Motor — Vehicle Transport Platform",
-    location: "🇬🇧 UNITED KINGDOM",
-    liveUrl: "https://www.delivermymotor.com/",
-    displayUrl: "delivermymotor.com",
-    status: "LIVE PLATFORM",
-    metrics: [
-      { label: "QUOTE TIME", val: 60, suffix: "s", prefix: "<", icon: Zap },
-      { label: "CARRIER NETWORK", val: 500, suffix: "+", icon: Target },
-    ],
-    body: "Full-stack automotive transport marketplace connecting UK motorists with vetted carriers in real time. Features automated distance calculation, instant dispatch, and secure escrow deposits.",
-    tags: ["PHP & Laravel", "Marketplace", "Distance API", "UK Logistics"],
-    image: "/assets/deliver-my-motor.png",
-    color: "#FF6B00",
-    accentGlow: "rgba(255, 107, 0, 0.25)",
-  },
-  {
-    id: "06",
-    slug: "salam-medical",
-    category: "HEALTHCARE · HOSPITAL",
-    title: "Salam Medical — Enterprise Healthcare Platform",
-    location: "🇸🇦 JEDDAH, KSA",
-    liveUrl: "https://salammedical.com/",
-    displayUrl: "salammedical.com",
-    status: "CLIENT WEBSITE",
-    metrics: [
-      { label: "PATIENT TRIAGE", val: 240, suffix: "%", prefix: "+", icon: Zap },
-      { label: "PERFORMANCE", val: 98, suffix: "/100", icon: Target },
-    ],
-    body: "Calming bilingual hospital and home healthcare digital ecosystem engineered with pixel-perfect Arabic RTL support, instant emergency WhatsApp routing, and authoritative YMYL medical schemas.",
-    tags: ["WordPress Pro", "Arabic RTL", "Doctor Directory", "YMYL SEO"],
-    image: "/assets/salam-medical.png",
-    color: "#10B981",
-    accentGlow: "rgba(16, 185, 129, 0.25)",
-  },
-];
-
-function NumberTicker({
-  value,
-  suffix,
-  prefix,
-}: {
-  value: number;
-  suffix: string;
-  prefix?: string;
-}) {
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      let start = 0;
-      const end = value;
-      const duration = 1800;
-      const increment = end / (duration / 16);
-
-      const timer = setInterval(() => {
-        start += increment;
-        if (start >= end) {
-          setDisplayValue(end);
-          clearInterval(timer);
-        } else {
-          setDisplayValue(start);
-        }
-      }, 16);
-      return () => clearInterval(timer);
-    }, 400);
-    return () => clearTimeout(timeout);
-  }, [value]);
-
-  return (
-    <span className="font-heading text-xl md:text-2xl text-neutral-900 dark:text-white font-bold tracking-tight">
-      {prefix}
-      {typeof value === "number" && value % 1 !== 0
-        ? displayValue.toFixed(1)
-        : Math.floor(displayValue)}
-      {suffix}
-    </span>
-  );
-}
+type CaseItem = (typeof cases)[number];
 
 function CaseStudyCard({
   project,
@@ -258,7 +85,7 @@ function CaseStudyCard({
           background: useTransform(
             [mouseX, mouseY],
             ([x, y]) =>
-              `radial-gradient(650px circle at ${x}px ${y}px, ${project.accentGlow}, transparent 50%)`,
+              `radial-gradient(650px circle at ${x}px ${y}px, ${project.accent + "33"}, transparent 50%)`,
           ),
         }}
       />
@@ -291,7 +118,7 @@ function CaseStudyCard({
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
           </span>
           <span className="text-[9px] font-mono font-bold tracking-wider text-emerald-600 dark:text-emerald-400/90 uppercase hidden sm:inline">
-            {project.status}
+            {project.kind}
           </span>
         </div>
       </div>
@@ -321,34 +148,10 @@ function CaseStudyCard({
             <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/img:opacity-100 transition-opacity duration-300 pointer-events-none">
               <span className="px-4 py-2 rounded-full bg-white/95 dark:bg-[#060608]/90 backdrop-blur-md border border-black/10 dark:border-white/20 text-neutral-900 dark:text-white font-mono text-[14px] tracking-wider flex items-center gap-2 shadow-2xl">
                 <Sparkles className="w-3.5 h-3.5 text-[#6324FC] dark:text-[#00E5FF]" />
-                EXPLORE CASE STUDY
+                EXPLORE PROJECT
               </span>
             </div>
 
-            {/* Floating Metric Overlay */}
-            <div className="absolute bottom-3 left-3 right-3 flex gap-2 z-10">
-              {project.metrics.map((m, i) => (
-                <div
-                  key={i}
-                  className="flex-1 bg-white/95 dark:bg-[#060608]/85 backdrop-blur-xl border border-black/[0.08] dark:border-white/10 p-3 rounded-xl hover:bg-white dark:hover:bg-[#060608] shadow-[0_4px_16px_rgba(0,0,0,0.08)] dark:shadow-none transition-colors"
-                >
-                  <div className="flex items-center gap-2 mb-0.5">
-                    <m.icon
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: project.color }}
-                    />
-                    <NumberTicker
-                      value={m.val}
-                      suffix={m.suffix}
-                      prefix={m.prefix}
-                    />
-                  </div>
-                  <span className="font-mono text-[12px] tracking-wider text-neutral-600 dark:text-white/50 uppercase block truncate font-medium dark:font-normal">
-                    {m.label}
-                  </span>
-                </div>
-              ))}
-            </div>
           </motion.div>
         </Link>
       </div>
@@ -360,11 +163,11 @@ function CaseStudyCard({
           <div className="flex items-center justify-between gap-2 mb-3">
             <span
               className="font-mono text-[12px] tracking-widest uppercase font-semibold flex items-center gap-1.5"
-              style={{ color: project.color }}
+              style={{ color: project.accent }}
             >
               <span
                 className="w-1.5 h-1.5 rounded-full animate-pulse"
-                style={{ backgroundColor: project.color }}
+                style={{ backgroundColor: project.accent }}
               />
               {project.category}
             </span>
@@ -382,7 +185,7 @@ function CaseStudyCard({
 
           {/* Project Body */}
           <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/60 text-[14px] sm:text-sm leading-relaxed mb-5 line-clamp-3">
-            {project.body}
+            {project.subtitle}
           </p>
 
           {/* Tech Stack Badges */}
@@ -407,22 +210,22 @@ function CaseStudyCard({
             rel="noopener noreferrer"
             className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F4F4F7] hover:bg-[#EAEAEF] dark:bg-white/[0.05] dark:hover:bg-white/[0.12] border border-[#DFDFE6] dark:border-white/10 hover:border-[#CECED8] dark:hover:border-white/20 text-neutral-900 dark:text-white font-mono text-[12px] tracking-wider uppercase font-semibold transition-all group/btn shadow-sm dark:shadow-none"
           >
-            <span>Live Site</span>
+              <span>{projectLinkLabel(project)}</span>
             <ExternalLink className="w-3.5 h-3.5 text-neutral-600 dark:text-white/60 group-hover/btn:text-neutral-900 dark:group-hover/btn:text-white transition-colors" />
           </a>
 
-          {/* Detailed Case Study Button */}
+          {/* Detailed Project Button */}
           <Link
             href={`/work/${project.slug}`}
             className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-neutral-900 dark:text-white font-mono text-[12px] tracking-wider uppercase font-semibold transition-all relative overflow-hidden group/cs shadow-sm dark:shadow-none"
             style={{
-              background: `linear-gradient(135deg, ${project.color}22, ${project.color}0A)`,
-              borderColor: `${project.color}44`,
+              background: `linear-gradient(135deg, ${project.accent}22, ${project.accent}0A)`,
+              borderColor: `${project.accent}44`,
               borderWidth: 1,
             }}
           >
             <span className="relative z-10 group-hover/cs:translate-x-[-2px] transition-transform">
-              Case Study
+              Project
             </span>
             <ArrowRight className="w-3.5 h-3.5 relative z-10 text-neutral-900 dark:text-white group-hover/cs:translate-x-1 transition-transform" />
           </Link>
@@ -458,20 +261,20 @@ export default function FeaturedWork() {
           <div className="flex flex-col lg:flex-row justify-between lg:items-end gap-8">
             <div>
               <h2 className="sr-only">
-                Our Portfolio of Enterprise Web Development and SEO Case Studies
+          Selected websites, products, and design demos
               </h2>
               <div
                 aria-hidden="true"
                 className="font-heading text-5xl md:text-7xl lg:text-7xl leading-[0.85] tracking-tighter text-neutral-900 dark:text-white transition-colors duration-500"
               >
-                RESULTS <br />
+            SELECTED <br />
                 <motion.span
                   initial={{ opacity: 0, x: -20 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   className="inline-block italic text-[#6324FC] mr-3 sm:mr-4"
                 >
-                  THAT
+              WEB
                 </motion.span>
                 <motion.span
                   initial={{ opacity: 0, x: -10 }}
@@ -479,20 +282,20 @@ export default function FeaturedWork() {
                   viewport={{ once: true }}
                   className="inline-block stroke-text opacity-90"
                 >
-                  SPEAK.
+              PROJECTS.
                 </motion.span>
               </div>
             </div>
 
             <div className="max-w-xl border-l-2 border-[#6324FC]/40 pl-6 sm:pl-8 py-1">
               <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/70 text-base sm:text-lg leading-relaxed mb-4 transition-colors">
-                Real enterprise websites engineered for measurable ROI, high Google rankings, and frictionless user experiences. Every featured case study below represents live client solutions.
+            Browse client websites, an Injaazh product, and a design demo. Open a project to explore the screens or follow its link to see the site.
               </p>
               <Link
                 href="/work"
                 className="inline-flex items-center gap-2 font-mono text-[14px] tracking-widest text-[#6324FC] hover:text-black dark:hover:text-white uppercase transition-colors"
               >
-                <span>EXPLORE ALL METHODOLOGIES</span>
+                <span>EXPLORE ALL PROJECTS</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -502,7 +305,7 @@ export default function FeaturedWork() {
         {/* 3-Column Interactive Showcase Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
           {cases.map((project, idx) => (
-            <CaseStudyCard key={project.id} project={project} index={idx} />
+            <CaseStudyCard key={project.slug} project={project} index={idx} />
           ))}
         </div>
 
@@ -510,10 +313,10 @@ export default function FeaturedWork() {
         <div className="mt-16 pt-12 border-t border-black/10 dark:border-white/10 flex flex-col md:flex-row items-center justify-between gap-8 transition-colors">
           <div className="relative">
             <div className="font-mono text-[14px] tracking-widest text-[#6324FC] uppercase mb-1 font-semibold">
-              ENTERPRISE STANDARDS
+              MORE PROJECTS
             </div>
             <div className="font-sans text-neutral-900 dark:text-white/90 text-lg sm:text-xl font-medium max-w-lg transition-colors">
-              &quot;We don&apos;t just deliver web pages — we engineer high-speed digital assets that dominate search and drive revenue.&quot;
+              Filter the portfolio by client websites, templates, design demos, and our own products.
             </div>
           </div>
 
@@ -531,7 +334,7 @@ export default function FeaturedWork() {
               <div className="relative w-full h-full px-8 py-4 rounded-full bg-[#F5F5F0] dark:bg-[#060608] flex items-center justify-center gap-3.5 z-10 transition-colors duration-500">
                 <span className="w-2 h-2 rounded-full bg-[#00E5FF] shadow-[0_0_10px_#00E5FF] animate-pulse shrink-0" />
                 <span className="font-heading text-sm md:text-base tracking-widest text-neutral-900 dark:text-white uppercase font-bold flex items-center gap-3 transition-colors">
-                  VIEW FULL PORTFOLIO ARCHIVE
+                  VIEW FULL PORTFOLIO
                   <ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300 text-[#00E5FF]" />
                 </span>
               </div>

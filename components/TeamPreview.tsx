@@ -47,8 +47,8 @@ const teamPreviewData = [
     name: "Imtiaz Ahmed",
     role: "Head of Global Operations",
     image: "/assets/team_imtiaz_real.webp",
-    bio: "Driving global operational excellence, client SLA compliance, and cross-timezone project delivery with surgical precision.",
-    specialty: "Global Delivery & SLA Enforcement",
+    bio: "Coordinating client communication and project delivery across time zones.",
+    specialty: "Project coordination",
     badge: "OPERATIONS",
     color: "#00E5FF",
     slug: "imtiaz-ahmed",
@@ -278,7 +278,7 @@ export default function TeamPreview() {
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70 shadow-sm">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                  100% IN-HOUSE TALENT
+                  MEET THE TEAM
                 </div>
               </div>
             </div>

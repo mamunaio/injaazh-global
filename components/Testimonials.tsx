@@ -6,7 +6,7 @@ import {
   Quote,
   ChevronLeft,
   ChevronRight,
-  CheckCircle2,
+
 } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Autoplay } from "swiper/modules";
@@ -14,21 +14,18 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { useCardSpotlight } from "./ui/CardSpotlight";
-
+import { founderProfile } from "@/lib/trust";
 const reviews = [
   {
     id: "01",
     quote:
       "This guy thought outside the box - I gave him basic instructions and he researched other sites similar and created all types of extra content and information. Usually when I hire freelancers I have to hold their hand and tell them what to do and they never think outside the box where this guy did. As much as I want to keep him all to myself - I also want to do the right thing and let others know how good this guy was.",
     name: "Robert",
-    role: "Astro Sites Visual Designer",
     project: "Astro Sites Visual Designer & UI Elevation",
     location: "Australia",
-    flag: "🇦🇺",
     countryCode: "AU",
     initials: "RB",
     stars: 5,
-    impact: "THOUGHT OUTSIDE THE BOX",
     service: "Astro / Next.js & UI Elevation",
     tags: ["Website Design", "WordPress", "CSS", "HTML", "UI/UX"],
     gradient: "from-amber-500/30 to-[#6324FC]/20",
@@ -39,14 +36,11 @@ const reviews = [
     quote:
       "Hired this freelancer to fix issues on our website and couldn't be happier. He diagnosed the problems quickly, delivered clean fixes on time, and communicated clearly throughout. No chasing, no vague updates — just solid, reliable work done right the first time. Professional and easy to work with. Would hire again without hesitation and recommend to anyone needing dependable web support.",
     name: "Matthew",
-    role: "Managing Director, AKA Moving",
     project: "Fixing AKA Moving Website Architecture",
     location: "Canada",
-    flag: "🇨🇦",
     countryCode: "CA",
     initials: "MT",
     stars: 5,
-    impact: "SOLID & RELIABLE WORK",
     service: "Full-Stack PHP, SEO & Web Support",
     tags: ["PHP", "Website Design", "SEO", "HTML"],
     gradient: "from-rose-500/30 to-[#6324FC]/20",
@@ -57,14 +51,11 @@ const reviews = [
     quote:
       "He produced excellent results. I recommend him. Delivered a clean 1:1 UI recreation with React and Next.js for our TinaCMS architecture.",
     name: "Mauro Adamo",
-    role: "TinaCMS Lead Developer",
     project: "1:1 UI Recreation for TinaCMS Site (MUI)",
     location: "Italy",
-    flag: "🇮🇹",
     countryCode: "IT",
     initials: "MA",
     stars: 5,
-    impact: "1:1 PIXEL-PERFECT UI",
     service: "React / Next.js & TinaCMS",
     tags: ["React.js", "SEO", "CMS", "Git", "Web Development"],
     gradient: "from-[#00E5FF]/30 to-[#6324FC]/20",
@@ -75,14 +66,11 @@ const reviews = [
     quote:
       "I worked with a freelancer who does their job professionally, communicates very effectively, and does everything I ask for perfectly. I'm very lucky. They solved all my requests without any problems. We will work together on future projects.",
     name: "Gurkan",
-    role: "Product & UX Lead",
     project: "Elementor ACF CPT Page Templates",
     location: "Turkey",
-    flag: "🇹🇷",
     countryCode: "TR",
     initials: "GK",
     stars: 5,
-    impact: "SOLVED ALL REQUESTS PERFECTLY",
     service: "WordPress, ACF & Advanced UX/UI Templates",
     tags: ["WordPress", "User Interface / IA", "UX Design", "Web Development", "Elementor"],
     gradient: "from-emerald-500/30 to-[#6324FC]/20",
@@ -93,14 +81,11 @@ const reviews = [
     quote:
       "It was my 3rd time to work with this freelancer. He is an expert at what he does, trustworthy and flexible. I definitely recommend him",
     name: "Philippe",
-    role: "Founder, Aequitur (3rd Repeat Contract)",
     project: "Adjust Aequitur Platform",
     location: "China",
-    flag: "🇨🇳",
     countryCode: "CN",
     initials: "PH",
     stars: 5,
-    impact: "3RD TIME REPEAT CLIENT",
     service: "PHP Architecture & CSS Optimization",
     tags: ["PHP", "Website Design", "CSS", "HTML"],
     gradient: "from-cyan-500/30 to-[#6324FC]/20",
@@ -111,14 +96,11 @@ const reviews = [
     quote:
       "2nd time for me to work with this Freelancer. He did a good job and is competent. I especially appreciated the availability and patience when accommodating my requests and changes. I do recommend him.",
     name: "Philippe",
-    role: "Founder, Aequitur (2nd Repeat Contract)",
     project: "aequitur.com site Development",
     location: "China",
-    flag: "🇨🇳",
     countryCode: "CN",
     initials: "PH",
     stars: 5,
-    impact: "2ND CONTRACT // HIGH AVAILABILITY",
     service: "PHP, Web Design & Technical SEO",
     tags: ["PHP", "Website Design", "SEO", "HTML"],
     gradient: "from-[#6324FC]/30 to-[#00E5FF]/20",
@@ -129,14 +111,11 @@ const reviews = [
     quote:
       "I have to say, this Freelancer impressed me. He was professional all the way, competent and veeery patient with me and willing to accommodate my changes. Many Freelancers overpromise but underdeliver, this was not his case: He is reliable. I absolutely recommend him and I already have a 2nd project coming his way",
     name: "Philippe",
-    role: "Founder, Personal Brand Platform",
     project: "Professional Personal Branding WordPress Site",
     location: "China",
-    flag: "🇨🇳",
     countryCode: "CN",
     initials: "PH",
     stars: 5,
-    impact: "IMPRESSED // RELIABLE PARTNER",
     service: "WordPress, SEO & Custom Frontend",
     tags: ["PHP", "Website Design", "SEO", "WordPress", "CSS"],
     gradient: "from-amber-500/30 to-[#6324FC]/20",
@@ -146,14 +125,11 @@ const reviews = [
     id: "08",
     quote: "his work is excellent and wanna work with again!",
     name: "Saroj",
-    role: "Platform Administrator",
     project: "Add PayPal Gateway to Website",
     location: "United States",
-    flag: "🇺🇸",
     countryCode: "US",
     initials: "SR",
     stars: 5,
-    impact: "EXCELLENT WORK & REPEAT CLIENT",
     service: "PayPal API & Software Architecture",
     tags: ["PHP", "JavaScript", "Software Architecture", "PayPal API"],
     gradient: "from-[#6324FC]/30 to-[#00FFA3]/20",
@@ -164,14 +140,11 @@ const reviews = [
     quote:
       "The freelancer did a good job and delivered the correct output in time. Highly recommended !",
     name: "Saikat",
-    role: "Web Application Lead",
     project: "Feature Engineering in Existing PHP Web App",
     location: "Australia",
-    flag: "🇦🇺",
     countryCode: "AU",
     initials: "SK",
     stars: 5,
-    impact: "DELIVERED IN TIME",
     service: "PHP, MySQL & Debugging",
     tags: ["PHP", "MySQL", "Debugging", "Web App Coding"],
     gradient: "from-[#00FFA3]/30 to-[#6324FC]/20",
@@ -181,70 +154,17 @@ const reviews = [
     id: "10",
     quote: "He failed to complete the project within the given deadline.",
     name: "smstaci",
-    role: "eCommerce Store Owner",
     project: "PrestaShop 9 Bug Repair",
     location: "Ukraine",
-    flag: "🇺🇦",
     countryCode: "UA",
     initials: "SM",
     stars: 1,
-    impact: "DEADLINE DISPUTE REVIEW",
     service: "PrestaShop 9 & PHP Debugging",
     tags: ["PrestaShop", "PHP", "eCommerce", "Debugging"],
     gradient: "from-rose-500/30 to-[#6324FC]/20",
     color: "#FF2D55",
   },
 ];
-
-function ExecutiveRatingSeal() {
-  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets } =
-    useCardSpotlight("#6324FC");
-
-  return (
-    <div
-      onMouseMove={handlers.onMouseMove}
-      onMouseEnter={handlers.onMouseEnter}
-      onMouseLeave={handlers.onMouseLeave}
-      className="relative group/seal rounded-3xl bg-white dark:bg-[#0A0A0E] border border-black/10 dark:border-white/10 p-5 sm:p-6 shadow-lg dark:shadow-2xl transition-all duration-300 max-w-sm w-full overflow-hidden"
-      style={hoverStyle}
-    >
-      <SpotlightOverlay />
-      <CornerBrackets />
-
-      <div className="relative z-10 flex items-center justify-between gap-4 mb-3 pb-3 border-b border-black/5 dark:border-white/[0.08]">
-        <div>
-          <div className="font-heading text-3xl font-bold text-neutral-900 dark:text-white flex items-baseline gap-1">
-            4.9<span className="text-neutral-400 dark:text-white/30 text-lg font-normal">/ 5.0</span>
-          </div>
-          <span className="font-mono text-[12px] text-neutral-500 dark:text-white/45 uppercase tracking-widest block mt-0.5">
-            GLOBAL CLIENT SATISFACTION
-          </span>
-        </div>
-        <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-500 dark:text-emerald-400 font-mono text-[12px] font-bold uppercase tracking-wider flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-          AUDITED
-        </span>
-      </div>
-
-      <div className="relative z-10 flex items-center gap-1 mb-3">
-        {[...Array(5)].map((_, i) => (
-          <Star
-            key={i}
-            className="w-4 h-4 fill-amber-400 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]"
-          />
-        ))}
-      </div>
-
-      <div className="relative z-10 flex items-center justify-between text-[12px] font-mono text-neutral-500 dark:text-white/50 pt-2 border-t border-black/5 dark:border-white/[0.04]">
-        <span>Clutch Verified</span>
-        <span>•</span>
-        <span>Google 5.0 ★</span>
-        <span>•</span>
-        <span className="text-[#0891B2] dark:text-[#00E5FF]">100% SLA</span>
-      </div>
-    </div>
-  );
-}
 
 function TestimonialSlideCard({ rev }: { rev: (typeof reviews)[0] }) {
   const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
@@ -269,21 +189,12 @@ function TestimonialSlideCard({ rev }: { rev: (typeof reviews)[0] }) {
       <div className="relative z-10 flex-1 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between gap-3 mb-3.5">
-            {/* Verified Project Impact Chip */}
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] sm:text-[10px] font-mono font-semibold tracking-wider uppercase border"
-              style={{
-                backgroundColor: `${rev.color}10`,
-                borderColor: `${rev.color}30`,
-                color: rev.color,
-              }}
-            >
-              <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-              {rev.impact}
-            </span>
+            <a href={founderProfile} target="_blank" rel="noopener noreferrer" className="text-sm font-medium underline underline-offset-4 hover:text-[#6324FC] dark:hover:text-[#00E5FF]">
+              Freelancer.com
+            </a>
 
             {/* Dynamic Star Rating */}
-            <div className="flex items-center gap-0.5">
+            <div role="img" aria-label={`${rev.stars} out of 5 stars`} className="flex items-center gap-1">
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
@@ -313,7 +224,7 @@ function TestimonialSlideCard({ rev }: { rev: (typeof reviews)[0] }) {
           </p>
         </div>
 
-        {/* Verified Project Tags */}
+        {/* Project tags */}
         {rev.tags && (
           <div className="flex flex-wrap items-center gap-1 mt-3 pt-2.5 border-t border-black/[0.06] dark:border-white/[0.04]">
             {rev.tags.map((tag, tIdx) => (
@@ -347,7 +258,7 @@ function TestimonialSlideCard({ rev }: { rev: (typeof reviews)[0] }) {
               </span>
             </div>
             <div className="font-sans text-[12px] text-neutral-500 dark:text-white/50 truncate">
-              {rev.role} · <span className="text-neutral-700 dark:text-white/70">{rev.location}</span>
+                {rev.location}
             </div>
             <div className="font-mono text-[12px] sm:text-[10px] text-[#6324FC] mt-0.5 truncate">
               {rev.service}
@@ -381,41 +292,33 @@ export default function Testimonials() {
               />
               <span className="font-mono text-[14px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-                CLIENT SUCCESS STORIES // EXECUTIVE PROOF
+              FREELANCER.COM
               </span>
             </div>
 
             {/* Signature Triad Heading */}
             <h2 className="sr-only">
-              Client Success Stories: Trusted by Global Leaders in Web Design and SEO
+            Client feedback on Md Mamun’s freelance work
             </h2>
             <div
               aria-hidden="true"
               className="font-heading text-5xl md:text-7xl leading-[0.88] tracking-tighter text-neutral-900 dark:text-white"
             >
-              <span className="text-neutral-900 dark:text-white mr-3 md:mr-4">TRUSTED</span>
-              <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)]">
-                BY
-              </span>
-              <br />
-              <span className="stroke-text opacity-95">LEADERS.</span>
+            <span>CLIENT </span>
+            <span className="italic text-[#6324FC]">REVIEWS.</span>
+
             </div>
 
-            {/* Capability Badges */}
-            <div className="flex flex-wrap items-center gap-2.5 mt-6 pt-5 border-t border-black/5 dark:border-white/[0.06]">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                100% VERIFIED REVIEWS
-              </div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                C-LEVEL CLIENTELE
-              </div>
-            </div>
+          <p className="mt-5 max-w-xl text-lg text-neutral-600 dark:text-white/70">
+            Clients left these reviews on our founder Md Mamun&apos;s Freelancer.com profile. Each rating is for an individual project.
+          </p>
+
           </div>
 
-          {/* Luxury Executive Rating Capsule */}
-          <ExecutiveRatingSeal />
+        <a href={founderProfile} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-current px-6 py-3 font-semibold hover:underline">
+          View Md Mamun on Freelancer.com ↗
+        </a>
+
         </div>
 
         {/* Swiper Slider */}

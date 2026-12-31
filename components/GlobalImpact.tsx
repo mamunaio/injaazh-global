@@ -1,58 +1,15 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
-import { motion, useInView, animate } from "framer-motion";
+import { motion } from "framer-motion";
 import { useCardSpotlight } from "./ui/CardSpotlight";
 import {
-  Trophy,
-  Globe2,
-  Target,
+
   Sparkles,
   MapPin,
-  ArrowUpRight,
+
   Compass,
-  CheckCircle2,
+
 } from "lucide-react";
-
-// Counter Component for smooth, localized number animation
-function AnimatedCounter({
-  from,
-  to,
-  duration = 2.2,
-  prefix = "",
-  suffix = "",
-}: {
-  from: number;
-  to: number;
-  duration?: number;
-  prefix?: string;
-  suffix?: string;
-}) {
-  const [value, setValue] = useState(from);
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-40px" });
-
-  useEffect(() => {
-    if (isInView) {
-      const controls = animate(from, to, {
-        duration: duration,
-        ease: [0.16, 1, 0.3, 1],
-        onUpdate(latest) {
-          setValue(Math.floor(latest));
-        },
-      });
-      return () => controls.stop();
-    }
-  }, [from, to, duration, isInView]);
-
-  return (
-    <span ref={ref}>
-      {prefix}
-      {value.toLocaleString()}
-      {suffix}
-    </span>
-  );
-}
 
 const markets = [
   {
@@ -61,7 +18,6 @@ const markets = [
     flag: "🇺🇸",
     cities: "New York · San Francisco",
     focus: "Enterprise & High-Growth SaaS",
-    status: "Active Market",
     color: "#6324FC",
   },
   {
@@ -70,7 +26,6 @@ const markets = [
     flag: "🇬🇧",
     cities: "London · Manchester",
     focus: "Fintech & B2B Platforms",
-    status: "Active Market",
     color: "#00E5FF",
   },
   {
@@ -79,7 +34,6 @@ const markets = [
     flag: "🇨🇦",
     cities: "Toronto · Vancouver",
     focus: "Next.js Tech & Cloud",
-    status: "Active Market",
     color: "#FF2D55",
   },
   {
@@ -88,7 +42,6 @@ const markets = [
     flag: "🇦🇺",
     cities: "Sydney · Melbourne",
     focus: "Global Headless Commerce",
-    status: "Active Market",
     color: "#00FFA3",
   },
   {
@@ -97,44 +50,7 @@ const markets = [
     flag: "🇦🇪",
     cities: "Dubai · Abu Dhabi",
     focus: "Luxury Portals & Enterprise",
-    status: "Active Market",
     color: "#F59E0B",
-  },
-];
-
-const telemetryStats = [
-  {
-    id: "01",
-    num: 50,
-    prefix: "",
-    suffix: "+",
-    label: "PROJECTS DELIVERED",
-    subtext: "Enterprise web platforms & technical SEO deployments",
-    metric: "99.4% On-Time SLA",
-    icon: Trophy,
-    color: "#6324FC",
-  },
-  {
-    id: "02",
-    num: 10,
-    prefix: "",
-    suffix: "+",
-    label: "SOVEREIGN COUNTRIES",
-    subtext: "Search dominance across North America, EMEA & APAC",
-    metric: "Cross-Border SEO",
-    icon: Globe2,
-    color: "#00E5FF",
-  },
-  {
-    id: "03",
-    num: 100,
-    prefix: "",
-    suffix: "+",
-    label: "GLOBAL CLIENTS SCALED",
-    subtext: "Businesses supported worldwide since 2023",
-    metric: "Founded 2023",
-    icon: Target,
-    color: "#FF2D55",
   },
 ];
 
@@ -208,98 +124,6 @@ function RegionalMarketCard({
         </div>
       </div>
 
-      <div className="mt-3.5 pt-2.5 border-t border-black/5 dark:border-white/[0.04] flex items-center justify-between text-[12px] font-mono relative z-10">
-        <span className="text-emerald-500 dark:text-emerald-400 flex items-center gap-1.5 font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-          {m.status}
-        </span>
-        <span className="text-neutral-400 dark:text-white/30 group-hover:text-neutral-700 dark:group-hover:text-white/70 transition-colors">
-          ACTIVE ↗
-        </span>
-      </div>
-    </motion.div>
-  );
-}
-
-function TelemetryStatCard({
-  item,
-  idx,
-}: {
-  item: (typeof telemetryStats)[0];
-  idx: number;
-}) {
-  const { handlers, hoverStyle, SpotlightOverlay, CornerBrackets, AmbientGlow } =
-    useCardSpotlight(item.color, { elevation: "lift" });
-  const Icon = item.icon;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -8 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7, delay: idx * 0.1 }}
-      onMouseMove={handlers.onMouseMove}
-      onMouseEnter={handlers.onMouseEnter}
-      onMouseLeave={handlers.onMouseLeave}
-      className="group relative rounded-[2.2rem] bg-white dark:bg-[#0A0A0E] dark:bg-gradient-to-b dark:from-white/[0.04] dark:to-white/[0.01] border border-black/10 dark:border-white/[0.07] p-8 transition-all duration-500 hover:-translate-y-2 motion-reduce:hover:translate-y-0 shadow-sm dark:shadow-2xl overflow-hidden flex flex-col justify-between min-h-[300px]"
-      style={hoverStyle}
-    >
-      <SpotlightOverlay />
-      <AmbientGlow />
-      <CornerBrackets />
-
-      {/* Top Bar of Card */}
-      <div className="relative z-10">
-        <div className="flex items-center justify-between mb-6">
-          <div
-            className="w-13 h-13 rounded-2xl flex items-center justify-center transition-all duration-500 shadow-md group-hover:scale-110"
-            style={{
-              backgroundColor: `${item.color}15`,
-              border: `1px solid ${item.color}35`,
-            }}
-          >
-            <Icon
-              className="w-6 h-6 transition-colors"
-              style={{ color: item.color }}
-            />
-          </div>
-          <span className="font-mono text-[14px] font-semibold px-2.5 py-1 rounded-full bg-neutral-100 dark:bg-white/[0.03] border border-black/5 dark:border-white/[0.08] text-neutral-600 dark:text-white/50 group-hover:text-neutral-900 dark:group-hover:text-white/80 transition-colors">
-            {item.id} {"//"} STAT
-          </span>
-        </div>
-
-        {/* Primary Stat Counter */}
-        <div className="font-heading text-5xl lg:text-6xl tracking-tight text-neutral-900 dark:text-white mb-2 font-bold">
-          <AnimatedCounter
-            from={0}
-            to={item.num}
-            duration={2.5}
-            prefix={item.prefix}
-            suffix={item.suffix}
-          />
-        </div>
-
-        <div className="font-heading text-[14px] tracking-[0.25em] text-neutral-700 dark:text-white/80 uppercase font-bold mb-3">
-          {item.label}
-        </div>
-
-        <p className="font-sans font-light text-[14px] text-neutral-500 dark:text-white/50 leading-relaxed">
-          {item.subtext}
-        </p>
-      </div>
-
-      {/* Bottom Metric Pill */}
-      <div className="relative z-10 pt-4 mt-6 border-t border-black/5 dark:border-white/[0.05] flex items-center justify-between">
-        <span
-          className="font-mono text-[12px] font-semibold flex items-center gap-1.5"
-          style={{ color: item.color }}
-        >
-          <CheckCircle2 className="w-3.5 h-3.5" />
-          {item.metric}
-        </span>
-        <ArrowUpRight className="w-4 h-4 text-neutral-400 dark:text-white/20 group-hover:text-neutral-900 dark:group-hover:text-white transition-colors duration-300" />
-      </div>
     </motion.div>
   );
 }
@@ -325,7 +149,7 @@ export default function GlobalImpact() {
             />
             <span className="font-mono text-[14px] md:text-sm tracking-[0.45em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] animate-pulse" />
-              GLOBAL IMPACT // INTERNATIONAL CLIENTS
+            INTERNATIONAL PROJECTS
             </span>
           </div>
 
@@ -333,57 +157,43 @@ export default function GlobalImpact() {
             {/* Signature Triad Heading */}
             <div className="max-w-2xl">
               <h2 className="sr-only">
-                Global Web Design and SEO Agency Serving US, UK, CA, AU, and UAE Markets: Trusted Worldwide
+            Working with clients across time zones
               </h2>
               <div
                 aria-hidden="true"
                 className="font-heading text-5xl md:text-7xl  leading-[0.88] tracking-tighter text-neutral-900 dark:text-white"
               >
-                <span className="text-neutral-900 dark:text-white mr-3 md:mr-4">TRUSTED</span>
+              <span>WORKING</span>
                 <br className="hidden sm:inline" />
                 <span className="italic text-[#6324FC] drop-shadow-[0_0_35px_rgba(99,36,252,0.35)] mr-3 md:mr-4">
-                  WORLD
+                ACROSS
                 </span>
-                <span className="stroke-text opacity-95">WIDE.</span>
+              <span> BORDERS.</span>
               </div>
 
-              {/* International Agency Capability Pills */}
-              <div className="flex flex-wrap items-center gap-2.5 mt-6 pt-5 border-t border-black/5 dark:border-white/[0.06]">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E5FF]" />
-                  24/7 TIMEZONE AGILITY
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-white/[0.03] border border-black/10 dark:border-white/[0.08] text-[12px] font-mono text-neutral-700 dark:text-white/70">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00FFA3]" />
-                  100% KPI ACCOUNTABILITY
-                </div>
-              </div>
             </div>
 
             {/* Editorial Description */}
             <div className="max-w-lg">
               <p className="font-sans font-light text-neutral-600 dark:text-white/75 text-sm sm:text-base leading-relaxed border-l-2 border-[#6324FC]/60 pl-5 sm:pl-6 py-0.5 mb-4">
-                We partner with enterprise leaders and high-growth disruptors across North America, Europe, Asia-Pacific, and the Middle East — engineering high-velocity Next.js architectures and global search dominance that deliver predictable, scalable revenue.
+              We work remotely with businesses across time zones. Tell us about your market, your customers, and the hours that work for your team.
               </p>
               <div className="flex items-center gap-2 text-[14px] font-mono text-neutral-500 dark:text-white/40 pl-5 sm:pl-6">
                 <Compass className="w-3.5 h-3.5 text-[#00E5FF]" />
-                <span>CROSS-BORDER DIGITAL SOVEREIGNTY PROTOCOL</span>
+              <span>REMOTE COLLABORATION</span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Live Regional Market Presence Hub */}
+        {/* Market focus */}
         <div className="mb-14 md:mb-18">
           <div className="flex items-center justify-between gap-4 mb-5 pb-3 border-b border-black/5 dark:border-white/[0.06]">
             <span className="font-mono text-[14px] uppercase tracking-widest text-neutral-500 dark:text-white/50 flex items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-[#6324FC]" />
-              TARGETED SOVEREIGN MARKETS & ACTIVE CLIENT DEPLOYMENTS
+              MARKETS WE FOCUS ON
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 dark:text-emerald-400 font-mono text-[12px] font-bold uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-              LIVE TELEMETRY
-            </span>
+
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
@@ -393,12 +203,6 @@ export default function GlobalImpact() {
           </div>
         </div>
 
-        {/* Interactive Telemetry Bento Cards (Stats Grid) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {telemetryStats.map((item, idx) => (
-            <TelemetryStatCard key={item.id} item={item} idx={idx} />
-          ))}
-        </div>
       </div>
 
       {/* Massive Typography Marquee for Industries */}
@@ -411,10 +215,10 @@ export default function GlobalImpact() {
         <div className="max-w-[1400px] mx-auto px-6 lg:px-12 mb-8 flex items-center justify-between text-neutral-500 dark:text-white/40 font-mono text-[14px] uppercase tracking-widest">
           <span className="flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-[#6324FC]" />
-            INDUSTRIES SCALED ACROSS INTERNATIONAL MARKETS
+              INDUSTRY FOCUS
           </span>
           <span className="hidden sm:inline text-neutral-400 dark:text-white/25">
-            HOVER TO INSPECT // ENTERPRISE VERTICALS
+              EXPLORE INDUSTRIES
           </span>
         </div>
 

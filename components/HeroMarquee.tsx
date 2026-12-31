@@ -20,7 +20,7 @@ const marqueeRow2 = [
   { label: "BRAND SCALING", href: "/services/marketing" },
   { label: "TOPICAL AUTHORITY", href: "/services/seo" }, // Organic Traffic-এর অ্যাডভান্সড টার্ম
   { label: "CONVERSION OPTIMIZATION", href: "/services/strategy" },
-  { label: "TOP 1% AGENCY", href: "/agency" },
+  { label: "MEET INJAAZH", href: "/agency" },
   { label: "ACHIEVING MORE", href: "/agency" },
   { label: "PIXEL-PERFECT ARCHITECTURE", href: "/services/ui-ux-design" }, 
   { label: "GLOBAL REACH", href: "/agency" },

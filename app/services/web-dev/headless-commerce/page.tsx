@@ -397,7 +397,7 @@ export default function HeadlessCommercePage() {
                 href="/work/aka-moving"
                 className="group inline-flex min-h-11 max-w-full items-center justify-center gap-3 rounded-full border border-[#6324FC] bg-[#6324FC] px-5 py-3 text-center font-mono text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#521BD6] hover:shadow-[0_8px_24px_#6324FC55] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]"
               >
-                Read the Full Case Study
+                View the project
                 <ArrowRight aria-hidden="true" className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-focus-visible:translate-x-1" />
               </Link>
             </div>

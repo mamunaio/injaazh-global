@@ -1,0 +1,246 @@
+[
+  {
+    "status": "Under Maintenance",
+    "id": "19",
+    "slug": "refab-solution",
+    "title": "REFAB SOLUTION",
+    "category": "CLIENT WEBSITE",
+    "client": "Refab Solution",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#00E5FF",
+    "tags": [
+      "Industrial SaaS",
+      "Enterprise"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "21",
+    "slug": "ronghill",
+    "title": "RONGHILL",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#A855F7",
+    "tags": [
+      "Agency Theme",
+      "Creative"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "22",
+    "slug": "salven",
+    "title": "SALVEN",
+    "category": "TEMPLATE",
+    "client": "CodeNext IT",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#00E5FF",
+    "tags": [
+      "SaaS Landing",
+      "Next.js"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "23",
+    "slug": "cn-construction",
+    "title": "CN CONSTRUCTION",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#FF9900",
+    "tags": [
+      "Construction",
+      "Industrial"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "24",
+    "slug": "gadget-star",
+    "title": "GADGET STAR",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#6324FC",
+    "tags": [
+      "Electronics",
+      "Shopify/Next"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "25",
+    "slug": "traveloo",
+    "title": "TRAVELOO",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#00E5FF",
+    "tags": [
+      "Travel Agency",
+      "Booking UI"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "26",
+    "slug": "interbroad",
+    "title": "INTERBROAD",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#A855F7",
+    "tags": [
+      "Corporate",
+      "Consulting"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "27",
+    "slug": "bricks-land",
+    "title": "BRICKS LAND",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#FF9900",
+    "tags": [
+      "Real Estate",
+      "Listings"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "28",
+    "slug": "constra-build",
+    "title": "CONSTRA BUILD",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#6324FC",
+    "tags": [
+      "Civil Engineering",
+      "Portfolio"
+    ]
+  },
+  {
+    "status": "Under Maintenance",
+    "id": "29",
+    "slug": "asma-medicare",
+    "title": "ASMA MEDICARE",
+    "category": "TEMPLATE",
+    "client": "ThemesJet",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#00E5FF",
+    "tags": [
+      "Medical Clinic",
+      "Appointment UI"
+    ]
+  },
+  {
+    "status": "Under Construction",
+    "id": "43",
+    "slug": "edu-next",
+    "title": "EDU NEXT",
+    "category": "MANAGEMENT SOFTWARE",
+    "client": "Edu Next",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#6324FC",
+    "tags": [
+      "EdTech",
+      "School ERP",
+      "Full-Stack"
+    ]
+  },
+  {
+    "status": "Under Construction",
+    "id": "44",
+    "slug": "codenext-hq",
+    "title": "CODENEXT HQ",
+    "category": "OFFICE MANAGEMENT",
+    "client": "CodeNext IT",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#00E5FF",
+    "tags": [
+      "Internal ERP",
+      "HR Operations"
+    ]
+  },
+  {
+    "status": "Under Construction",
+    "id": "45",
+    "slug": "pinnacle-crm",
+    "title": "PINNACLE CRM",
+    "category": "CRM WEB APP",
+    "client": "Injaazh",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "accent": "#A855F7",
+    "tags": [
+      "Enterprise CRM",
+      "Lead Pipeline"
+    ]
+  },
+  {
+    "status": "Under Construction",
+    "id": "48",
+    "slug": "injaazh-erp",
+    "title": "INJAAZH ERP",
+    "category": "MULTI-TENANT ERP",
+    "client": "Injaazh",
+    "year": "2024",
+    "img": "/assets/work-preview-placeholder.webp",
+    "link": "https://injaazh-erp-9zjs.vercel.app/login",
+    "linkLabel": "Project Login",
+    "accent": "#6324FC",
+    "tags": [
+      "Enterprise Cloud ERP",
+      "Inventory & Accounting"
+    ]
+  },
+  {
+    "status": "Private screenshots",
+    "id": "46",
+    "slug": "injaazh-os",
+    "title": "INJAAZH OS",
+    "category": "WEB APP",
+    "client": "Injaazh",
+    "year": "2024",
+    "img": "/assets/injaazh-os-featured.png",
+    "desktopCapture": {
+      "width": 2542,
+      "height": 1265,
+      "scroll": false,
+      "fit": "contain",
+      "fullPage": {
+        "src": "/assets/injaazh-os-full.png",
+        "width": 2560,
+        "height": 2199
+      }
+    },
+    "mobileImg": "/assets/injaazh-os-mobile.png",
+    "mobileCrop": {
+      "width": 435,
+      "height": 960
+    },
+    "accent": "#6324FC",
+    "tags": [
+      "Freelancer OS",
+      "Productivity App"
+    ]
+  }
+]

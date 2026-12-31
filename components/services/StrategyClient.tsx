@@ -77,9 +77,9 @@ const content: PillarContent = {
     title: "Platforms and dashboards",
     accent: "we have built.",
     items: [
-      { name: "Odyssey", slug: "odyssey", img: "/assets/odyssey.png", desc: "A multi-tenant SaaS platform with real-time dashboards and role-based access." },
-      { name: "Trader SME", slug: "trader-sme", img: "/assets/trader-sme-featured.png", desc: "A trading dashboard web app for small businesses." },
-      { name: "Deliver My Motor", slug: "deliver-my-motor", img: "/assets/deliver-my-motor.png", desc: "A booking platform that replaced manual quoting for vehicle transport." },
+      { name: "Odyssey", slug: "odyssey", img: "/assets/odyssey.png", desc: "A workspace design demo with reports and permissions." },
+      { name: "Trader SME", slug: "trader-sme", img: "/assets/trader-sme-featured.png", desc: "A dashboard design demo with charts and trade history." },
+      { name: "Deliver My Motor", slug: "deliver-my-motor", img: "/assets/deliver-my-motor.png", desc: "A vehicle transport marketplace with online quote requests." },
     ],
   },
   tools: {

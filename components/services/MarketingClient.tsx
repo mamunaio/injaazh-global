@@ -80,7 +80,7 @@ const content: PillarContent = {
     items: [
       { name: "Montreal Moving", slug: "montreal-moving", img: "/assets/montreal-moving-featured.png", desc: "A moving website built around quote requests and local search." },
       { name: "Across Canada Movers", slug: "across-canada-movers", img: "/assets/across-canada-movers-featured.png", desc: "A long-distance moving website with an online booking portal." },
-      { name: "Exhaust Clean", slug: "exhaust-clean", img: "/assets/exhaust-clean.png", desc: "An automotive services website with a vehicle selector and enquiry flow." },
+      { name: "Exhaust Clean", slug: "exhaust-clean", img: "/assets/exhaust-clean.png", desc: "An automotive service design demo with vehicle categories and a contact form." },
     ],
   },
   tools: {

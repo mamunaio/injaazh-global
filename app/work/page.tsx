@@ -3,21 +3,19 @@ import { Metadata } from "next";
 import { connection } from "next/server";
 
 export const metadata: Metadata = {
-  title: "Featured Work & Case Studies | INJAAZH",
-  description: "Explore our portfolio of high-performance Next.js websites, technical SEO transformations, and enterprise digital solutions built by INJAAZH.",
+  title: "Portfolio & Client Websites | INJAAZH",
+  description: "Browse client websites, templates, design demos, and Injaazh products. Explore project screenshots and visit public sites.",
   alternates: {
     canonical: "https://injaazh.com/work",
   },
   openGraph: {
-    title: "Featured Work & Case Studies | INJAAZH",
-    description: "Explore our portfolio of high-performance Next.js websites, technical SEO transformations, and enterprise digital solutions built by INJAAZH.",
+    title: "Portfolio & Client Websites | INJAAZH",
+    description: "Browse client websites, templates, design demos, and Injaazh products. Explore project screenshots and visit public sites.",
     url: "https://injaazh.com/work",
     siteName: "INJAAZH",
     images: [
       {
-        url: "https://injaazh.com/assets/themes_jet_final.webp",
-        width: 1200,
-        height: 630,
+        url: "https://injaazh.com/assets/tuss.png",
         alt: "INJAAZH Featured Work",
       },
     ],
@@ -26,9 +24,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Featured Work & Case Studies | INJAAZH",
-    description: "Explore our portfolio of high-performance Next.js websites, technical SEO transformations, and enterprise digital solutions built by INJAAZH.",
-    images: ["https://injaazh.com/assets/themes_jet_final.webp"],
+    title: "Portfolio & Client Websites | INJAAZH",
+    description: "Browse client websites, templates, design demos, and Injaazh products. Explore project screenshots and visit public sites.",
+    images: ["https://injaazh.com/assets/tuss.png"],
   },
 };
 
@@ -43,8 +41,8 @@ export default async function WorkPage() {
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            "name": "Featured Work & Case Studies",
-            "description": "Explore our portfolio of high-performance Next.js websites, technical SEO transformations, and enterprise digital solutions built by INJAAZH.",
+            "name": "Portfolio & Client Websites",
+            "description": "Browse client websites, templates, design demos, and Injaazh products. Explore project screenshots and visit public sites.",
             "url": "https://injaazh.com/work",
             "publisher": {
               "@type": "Organization",

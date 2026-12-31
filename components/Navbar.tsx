@@ -172,11 +172,12 @@ export default function Navbar() {
         { name: "Custom Web Apps", link: "/services/web-dev/custom-web-apps" }
       ],
       caseStudy: {
-        title: "ThemesJet — Premium Marketplace",
+        title: "ThemesJet",
         image: "/assets/themes_jet_final.webp",
-        tags: "WEB DEV · MARKETPLACE · 🌐 GLOBAL",
-        stats: "500+ Assets · 10k+ Developers",
+        tags: "INJAAZH PRODUCT",
+        description: "Digital marketplace and templates",
         link: "/work/themesjet"
+
       }
     },
     {
@@ -188,11 +189,12 @@ export default function Navbar() {
         { name: "Motion Graphics", link: "/services/ui-ux-design/motion-graphics" }
       ],
       caseStudy: {
-        title: "B2B SaaS Dashboard Redesign",
-        image: "/assets/b2b_saas_dashboard_1780213845016.png",
-        tags: "UI/UX · B2B SAAS · 📊 ANALYTICS",
-        stats: "+300% Conversion · 4.9 User Rating",
-        link: "/work"
+        title: "Aegis",
+        image: "/assets/aegis.png",
+        tags: "DESIGN DEMO",
+        description: "Treasury and payment interfaces",
+        link: "/work/aegis"
+
       }
     },
     {
@@ -204,11 +206,12 @@ export default function Navbar() {
         { name: "Keyword Strategy", link: "/services/seo/keyword-strategy" }
       ],
       caseStudy: {
-        title: "AKA Moving SEO Growth",
+        title: "AKA Moving",
         image: "/assets/aka_moving_final.webp",
-        tags: "SEO · LOCAL B2C · 📈 GROWTH",
-        stats: "1.2M Organic Traffic · Top 3 Rankings",
-        link: "/work"
+        tags: "CLIENT WEBSITE",
+        description: "Bilingual moving services in Montreal",
+        link: "/work/aka-moving"
+
       }
     },
     {
@@ -220,11 +223,12 @@ export default function Navbar() {
         { name: "Conversion Optimization", link: "/services/marketing/conversion-optimization" }
       ],
       caseStudy: {
-        title: "Enterprise E-Commerce Scaling",
-        image: "/assets/enterprise_ecommerce_1780213870802.png",
-        tags: "MARKETING · E-COMMERCE · 🚀 SCALING",
-        stats: "5x ROAS · $2M Ad Spend Managed",
-        link: "/work"
+        title: "The Ultrasound Source",
+        image: "/assets/tuss.png",
+        tags: "CLIENT WEBSITE",
+        description: "Product catalog and quote requests",
+        link: "/work/the-ultrasound-source"
+
       }
     },
     {
@@ -236,11 +240,12 @@ export default function Navbar() {
         { name: "Copywriting", link: "/services/content/copywriting" }
       ],
       caseStudy: {
-        title: "Nexus Esports UI/UX Architecture",
+        title: "Nexus Esports",
         image: "/assets/nexus_esports.png",
-        tags: "UI/UX · ESPORTS · ⚡ GAMING",
-        stats: "Sub-Second LCP · Live Broadcast Hub",
+        tags: "DESIGN DEMO",
+        description: "Team rosters and match videos",
         link: "/work/nexus-esports"
+
       }
     },
     {
@@ -252,11 +257,12 @@ export default function Navbar() {
         { name: "UX Audits", link: "/services/strategy/ux-audits" }
       ],
       caseStudy: {
-        title: "Novacore Esports UI & Web Dev",
+        title: "NovaCore Esports",
         image: "/assets/novacore.png",
-        tags: "UI/UX · WEB DEV · ⚡ GAMING",
-        stats: "99/100 Core Web Vitals · Dynamic Match Center",
+        tags: "DESIGN DEMO",
+        description: "Match center and tournaments",
         link: "/work/novacore-esports"
+
       }
     },
   ];
@@ -479,14 +485,14 @@ export default function Navbar() {
                     })}
                   </div>
 
-                  {/* Featured Case Study Right Column */}
+                  {/* Featured project Right Column */}
                   <motion.div
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.5, delay: 0.4 }}
                     className="col-span-4 border-l border-primary/10 pl-8 relative"
                   >
-                    <div className="text-xs font-heading  text-[#6324FC] capitalize tracking-widest mb-4">Featured Case Study</div>
+                    <div className="text-xs font-heading  text-[#6324FC] capitalize tracking-widest mb-4">Featured project</div>
 
                     <AnimatePresence mode="wait">
                       {services.map((svc) => (
@@ -505,9 +511,9 @@ export default function Navbar() {
                               </div>
                               <div className="font-heading text-[12px] tracking-widest text-[#6324FC] mb-2">{svc.caseStudy.tags}</div>
                               <h4 className="font-heading text-2xl tracking-wide text-primary group-hover:text-[#6324FC] transition-colors mb-2">{svc.caseStudy.title}</h4>
-                              <div className="font-sans text-sm font-light text-primary/50 mb-3">{svc.caseStudy.stats}</div>
+                              <div className="font-sans text-sm font-light text-primary/50 mb-3">{svc.caseStudy.description}</div>
                               <p className="font-sans text-sm font-light text-primary/60 flex items-center gap-2 group-hover:text-primary transition-colors">
-                                View Full Study <ArrowRight className="w-4 h-4 text-[#6324FC]" />
+                                View project <ArrowRight className="w-4 h-4 text-[#6324FC]" />
                               </p>
                             </Link>
                           </motion.div>

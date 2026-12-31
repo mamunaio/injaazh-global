@@ -71,21 +71,14 @@ export default function DigitalExperience() {
         { text: "COMMERCE &", type: "purple" },
         { text: "NEXTJS", type: "outline" },
       ],
-      desc: "We engineer high-performance Next.js websites and headless commerce architectures. Built to dominate Core Web Vitals, pass Google's strictest performance algorithms, and scale enterprise revenue without limits.",
+      desc: "We build websites, stores, and custom applications around the tasks your customers need to complete.",
       tags: [
         "NEXT.JS WEB DEVELOPMENT",
         "ENTERPRISE HEADLESS CMS",
         "CUSTOM WEB APPLICATIONS",
       ],
-      kpis: [
-        { label: "PAGE SPEED", val: "99" },
-        { label: "UPTIME", val: "99.9%" },
-      ],
-      bars: [
-        { label: "PERFORMANCE", width: "98%" },
-        { label: "ACCESSIBILITY", width: "100%" },
-        { label: "SECURITY SCORE", width: "95%" },
-      ],
+      steps: ["Plan the page structure", "Build responsive templates", "Test the path to purchase"],
+
       cta: "INITIATE PROJECT",
     },
     {
@@ -95,21 +88,14 @@ export default function DigitalExperience() {
         { text: "SEARCH", type: "purple" },
         { text: "ARCHITECTURE", type: "solid" },
       ],
-      desc: "Dominate Google search with high-precision Technical SEO. We ensure your digital assets are crawled, indexed, and ranked with surgical precision across international markets — securing topical authority that compounds over time.",
+      desc: "We review how search engines discover your pages and where customers can find your services.",
       tags: [
         "ENTERPRISE SEO AUDIT",
         "INTERNATIONAL SEO STRATEGY",
         "PROGRAMMATIC SEO",
       ],
-      kpis: [
-        { label: "TRAFFIC GROWTH", val: "340%" },
-        { label: "RANKING", val: "Top 3" },
-      ],
-      bars: [
-        { label: "AUTHORITY", width: "88%" },
-        { label: "TRUST FLOW", width: "92%" },
-        { label: "INDEX RATE", width: "100%" },
-      ],
+      steps: ["Review crawling and indexing", "Map searches to service pages", "Prioritize technical fixes"],
+
       cta: "START YOUR AUDIT",
     },
     {
@@ -119,21 +105,14 @@ export default function DigitalExperience() {
         { text: "FOCUSED", type: "purple" },
         { text: "PERFORMANCE", type: "solid" },
       ],
-      desc: "Data-driven campaigns engineered for maximum market penetration. We align paid media, funnel architecture, and conversion psychology — turning ad spend into predictable, compounding revenue.",
+      desc: "We connect campaigns with landing pages and define how to measure inquiries and sales.",
       tags: [
         "GOOGLE & META ADS (PPC)",
         "GROWTH & FUNNEL STRATEGY",
         "CONVERSION RATE OPTIMIZATION",
       ],
-      kpis: [
-        { label: "AVG ROAS", val: "4.5x" },
-        { label: "CPA CUT", val: "40%" },
-      ],
-      bars: [
-        { label: "CONV. RATE", width: "8.5%" },
-        { label: "RETENTION", width: "90%" },
-        { label: "MARKET FIT", width: "95%" },
-      ],
+      steps: ["Define the audience", "Match ads to landing pages", "Review lead quality"],
+
       cta: "LAUNCH CAMPAIGN",
     },
     {
@@ -143,21 +122,14 @@ export default function DigitalExperience() {
         { text: "CONTENT", type: "purple" },
         { text: "ENGINES", type: "solid" },
       ],
-      desc: "Words that convert and content architectures that rank. We craft SEO-optimized editorial content, B2B copywriting, and semantic silos that capture high-intent readers and satisfy search intent at every stage.",
+      desc: "We turn product details and customer questions into useful pages, articles, and guides.",
       tags: [
         "B2B CONTENT MARKETING",
         "SEO COPYWRITING",
         "TOPICAL AUTHORITY SILOS",
       ],
-      kpis: [
-        { label: "ENGAGEMENT", val: "+120%" },
-        { label: "READ TIME", val: "4m 20s" },
-      ],
-      bars: [
-        { label: "READABILITY", width: "96%" },
-        { label: "SEO SCORE", width: "100%" },
-        { label: "VOICE SYNC", width: "92%" },
-      ],
+      steps: ["Plan topics around buyer questions", "Write and edit page content", "Review links and next steps"],
+
       cta: "GET CONTENT BRIEF",
     },
     {
@@ -167,17 +139,10 @@ export default function DigitalExperience() {
         { text: "PRODUCT", type: "purple" },
         { text: "STRATEGY", type: "solid" },
       ],
-      desc: "The blueprint for market dominance. We map your high-level business objectives to technical execution — then build the roadmap that turns ambition into measurable market share.",
+      desc: "We work with your team to prioritize the changes that support your business goals.",
       tags: ["POSITIONING", "UX AUDIT", "SCALE"],
-      kpis: [
-        { label: "SHARE", val: "+25%" },
-        { label: "GROWTH", val: "Exp" },
-      ],
-      bars: [
-        { label: "ALIGNMENT", width: "100%" },
-        { label: "UX MATURITY", width: "88%" },
-        { label: "VELOCITY", width: "95%" },
-      ],
+      steps: ["Clarify business goals", "Review the customer journey", "Agree on a practical roadmap"],
+
       cta: "CONSULT STRATEGY",
     },
   ];
@@ -360,48 +325,18 @@ export default function DigitalExperience() {
                   {/* Decorative Scan Line */}
                   <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-[#6324FC] to-transparent animate-scan opacity-30" />
 
-                  <div
-                    className="grid grid-cols-2 gap-6 md:gap-12 mb-10 md:mb-16"
-                    style={{ transform: "translateZ(50px)" }}
-                  >
-                    {content[activeTab].kpis.map((kpi, idx) => (
-                      <div key={idx} className="space-y-1">
-                        <div className="font-heading text-4xl md:text-5xl text-neutral-900 dark:text-white tracking-tighter drop-shadow-2xl whitespace-nowrap">
-                          {kpi.val}
-                        </div>
-                        <div className="font-heading  text-[12px] md:text-xs tracking-[0.3em] text-[#6324FC] dark:text-[#00E5FF] capitalize font-semibold">
-                          {kpi.label}
-                        </div>
-                      </div>
-                    ))}
+                  <div className="relative" style={{ transform: "translateZ(30px)" }}>
+                    <h3 className="mb-6 font-heading text-3xl tracking-tight">What we work on</h3>
+                    <ol className="divide-y divide-black/10 dark:divide-white/10">
+                      {content[activeTab].steps.map((step, index) => (
+                        <li className="flex items-start gap-5 py-6" key={step}>
+                          <span className="font-mono text-[#6324FC] dark:text-[#00E5FF]">0{index + 1}</span>
+                          <span className="text-lg font-medium leading-snug">{step}</span>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
 
-                  <div
-                    className="space-y-6"
-                    style={{ transform: "translateZ(30px)" }}
-                  >
-                    {content[activeTab].bars.map((bar, idx) => (
-                      <div key={idx} className="space-y-2">
-                        <div className="flex justify-between font-heading  text-[12px] tracking-[0.2em] text-neutral-700 dark:text-white/70 capitalize ">
-                          <span>{bar.label}</span>
-                          <span className="text-neutral-900 dark:text-white font-bold">
-                            {bar.width}
-                          </span>
-                        </div>
-                        <div className="relative h-1.5 bg-neutral-200 dark:bg-white/[0.05] rounded-full overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: bar.width }}
-                            transition={{
-                              duration: 1.5,
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
-                            className="absolute inset-0 bg-gradient-to-r from-[#6324FC] to-[#00E5FF] shadow-[0_0_15px_rgba(99,36,252,0.5)]"
-                          />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
                 </motion.div>
               </div>
             </motion.div>

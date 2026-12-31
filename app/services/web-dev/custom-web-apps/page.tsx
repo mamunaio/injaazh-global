@@ -309,7 +309,7 @@ export default function CustomWebAppsPage() {
                 Related work <span className="italic text-[#5220C6] dark:text-[#A78BFA]">Trader SME.</span>
               </h2>
               <p className="mb-6 text-base leading-relaxed text-neutral-600 dark:text-white/70">
-                Explore the Trader SME web app in our portfolio for an example of a finance dashboard and listing interface.
+                Explore the Trader SME dashboard demo in our portfolio for an example of a finance dashboard and listing interface.
               </p>
               <Link href="/work/trader-sme" className="group inline-flex min-h-11 max-w-full items-center justify-center gap-3 rounded-full bg-[#6324FC] px-5 py-3 font-mono text-sm font-semibold uppercase tracking-wider text-white shadow-sm transition-[background-color,box-shadow] hover:bg-[#521BD6] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6324FC] dark:focus-visible:outline-[#00E5FF]">
                 View Trader SME

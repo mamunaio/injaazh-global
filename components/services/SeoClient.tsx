@@ -79,7 +79,7 @@ const content: PillarContent = {
     items: [
       { name: "AKA Moving", slug: "aka-moving", img: "/assets/aka-moving.png", desc: "A bilingual moving company website with local SEO and structured data." },
       { name: "The Ultrasound Source", slug: "the-ultrasound-source", img: "/assets/tuss.png", desc: "SEO for a medical equipment supplier, where accuracy and trust matter." },
-      { name: "Exhaust Clean", slug: "exhaust-clean", img: "/assets/exhaust-clean.png", desc: "An automotive services website with local SEO and schema markup." },
+      { name: "Exhaust Clean", slug: "exhaust-clean", img: "/assets/exhaust-clean.png", desc: "An automotive service design demo with vehicle categories and a contact form." },
     ],
   },
   tools: {

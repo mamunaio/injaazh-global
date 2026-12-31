@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
 import Counter from "@/components/Counter";
-
+import { catalogProjects } from "@/lib/projectsData";
 const timeline = [
   {
     year: "2023",
@@ -34,88 +34,27 @@ const timeline = [
   },
   {
     year: "2026",
-    title: "100+ Clients and Growing",
-    desc: "100+ clients served worldwide, with web development, technical SEO and content engineered for measurable growth.",
+    title: "Client work and our own products",
+    desc: "Our portfolio includes client websites, product design demos, and our own software.",
   },
 ];
 
-const clients = [
-  {
-    name: "ThemesJet",
-    industry: "Digital Marketplace",
-    location: "Global",
-    accent: "group-hover:bg-[#6324FC]",
-    image: "/assets/themes_jet_final.webp",
-  },
-  {
-    name: "B2B SaaS Analytics",
-    industry: "FinTech & UI/UX",
-    location: "New York, US",
-    accent: "group-hover:bg-[#00E5FF]",
-    image: "/assets/b2b_saas_dashboard_1780213845016.png",
-  },
-  {
-    name: "AKA Moving",
-    industry: "Logistics & Transport",
-    location: "Toronto, CA",
-    accent: "group-hover:bg-[#FACC15]",
-    image: "/assets/aka_moving_final.webp",
-  },
-  {
-    name: "Apex E-Commerce",
-    industry: "Retail Marketing",
-    location: "Sydney, AU",
-    accent: "group-hover:bg-[#FF3366]",
-    image: "/assets/enterprise_ecommerce_1780213870802.png",
-  },
-  {
-    name: "Nexus Esports",
-    industry: "UI/UX & Web Dev",
-    location: "Los Angeles, US",
-    accent: "group-hover:bg-[#FF2D55]",
-    image: "/assets/nexus_esports.png",
-  },
-  {
-    name: "Novacore",
-    industry: "UI/UX & Web Dev",
-    location: "London, UK",
-    accent: "group-hover:bg-[#00FF66]",
-    image: "/assets/novacore.png",
-  },
-];
+const clientProjects = catalogProjects.filter(p => p.kind === "Client website");
+const clients = clientProjects.slice(0, 6).map(project => ({
+  name: project.title,
+  slug: project.slug,
+  image: project.img,
+  industry: project.category,
+  location: project.kind,
+  accent: "group-hover:bg-[#6324FC]",
+}));
 
-const featuredCaseStudies = [
-  {
-    slug: "themesjet",
-    title: "ThemesJet — Web Dev",
-    image: "/assets/themes-jet.png",
-  },
-  {
-    slug: "aegis",
-    title: "Aegis — B2B FinTech Platform",
-    image: "/assets/aegis.png",
-  },
-  {
-    slug: "aka-moving",
-    title: "AKA Moving — SEO Strategy",
-    image: "/assets/aka-moving.png",
-  },
-  {
-    slug: "pawsome",
-    title: "Pawsome — Pet Care E-Commerce",
-    image: "/assets/pawsome.png",
-  },
-  {
-    slug: "nexus-esports",
-    title: "Nexus Esports — UI/UX & Web Dev",
-    image: "/assets/nexus_esports.png",
-  },
-  {
-    slug: "novacore-esports",
-    title: "Novacore — UI/UX & Web Dev",
-    image: "/assets/novacore.png",
-  },
-];
+const featuredCaseStudies = clientProjects.slice(6, 12).map(project => ({
+  title: project.title,
+  slug: project.slug,
+  image: project.img,
+  category: project.category,
+}));
 
 export default function AgencyClient() {
   const { openModal } = useProjectModal();
@@ -256,17 +195,8 @@ export default function AgencyClient() {
                 <span className="italic text-[#6324FC]">The Noise.</span>
               </h3>
               <p className="font-sans font-normal dark:font-light text-2xl md:text-3xl leading-[1.4] text-neutral-700 dark:text-white/70 max-w-2xl relative z-10">
-                The internet is flooded with generic templates. We exist to
-                build{" "}
-                <strong className="font-semibold dark:font-normal text-neutral-900 dark:text-white">
-                  enterprise web applications
-                </strong>{" "}
-                that scale. We engineer{" "}
-                <strong className="font-semibold dark:font-normal text-neutral-900 dark:text-white">
-                  high-converting UI/UX designs
-                </strong>{" "}
-                and deploy advanced SEO strategies that capture absolute market
-                share.
+              We bring web development, design, content, and technical SEO together to help people find your business and use your website.
+
               </p>
             </motion.div>
 
@@ -283,10 +213,10 @@ export default function AgencyClient() {
                 <Globe className="w-5 h-5 text-[#00E5FF]" />
               </div>
               <h4 className="font-heading text-7xl tracking-tighter text-neutral-900 dark:text-white mb-2">
-                <Counter value="10+" />
+                <Counter value={String(clientProjects.length)} />
               </h4>
               <p className="font-heading text-[14px] tracking-widest text-neutral-500 dark:text-white/50 capitalize">
-                Countries Served
+                Client sites in our portfolio
               </p>
             </motion.div>
 
@@ -303,10 +233,10 @@ export default function AgencyClient() {
                 <Zap className="w-5 h-5 text-[#6324FC]" />
               </div>
               <h4 className="font-heading text-7xl tracking-tighter text-neutral-900 dark:text-white mb-2">
-                <Counter value="100+" />
+                <Counter value={String(catalogProjects.length)} />
               </h4>
               <p className="font-heading text-[14px] tracking-widest text-neutral-600 dark:text-white/70 capitalize">
-                Clients Served
+                Portfolio projects
               </p>
             </motion.div>
           </div>
@@ -349,10 +279,8 @@ export default function AgencyClient() {
                 Enterprise Web Engineering
               </h3>
               <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/50 leading-relaxed">
-                We deploy scalable, production-ready code architectures built
-                for speed and security. We guarantee Core Web Vitals compliance
-                and 99/100 PageSpeed scores, ensuring your technical SEO
-                foundation is flawless.
+                  We test layouts, loading behavior, and interactions on key pages. Speed targets depend on the site, hosting, and third-party integrations.
+
               </p>
             </motion.div>
           </div>
@@ -365,7 +293,7 @@ export default function AgencyClient() {
           <div className="flex items-center gap-4 mb-16">
             <div className="w-12 h-[1px] bg-[#6324FC]" />
             <span className="font-heading text-sm tracking-[0.5em] text-[#6324FC] capitalize">
-              Enterprise Clientele
+              Selected client websites
             </span>
           </div>
 
@@ -402,18 +330,18 @@ export default function AgencyClient() {
             </motion.div>
 
             {clients.map((client, idx) => (
-              <div
+              <Link href={`/work/${client.slug}`}
                 key={idx}
                 onMouseEnter={() => setHoveredClient(idx)}
                 onMouseLeave={() => setHoveredClient(null)}
-                className="group relative border-b border-black/10 dark:border-white/5 py-12 px-8 flex flex-col md:flex-row md:items-center justify-between cursor-pointer overflow-hidden transition-all duration-500 hover:px-12 z-10"
+                className="group relative border-b border-black/10 dark:border-white/5 py-9 px-4 sm:px-8 flex flex-col md:flex-row md:items-center gap-4 justify-between cursor-pointer overflow-hidden transition-all duration-500 lg:hover:px-10 z-10"
               >
                 {/* Dynamic Hover Background */}
                 <div
                   className={`absolute inset-0 opacity-0 group-hover:opacity-10 transition-opacity duration-500 ${client.accent}`}
                 />
 
-                <h3 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize relative z-10 text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors duration-500">
+                <h3 className="font-heading min-w-0 text-3xl sm:text-4xl lg:text-5xl xl:text-6xl leading-[1.05] [overflow-wrap:anywhere] tracking-tighter relative z-10 text-neutral-900 dark:text-white group-hover:text-[#6324FC] dark:group-hover:text-white transition-colors duration-500">
                   {client.name}
                 </h3>
 
@@ -436,7 +364,7 @@ export default function AgencyClient() {
                     <ArrowRight className="relative z-10 w-6 h-6 text-[#6324FC] group-hover:text-[#6324FC] dark:group-hover:text-white transition-all duration-500" />
                   </div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -464,9 +392,8 @@ export default function AgencyClient() {
                 </h2>
                 <div className="w-24 h-[1px] bg-gradient-to-r from-[#00E5FF] to-transparent mb-8" />
                 <p className="font-sans font-light text-lg text-neutral-600 dark:text-white/60 max-w-md leading-relaxed">
-                  From a hyper-focused web development studio to a
-                  full-service digital agency trusted by 100+ clients
-                  worldwide.
+              Our work has grown from web development to include design, search, and content.
+
                 </p>
               </div>
             </div>
@@ -506,12 +433,12 @@ export default function AgencyClient() {
           <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
             <div>
               <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize mb-4 text-neutral-900 dark:text-white">
-                AGENCY <br />
-                <span className="italic text-[#6324FC]">CASE STUDIES</span>
+                MORE <br />
+                <span className="italic text-[#6324FC]">CLIENT WORK</span>
               </h2>
               <p className="font-sans font-light text-neutral-600 dark:text-white/40 max-w-md">
-                A glimpse into the digital products, headless commerce
-                platforms, and web applications we&apos;ve engineered.
+                Explore the service pages and product catalogs behind these client sites.
+
               </p>
             </div>
             <Link href="/work" className="font-heading text-[14px] text-[#6324FC] tracking-widest capitalize flex items-center gap-2 hover:text-neutral-900 dark:hover:text-white transition-colors font-semibold">
@@ -543,10 +470,10 @@ export default function AgencyClient() {
                 {/* Bottom Slide-up Details */}
                 <div className="absolute bottom-0 left-0 w-full p-8 bg-gradient-to-t from-white via-white/80 dark:from-[#060608] dark:via-[#060608]/80 to-transparent pointer-events-none translate-y-full opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-700 ease-out">
                   <div className="font-heading text-[14px] text-[#6324FC] dark:text-[#00E5FF] tracking-widest mb-2 uppercase font-semibold">
-                    {item.title.includes('—') ? item.title.split('—')[1].trim() : "Case Study"}
+                      {item.category}
                   </div>
-                  <h3 className="font-heading text-3xl text-neutral-900 dark:text-white tracking-wide">
-                    {item.title.includes('—') ? item.title.split('—')[0].trim() : item.title}
+                  <h3 className="font-heading text-2xl lg:text-3xl [overflow-wrap:anywhere] text-neutral-900 dark:text-white tracking-tight">
+                      {item.title}
                   </h3>
                 </div>
               </Link>

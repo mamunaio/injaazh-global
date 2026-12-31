@@ -9,9 +9,7 @@ import {
   Zap,
   CheckCircle2,
   ArrowRight,
-  Gauge,
-  Terminal,
-  TrendingUp,
+
 } from "lucide-react";
 import { useProjectModal } from "@/components/ProjectModalContext";
 import { useCardSpotlight } from "./ui/CardSpotlight";
@@ -25,13 +23,13 @@ const steps = [
     icon: Hexagon,
     desc: "Every Injaazh engagement begins with a forensic technical SEO audit, full Core Web Vitals profiling, and competitor keyword gap analysis. We uncover structural bottlenecks and engineer a surgical roadmap tailored for global search dominance.",
     deliverables: [
-      "100% Core Web Vitals, indexation & crawl budget audit",
+      "Core Web Vitals, indexing, and crawl review",
       "Competitor search gap & programmatic keyword roadmap",
       "Full-stack security, API gateway & headless architecture specs",
     ],
     tags: ["MARKET RESEARCH", "ENTERPRISE SEO AUDIT", "TECHNICAL BLUEPRINT"],
     accentColor: "#6324FC",
-    previewType: "audit",
+    question: "Where do visitors lose their way, and which pages need attention first?",
   },
   {
     id: "02",
@@ -47,7 +45,7 @@ const steps = [
     ],
     tags: ["DESIGN SYSTEMS", "UI/UX ARCHITECTURE", "CONVERSION PSYCHOLOGY"],
     accentColor: "#8B5CF6",
-    previewType: "design",
+    question: "Can a customer understand the offer and find the next step on a phone?",
   },
   {
     id: "03",
@@ -55,328 +53,33 @@ const steps = [
     title: "NEXT.JS CORE ENGINEERING",
     subtitle: "Edge Runtime Infrastructure & Sub-Second Latency",
     icon: Cpu,
-    desc: "Speed is a competitive moat. We deploy ultra-fast Next.js architectures on edge runtime — guaranteeing sub-second TTFB, 99/100 Google Lighthouse scores, and zero technical debt across international deployments.",
+    desc: "We build the agreed features, check the main customer journeys, and test speed and accessibility before launch.",
     deliverables: [
       "Next.js 15 App Router with Edge SSR & ISR caching layer",
       "Headless CMS, GraphQL & enterprise API integrations",
-      "Sub-second load speeds & automated security headers",
+      "Page performance testing and deployment checks",
     ],
-    tags: ["NEXT.JS 15", "EDGE RUNTIME", "CORE WEB VITALS 99+"],
+    tags: ["NEXT.JS", "DEPLOYMENT", "CORE WEB VITALS"],
     accentColor: "#6324FC",
-    previewType: "engineering",
+    question: "Do forms, navigation, and integrations work on the devices customers use?",
   },
   {
     id: "04",
     phase: "PHASE 04 // ONGOING",
-    title: "SCALE, DOMINATE & EXPAND",
-    subtitle: "Programmatic Growth & Algorithmic Search Dominance",
+    title: "MEASURE AND IMPROVE",
+    subtitle: "Search visibility and customer journeys",
     icon: Zap,
-    desc: "Deployment is just Day One. We deploy programmatic content silos, comprehensive JSON-LD schema networks, and continuous CRO experiments to turn your digital platform into a high-converting growth engine.",
+    desc: "After launch, we can review search visibility and customer activity, then choose the next improvement based on what visitors actually do.",
     deliverables: [
       "Structured data / JSON-LD schema syndication",
       "Real-time analytics telemetry & conversion funnel optimization",
-      "Programmatic SEO expansion & international keyword dominance",
+      "Content planning and local search research",
     ],
     tags: ["TECHNICAL SEO", "SCHEMA NETWORKS", "CONVERSION RATE OPT."],
     accentColor: "#8B5CF6",
-    previewType: "growth",
+    question: "Which pages lead to inquiries, and what should we test next?",
   },
 ];
-
-/**
- * Editorial Engineering Technical Evidence Area
- * Replaces nested-card SaaS dashboard with a refined, borderless architectural specification panel.
- */
-function TechnicalEvidencePanel({ type }: { type: string }) {
-  if (type === "audit") {
-    return (
-      <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between">
-        {/* Header Row */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-              <Gauge className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            </div>
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
-                LIGHTHOUSE PERFORMANCE
-              </span>
-              <span className="font-mono text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
-                Core Web Vitals Spec
-              </span>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            100/100 PASSED
-          </span>
-        </div>
-
-        {/* 4-Metric Clean Editorial Specification Grid (Borderless, Hairline Separated) */}
-        <div className="grid grid-cols-2 divide-x divide-y divide-black/[0.06] dark:divide-white/[0.06] my-4 border-y border-black/[0.06] dark:border-white/[0.06]">
-          <div className="p-3 sm:p-3.5">
-            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
-              FIRST CONTENTFUL PAINT
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
-                0.4
-              </span>
-              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">s</span>
-              <span className="ml-auto text-[10px] font-mono text-neutral-400 dark:text-white/30">p99</span>
-            </div>
-          </div>
-
-          <div className="p-3 sm:p-3.5">
-            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
-              TIME TO FIRST BYTE
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
-                38
-              </span>
-              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">ms</span>
-              <span className="ml-auto text-[10px] font-mono text-neutral-400 dark:text-white/30">Edge</span>
-            </div>
-          </div>
-
-          <div className="p-3 sm:p-3.5">
-            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
-              CUMULATIVE LAYOUT SHIFT
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
-                0.00
-              </span>
-              <span className="ml-auto text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Zero Shift</span>
-            </div>
-          </div>
-
-          <div className="p-3 sm:p-3.5">
-            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-1">
-              TOTAL BLOCKING TIME
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading text-2xl font-bold text-neutral-900 dark:text-white tracking-tight">
-                0
-              </span>
-              <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">ms</span>
-              <span className="ml-auto text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Instant</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer Audit Governance */}
-        <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-neutral-500 dark:text-white/50">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            Security Audit: Grade A+
-          </span>
-          <span className="font-medium text-emerald-600 dark:text-emerald-400">
-            0 Vulnerabilities
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "design") {
-    return (
-      <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between">
-        {/* Header Row */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 flex items-center justify-center">
-              <Layers className="w-3.5 h-3.5 text-[#8B5CF6]" />
-            </div>
-            <div>
-              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
-                GLOBAL TOKEN ARCHITECTURE
-              </span>
-              <span className="font-mono text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
-                Design System Specification
-              </span>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#8B5CF6]/10 border border-[#8B5CF6]/20 text-[#8B5CF6] font-mono text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
-            FIGMA // 60 FPS
-          </span>
-        </div>
-
-        {/* Technical Token Rows (Clean, Hairline Separated) */}
-        <div className="my-4 divide-y divide-black/[0.06] dark:divide-white/[0.06] border-y border-black/[0.06] dark:border-white/[0.06]">
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="font-mono text-[12px] text-neutral-600 dark:text-white/60">Palette Tokens</span>
-            <div className="flex items-center gap-2">
-              <div className="flex -space-x-1">
-                <span className="w-4 h-4 rounded-full bg-[#6324FC] ring-2 ring-white dark:ring-[#0B0B11]" title="Primary Purple (#6324FC)" />
-                <span className="w-4 h-4 rounded-full bg-[#8B5CF6] ring-2 ring-white dark:ring-[#0B0B11]" title="Secondary Violet (#8B5CF6)" />
-                <span className="w-4 h-4 rounded-full bg-[#00E5FF] ring-2 ring-white dark:ring-[#0B0B11]" title="Cyan Accent (#00E5FF)" />
-                <span className="w-4 h-4 rounded-full bg-[#0E0E14] ring-2 ring-white dark:ring-[#0B0B11]" title="Obsidian Surface (#0E0E14)" />
-              </div>
-              <span className="font-mono text-[11px] text-neutral-400 dark:text-white/40 font-semibold">4 Tokens</span>
-            </div>
-          </div>
-
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="font-mono text-[12px] text-neutral-600 dark:text-white/60">Typography Scale</span>
-            <span className="font-mono text-[12px] font-semibold text-neutral-900 dark:text-white">
-              Cabinet <span className="text-neutral-400 font-normal">+</span> JetBrains Mono
-            </span>
-          </div>
-
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="font-mono text-[12px] text-neutral-600 dark:text-white/60">Responsive Geometry</span>
-            <span className="font-mono text-[12px] font-semibold text-emerald-600 dark:text-emerald-400">
-              Fluid 12-Column Grid
-            </span>
-          </div>
-        </div>
-
-        {/* Footer Standard */}
-        <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-neutral-500 dark:text-white/50">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#8B5CF6]" />
-            Awwwards Aesthetic Standard
-          </span>
-          <span className="font-medium text-[#8B5CF6]">
-            Verified Accessible (AAA)
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  if (type === "engineering") {
-    return (
-      <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between font-mono">
-        {/* Header Row */}
-        <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-6 h-6 rounded-lg bg-[#6324FC]/10 border border-[#6324FC]/20 flex items-center justify-center">
-              <Terminal className="w-3.5 h-3.5 text-[#6324FC] dark:text-[#8B5CF6]" />
-            </div>
-            <div>
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
-                EDGE RUNTIME TELEMETRY
-              </span>
-              <span className="text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
-                Serverless Manifest
-              </span>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#6324FC]/10 border border-[#6324FC]/20 text-[#6324FC] dark:text-[#8B5CF6] text-[11px] font-bold">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC] dark:bg-[#8B5CF6]" />
-            NEXT.JS 15 APP ROUTER
-          </span>
-        </div>
-
-        {/* Clean Syntax Manifest */}
-        <div className="my-3 p-3.5 rounded-xl bg-white dark:bg-[#07070A] border border-black/[0.06] dark:border-white/[0.06] text-[11px] leading-relaxed text-neutral-800 dark:text-neutral-200">
-          <div className="text-neutral-400 dark:text-neutral-500 mb-1">{"// Edge SSR Middleware & Cache Header"}</div>
-          <div>
-            <span className="text-[#6324FC] dark:text-[#A78BFA] font-semibold">export const</span> runtime ={" "}
-            <span className="text-emerald-600 dark:text-emerald-400">&apos;edge&apos;</span>;
-          </div>
-          <div>
-            <span className="text-[#6324FC] dark:text-[#A78BFA] font-semibold">export async function</span>{" "}
-            <span className="text-[#6324FC] dark:text-[#00E5FF]">GET</span>() &#123;
-          </div>
-          <div className="pl-4">
-            <span className="text-[#6324FC] dark:text-[#A78BFA] font-semibold">return</span> Response.json(&#123;{" "}
-            <span className="text-[#6324FC] dark:text-[#00E5FF]">ttfb</span>:{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">&apos;38ms&apos;</span>,{" "}
-            <span className="text-[#6324FC] dark:text-[#00E5FF]">cache</span>:{" "}
-            <span className="text-emerald-600 dark:text-emerald-400">&apos;HIT&apos;</span> &#125;);
-          </div>
-          <div>&#125;</div>
-        </div>
-
-        {/* Footer Standard */}
-        <div className="flex items-center justify-between pt-3 border-t border-black/[0.06] dark:border-white/[0.06] text-[11px] text-neutral-500 dark:text-white/50">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            Global Edge CDN: 300+ PoPs
-          </span>
-          <span className="font-medium text-emerald-600 dark:text-emerald-400">
-            99.99% SLA Uptime
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full h-full rounded-2xl bg-neutral-50/80 dark:bg-white/[0.02] border border-black/[0.06] dark:border-white/[0.06] p-5 sm:p-6 flex flex-col justify-between">
-      {/* Header Row */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-black/[0.06] dark:border-white/[0.06]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center">
-            <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div>
-            <span className="font-mono text-[11px] uppercase tracking-wider font-semibold text-neutral-900 dark:text-white block leading-tight">
-              SEARCH DOMINANCE TELEMETRY
-            </span>
-            <span className="font-mono text-[10px] text-neutral-500 dark:text-white/40 block leading-tight">
-              Algorithmic Growth Engine
-            </span>
-          </div>
-        </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-mono text-[11px] font-bold">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-          GEO & AEO OPTIMIZED
-        </span>
-      </div>
-
-      {/* 2 Prominent Metric Rows (Clean & High Contrast) */}
-      <div className="my-4 divide-y divide-black/[0.06] dark:divide-white/[0.06] border-y border-black/[0.06] dark:border-white/[0.06]">
-        <div className="py-3 flex items-center justify-between">
-          <div>
-            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-0.5">
-              ORGANIC TRAFFIC SCALE
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading text-3xl font-bold text-neutral-900 dark:text-white tracking-tight">
-                +340
-              </span>
-              <span className="font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">%</span>
-            </div>
-          </div>
-          <span className="font-mono text-[11px] text-emerald-600 dark:text-emerald-400 font-bold px-2 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">
-            COMPOUNDING
-          </span>
-        </div>
-
-        <div className="py-3 flex items-center justify-between">
-          <div>
-            <span className="font-mono text-[10px] tracking-wider text-neutral-500 dark:text-white/40 uppercase block mb-0.5">
-              COMPETITIVE SERP RANKINGS
-            </span>
-            <span className="font-heading text-xl font-bold text-neutral-900 dark:text-white tracking-tight">
-              Top 3 Dominance
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-[#6324FC] dark:text-[#8B5CF6] px-2 py-1 rounded bg-[#6324FC]/10 border border-[#6324FC]/20 font-semibold">
-            High Intent
-          </span>
-        </div>
-      </div>
-
-      {/* Footer Standard */}
-      <div className="flex items-center justify-between pt-3 text-[11px] font-mono text-neutral-500 dark:text-white/50">
-        <span className="flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          Rich Snippet Silos: Active
-        </span>
-        <span className="font-medium text-emerald-600 dark:text-emerald-400">
-          Zero Technical Debt
-        </span>
-      </div>
-    </div>
-  );
-}
 
 function DeckCardInner({
   step,
@@ -696,10 +399,11 @@ export default function OurProcess() {
                       ))}
                     </div>
 
-                    {/* Technical Evidence Panel */}
-                    <div className="pt-1">
-                      <TechnicalEvidencePanel type={step.previewType} />
+                    <div className="rounded-2xl border border-black/10 bg-black/[0.02] p-5 dark:border-white/10 dark:bg-white/[0.03]">
+                      <span className="font-mono text-sm uppercase text-[#6324FC] dark:text-[#00E5FF]">Review question</span>
+                      <p className="mt-2 text-lg font-medium">{step.question}</p>
                     </div>
+
                   </div>
                 </DeckCardInner>
               </div>

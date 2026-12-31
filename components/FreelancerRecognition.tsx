@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { ArrowUpRight, BadgeCheck } from "lucide-react";
 
-const PROFILE_URL = "https://www.freelancer.com/u/mhmamun360";
+import { founderProfile } from "@/lib/trust";
 
 // Figures from the Freelancer.com 2026 recap (1 Jan to 30 Nov 2026).
 const stats = [
@@ -25,7 +25,7 @@ export default function FreelancerRecognition() {
             <span className="h-[1px] w-12 bg-gradient-to-r from-[#6324FC] to-[#00E5FF]" />
             <span className="font-mono text-[14px] md:text-sm tracking-[0.3em] text-[#6324FC] uppercase font-semibold flex items-center gap-2">
               <BadgeCheck className="w-4 h-4 text-[#00E5FF]" aria-hidden="true" />
-              Verified on Freelancer.com
+              Freelancer.com · Founder profile
             </span>
           </div>
 
@@ -38,8 +38,8 @@ export default function FreelancerRecognition() {
           </h2>
 
           <p className="font-sans font-light text-neutral-600 dark:text-white/70 text-base md:text-lg leading-relaxed max-w-xl mb-10">
-            Our founder, Md Mamun, earned Freelancer.com&apos;s Gold recap card for 2026, with web development as the
-            top skill. Every figure below comes from the platform itself and can be checked on the public profile.
+              These figures come from the Freelancer.com recap for our founder, Md Mamun. Web development was his top skill during this period.
+
           </p>
 
           <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-10">
@@ -55,21 +55,21 @@ export default function FreelancerRecognition() {
           </dl>
 
           <a
-            href={PROFILE_URL}
+            href={founderProfile}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-[#6324FC]/40 px-6 py-3 font-heading text-sm uppercase tracking-widest text-neutral-900 dark:text-white hover:bg-[#6324FC] hover:text-white hover:border-[#6324FC] transition-colors"
           >
-            View the verified profile
+              View Md Mamun on Freelancer.com
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </a>
           <p className="mt-4 font-mono text-[12px] text-neutral-400 dark:text-white/35">
-            Stats from 1 Jan to 30 Nov 2026, as published by Freelancer.com.
+              Founder activity from January 1 through November 30, 2026.
           </p>
         </div>
 
         <a
-          href={PROFILE_URL}
+          href={founderProfile}
           target="_blank"
           rel="noopener noreferrer"
           className="block mx-auto w-full max-w-[420px] rounded-[28px] overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.25)] hover:-translate-y-1 transition-transform duration-500"

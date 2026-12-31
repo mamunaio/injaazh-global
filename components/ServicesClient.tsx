@@ -32,8 +32,8 @@ interface ServicePillar {
   filterCategory: "all" | "engineering" | "design" | "search" | "growth" | "strategy";
   desc: string;
   capabilities: string[];
-  metricValue: string;
-  metricLabel: string;
+  focusTitle: string;
+  focusDetail: string;
   image: string;
   accentColor: string;
   lightMetricColor?: string;
@@ -49,17 +49,17 @@ const servicesData: ServicePillar[] = [
     slug: "web-dev",
     category: "CORE ARCHITECTURE",
     filterCategory: "engineering",
-    desc: "We engineer lightning-fast Next.js 15 architectures, headless Shopify Plus platforms, and high-concurrency cloud web apps. Zero bloated templates — only bespoke, edge-rendered code with sub-second load times.",
+    desc: "We build stores, websites, and web applications with a focus on maintainability, performance, and the needs of your customers.",
     capabilities: [
       "Next.js 15 & React 19",
       "Headless Shopify Plus",
       "Edge Computing & Cloud APIs",
-      "Sub-Second TTFB Guarantee",
+      "Server response time testing",
       "Microservices Architecture",
       "Enterprise Headless CMS"
     ],
-    metricValue: "99 / 100",
-    metricLabel: "Core Web Vitals Pass Rate",
+    focusTitle: "Build",
+    focusDetail: "Web applications",
     image: "/assets/enterprise_ecommerce_1780213870802.png",
     accentColor: "#6324FC",
     icon: Code2,
@@ -81,8 +81,8 @@ const servicesData: ServicePillar[] = [
       "Accessibility & WCAG 2.1 AA",
       "Multi-Platform Responsive Systems"
     ],
-    metricValue: "+68%",
-    metricLabel: "C-Level Engagement Velocity",
+    focusTitle: "Design",
+    focusDetail: "Interfaces and prototypes",
     image: "/assets/b2b_saas_dashboard_1780213845016.png",
     accentColor: "#00E5FF",
     lightMetricColor: "#087889",
@@ -105,8 +105,8 @@ const servicesData: ServicePillar[] = [
       "International Multi-Region SEO",
       "Algorithmic Penalty Recovery"
     ],
-    metricValue: "+240%",
-    metricLabel: "Average Organic Revenue Scaling",
+    focusTitle: "Search",
+    focusDetail: "Technical SEO reviews",
     image: "/assets/nexus_esports.png",
     accentColor: "#00FFA3",
     lightMetricColor: "#087C59",
@@ -129,8 +129,8 @@ const servicesData: ServicePillar[] = [
       "Automated Retention Workflows",
       "Full-Funnel CAC Optimization"
     ],
-    metricValue: "3.8x",
-    metricLabel: "Average Client ROAS Across Campaigns",
+    focusTitle: "Reach",
+    focusDetail: "Campaign planning",
     image: "/assets/themes_jet_final.webp",
     accentColor: "#F59E0B",
     lightMetricColor: "#985600",
@@ -153,8 +153,8 @@ const servicesData: ServicePillar[] = [
       "Editorial Brand Narratives",
       "Search-Optimized Case Studies"
     ],
-    metricValue: "12,000+",
-    metricLabel: "Average Words of Bespoke Pillar Copy",
+    focusTitle: "Content",
+    focusDetail: "Editorial planning",
     image: "/assets/aka_moving_final.webp",
     accentColor: "#EC4899",
     icon: PenTool,
@@ -176,8 +176,8 @@ const servicesData: ServicePillar[] = [
       "C-Suite Technology Advisory",
       "Vendor & Architecture Selection"
     ],
-    metricValue: "100%",
-    metricLabel: "Confidentiality & NDA Security",
+    focusTitle: "Strategy",
+    focusDetail: "Project roadmap",
     image: "/assets/novacore.png",
     accentColor: "#8B5CF6",
     icon: Compass,
@@ -213,11 +213,11 @@ const deliveryPhases = [
     phase: "PHASE 03",
     title: "High-Velocity Edge Engineering",
     duration: "Week 05 - 08",
-    desc: "Writing clean, modular Next.js 15 code deployed across global edge networks. Rigorous automated CI/CD testing, sub-second TTFB, and zero technical debt guaranteed.",
+    desc: "We implement the agreed features and test the main customer journeys before deployment.",
     deliverables: [
       "Next.js 15 Edge Deployment",
       "Headless CMS & API Integrations",
-      "100% Core Web Vitals Optimization"
+      "Core Web Vitals testing"
     ],
     accent: "#00FFA3",
   },
@@ -265,7 +265,6 @@ export default function ServicesClient() {
       <div className="absolute top-1/3 right-1/4 w-[650px] h-[650px] bg-[radial-gradient(circle,rgba(0,229,255,0.08)_0%,transparent_70%)] pointer-events-none" />
       <div className="absolute bottom-1/4 left-1/3 w-[600px] h-[600px] bg-[radial-gradient(circle,rgba(0,255,163,0.06)_0%,transparent_70%)] pointer-events-none" />
 
-
       {/* ========================================================
           1. HERO SECTION: Signature Triad & Telemetry Strip
           ======================================================== */}
@@ -291,17 +290,17 @@ export default function ServicesClient() {
             {/* Narrative Sub-block (Aligned with /work) */}
             <div className="max-w-md lg:border-l-2 lg:border-[#6324FC]/30 lg:pl-8 space-y-4">
               <p className="font-sans font-light text-neutral-600 dark:text-white/60 text-base md:text-lg leading-relaxed">
-                We don&apos;t build generic brochure websites. We architect high-concurrency digital platforms, dominate Google search through technical SEO forensics, and engineer revenue infrastructure across North America, Europe, and Australia.
+            Choose the services that match your project. Each section explains what we can work on and which deliverables to discuss.
               </p>
               <div className="flex items-center gap-6 font-mono text-[14px] text-neutral-500 dark:text-white/40">
                 <span className="flex items-center gap-2">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#00E5FF]" /> Senior Squads
                 </span>
                 <span className="flex items-center gap-2">
-                  <Zap className="w-3.5 h-3.5 text-[#6324FC]" /> Sub-Second TTFB
+                  <Zap className="w-3.5 h-3.5 text-[#6324FC]" /> Performance testing
                 </span>
                 <span className="flex items-center gap-2">
-                  <Globe className="w-3.5 h-3.5 text-[#00FFA3]" /> Global SLA
+                  <Globe className="w-3.5 h-3.5 text-[#00FFA3]" /> Remote collaboration
                 </span>
               </div>
             </div>
@@ -390,7 +389,7 @@ export default function ServicesClient() {
                               <span className="text-neutral-300 dark:text-white/20 text-xs">•</span>
                               <span className="inline-flex items-center gap-1.5 text-[12px] font-mono text-neutral-500 dark:text-white/50">
                                 <span className="w-1.5 h-1.5 shrink-0 rounded-full bg-[#00FFA3] motion-safe:animate-pulse" />
-                                VERIFIED CAPABILITY
+                                SERVICE FOCUS
                               </span>
                             </div>
 
@@ -442,10 +441,10 @@ export default function ServicesClient() {
                                 className="font-heading text-2xl sm:text-3xl font-bold tracking-tight text-[color:var(--metric-light)] dark:text-[color:var(--metric-dark)]"
                                 style={{ "--metric-light": svc.lightMetricColor ?? svc.accentColor, "--metric-dark": svc.accentColor } as CSSProperties}
                               >
-                                {svc.metricValue}
+                                {svc.focusTitle}
                               </div>
                               <div className="text-[11px] font-mono text-neutral-500 dark:text-white/50 leading-tight">
-                                {svc.metricLabel}
+                                {svc.focusDetail}
                               </div>
                             </div>
 
@@ -710,7 +709,7 @@ export default function ServicesClient() {
               href="/work"
               className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full font-mono text-sm font-semibold uppercase tracking-wider text-neutral-800 dark:text-white/80 hover:text-black dark:hover:text-white bg-black/5 dark:bg-white/[0.04] hover:bg-black/10 dark:hover:bg-white/[0.08] border border-black/10 dark:border-white/10 hover:border-black/20 dark:hover:border-white/20 transition-all duration-300"
             >
-              <span>EXPLORE CASE STUDIES</span>
+              <span>EXPLORE PROJECTS</span>
               <ExternalLink className="w-4 h-4 text-neutral-400 dark:text-white/40" />
             </Link>
           </div>
@@ -719,17 +718,17 @@ export default function ServicesClient() {
           <div className="flex flex-wrap items-center justify-center gap-6 text-[14px] font-mono text-neutral-500 dark:text-white/40 pt-8 border-t border-black/5 dark:border-white/[0.06]">
             <div className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#00FFA3]" />
-              <span>Signed NDA Guaranteed</span>
+              <span>Discuss confidentiality</span>
             </div>
             <span>•</span>
             <div className="flex items-center gap-1.5">
               <Zap className="w-4 h-4 text-[#00E5FF]" />
-              <span>Direct Principal Architect Access</span>
+              <span>Project planning</span>
             </div>
             <span>•</span>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-[#6324FC]" />
-              <span>Zero-Obligation Forensic Review</span>
+              <span>Initial review</span>
             </div>
           </div>
 

@@ -311,7 +311,7 @@ export default function MovingCompaniesPage() {
                   </div>
                   <p className="mb-4 font-mono text-[12px] uppercase tracking-widest text-neutral-500 dark:text-white/50">{p.location}</p>
                   <p className="font-sans text-base leading-relaxed text-neutral-600 dark:text-white/65">{p.work}</p>
-                  <p className="mt-5 font-heading text-sm uppercase tracking-[0.15em] text-[#5220C6] dark:text-[#A78BFA]">Read the case study</p>
+                  <p className="mt-5 font-heading text-sm uppercase tracking-[0.15em] text-[#5220C6] dark:text-[#A78BFA]">View project</p>
                 </div>
               </Link>
             ))}
