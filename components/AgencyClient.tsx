@@ -24,20 +24,29 @@ import { catalogProjects } from "@/lib/projectsData";
 const timeline = [
   {
     year: "2023",
-    title: "The Strategic Inception",
-    desc: "Founded by a developer with a singular obsession for web performance and technical SEO. Focusing on measurable ROI rather than just aesthetics.",
+    title: "Web Development & SEO",
+    desc: "Injaazh started with a focus on building websites that load quickly and are easy for search engines to understand.",
   },
   {
     year: "2024",
-    title: "Global Agency Expansion",
-    desc: "Launched ThemesJet and began delivering projects for clients in the UK, Canada, Australia, Europe and the Middle East, growing into a full-service digital agency.",
+    title: "ThemesJet & International Work",
+    desc: "We launched ThemesJet and expanded our client work across Canada, the UK, Australia, Europe, and the Middle East.",
   },
   {
     year: "2026",
-    title: "Client work and our own products",
-    desc: "Our portfolio includes client websites, product design demos, and our own software.",
+    title: "Client Sites & Our Products",
+    desc: "Our portfolio now spans client websites, design demos, templates, and our own products.",
   },
 ];
+
+const projectFocus: Record<string, string> = {
+  "the-ultrasound-source": "Product Catalog",
+  "aka-moving": "Bilingual Quotes",
+  "deliver-my-motor": "Transport Quotes",
+  "salam-medical": "Appointments",
+  "ultrasound-battery": "Parts Catalog",
+  "across-canada-movers": "Moving Quotes",
+};
 
 const clientProjects = catalogProjects.filter(p => p.kind === "Client website");
 const clients = clientProjects.slice(0, 6).map(project => ({
@@ -45,7 +54,7 @@ const clients = clientProjects.slice(0, 6).map(project => ({
   slug: project.slug,
   image: project.img,
   industry: project.category,
-  location: project.kind,
+  focus: projectFocus[project.slug] ?? project.kind,
   accent: "group-hover:bg-[#6324FC]",
 }));
 
@@ -136,12 +145,12 @@ export default function AgencyClient() {
             transition={{ duration: 1.2, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
             className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize mb-8 max-w-5xl mx-auto text-neutral-900 dark:text-white"
           >
-            Engineering{" "}
+            Your Business{" "}
             <span className="italic text-transparent bg-clip-text bg-gradient-to-r from-[#6324FC] to-[#00E5FF]">
-              Dominance
+              Website
             </span>{" "}
             <br />
-            Through Custom Web & SEO Solutions.
+            Built for Quotes, Bookings & Online&nbsp;Sales.
           </motion.h1>
 
           <motion.h2
@@ -150,8 +159,7 @@ export default function AgencyClient() {
             transition={{ duration: 1, delay: 0.4 }}
             className="font-sans font-normal dark:font-light text-lg text-neutral-600 dark:text-white/50 max-w-3xl"
           >
-            We are a collective of elite UI/UX designers, software engineers,
-            and digital strategists transforming businesses into market leaders.
+            We’re Injaazh. We design websites and online stores for small and midsize businesses and help customers find them on Google.
           </motion.h2>
 
           {/* Scroll Indicator */}
@@ -175,7 +183,7 @@ export default function AgencyClient() {
           <div className="flex items-center gap-4 mb-16">
             <div className="w-12 h-[1px] bg-[#6324FC]" />
             <span className="font-heading text-sm tracking-[0.5em] text-[#6324FC] capitalize">
-              The Agency Manifesto
+              About Injaazh
             </span>
           </div>
 
@@ -191,11 +199,11 @@ export default function AgencyClient() {
             >
               <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,36,252,0.15),transparent_50%)]" />
               <h3 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize mb-8 relative z-10 text-neutral-900 dark:text-white">
-                We Break Through <br />
-                <span className="italic text-[#6324FC]">The Noise.</span>
+                The Team Behind <br />
+                <span className="italic text-[#6324FC]">Your Website.</span>
               </h3>
               <p className="font-sans font-normal dark:font-light text-2xl md:text-3xl leading-[1.4] text-neutral-700 dark:text-white/70 max-w-2xl relative z-10">
-              We bring web development, design, content, and technical SEO together to help people find your business and use your website.
+              We’re based in Pabna, Bangladesh. We work with clients by email, WhatsApp, and video call. Md Mamun Hossain leads our technical work.
 
               </p>
             </motion.div>
@@ -256,13 +264,10 @@ export default function AgencyClient() {
             >
               <Search className="w-10 h-10 text-[#6324FC] mb-8" />
               <h3 className="font-heading text-3xl capitalize tracking-tighter mb-4 text-neutral-900 dark:text-white">
-                Digital Strategy & SEO Architecture
+                Search Strategy & SEO
               </h3>
               <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/50 leading-relaxed">
-                We engineer revenue-generating ecosystems. Our process begins
-                with deep market gap analysis, competitive SEO auditing, and
-                global digital strategy formulation to ensure your brand
-                captures high-intent traffic.
+                We look at what customers search for, which pages they find, and what’s missing. Then we plan the service pages, product descriptions, and technical fixes your site needs.
               </p>
             </motion.div>
 
@@ -276,10 +281,10 @@ export default function AgencyClient() {
             >
               <Code className="w-10 h-10 text-[#00E5FF] mb-8" />
               <h3 className="font-heading text-3xl capitalize tracking-tighter mb-4 text-neutral-900 dark:text-white">
-                Enterprise Web Engineering
+                Website Design & Development
               </h3>
               <p className="font-sans font-normal dark:font-light text-neutral-600 dark:text-white/50 leading-relaxed">
-                  We test layouts, loading behavior, and interactions on key pages. Speed targets depend on the site, hosting, and third-party integrations.
+                  We build and test the steps customers take on your site, from finding a service to requesting a quote, booking an appointment, or placing an order.
 
               </p>
             </motion.div>
@@ -350,7 +355,7 @@ export default function AgencyClient() {
                     {client.industry}
                   </span>
                   <span className="font-heading text-[14px] tracking-widest text-neutral-400 dark:text-white/30 capitalize group-hover:text-neutral-700 dark:group-hover:text-white/60 transition-colors">
-                    {client.location}
+                    {client.focus}
                   </span>
                 </div>
 
@@ -437,7 +442,7 @@ export default function AgencyClient() {
                 <span className="italic text-[#6324FC]">CLIENT WORK</span>
               </h2>
               <p className="font-sans font-light text-neutral-600 dark:text-white/40 max-w-md">
-                Explore the service pages and product catalogs behind these client sites.
+                See how customers request a moving estimate, browse industrial parts, or shop for groceries.
 
               </p>
             </div>
@@ -488,8 +493,8 @@ export default function AgencyClient() {
         <div className="absolute inset-0 bg-[url('/assets/noise.svg')] opacity-[0.03] mix-blend-overlay pointer-events-none" />
 
         <h2 className="font-heading text-5xl md:text-7xl lg:text-8xl mb-12 relative z-10 max-w-5xl capitalize tracking-tighter text-neutral-900 dark:text-white">
-          Let&apos;s engineer your <br />{" "}
-          <span className="italic text-[#6324FC]">digital growth.</span>
+          Tell Us About <br />{" "}
+          <span className="italic text-[#6324FC]">Your Project.</span>
         </h2>
 
         <button
@@ -505,17 +510,18 @@ export default function AgencyClient() {
             {/* Flowing background gradient */}
             <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
-            <span className="relative z-10 flex items-center justify-center gap-4 font-heading text-xl tracking-widest text-neutral-900 dark:text-white uppercase text-center font-bold">
-              SCHEDULE A STRATEGY CALL
+            {/* Keep the original button width and wrap points with the new label. */}
+            <span className="relative z-10 flex items-center justify-center gap-4 mx-[3.42px] max-[24rem]:-mx-1 font-heading text-xl tracking-widest text-neutral-900 dark:text-white uppercase text-center font-bold">
+              REQUEST A PROJECT QUOTE
               <ArrowUpRight className="w-5 h-5 text-[#6324FC] group-hover:text-black dark:group-hover:text-white transition-all duration-500" />
             </span>
           </div>
         </button>
 
         <div className="flex flex-wrap justify-center gap-8 font-heading text-[14px] text-neutral-500 dark:text-white/40 tracking-widest capitalize relative z-10">
-          <span>✓ Global SEO Audits</span>
-          <span>✓ Custom Web Development</span>
-          <span>✓ Enterprise UI/UX</span>
+          <span>✓ 4-Step Form</span>
+          <span>✓ Budget in USD</span>
+          <span>✓ Reply by Email</span>
         </div>
       </section>
     </main>

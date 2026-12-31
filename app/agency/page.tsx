@@ -2,18 +2,29 @@ import { Metadata } from "next";
 import AgencyClient from "@/components/AgencyClient";
 import { business, businessSameAs, postalAddressSchema } from "@/lib/business";
 
+const title = "About Injaazh | Web Design, Development & SEO";
+const description =
+  "Meet the team behind Injaazh. Explore websites and online stores we’ve built for small and midsize businesses and see how to request a project quote.";
+
 export const metadata: Metadata = {
-  title: "Global Digital Agency | Enterprise Web Development & SEO | Injaazh",
-  description: "Injaazh is an elite global digital agency specializing in enterprise web development, advanced SEO strategy, and high-converting UI/UX design. We engineer digital dominance.",
-  keywords: ["Global Digital Agency", "Enterprise Web Development", "SEO Strategy", "UI/UX Design Agency", "B2B SaaS Development", "Headless Commerce", "Digital Strategy"],
+  title,
+  description,
+  keywords: ["Injaazh", "Small Business Web Design", "Web Development", "Ecommerce Websites", "SEO", "UI/UX Design"],
   alternates: {
     canonical: "https://injaazh.com/agency",
   },
   openGraph: {
-    title: "Global Digital Agency | Enterprise Web Development & SEO",
-    description: "Injaazh is an elite global digital agency specializing in enterprise web development, advanced SEO strategy, and high-converting UI/UX design.",
+    title,
+    description,
     url: "https://injaazh.com/agency",
     type: "website",
+    images: ["/og-image.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/og-image.png"],
   },
 };
 
@@ -23,7 +34,7 @@ export default function AgencyPage() {
     "@type": "ProfessionalService",
     "name": "Injaazh Global Digital Agency",
     "image": "https://injaazh.com/og-image.png",
-    "description": "An elite global digital agency engineering custom web applications, advanced technical SEO strategies, and high-converting UI/UX architectures for enterprise clients.",
+    description,
     "url": "https://injaazh.com/agency",
 
     "priceRange": "$$$",
@@ -37,15 +48,15 @@ export default function AgencyPage() {
       "itemOffered": [
         {
           "@type": "Service",
-          "name": "Enterprise Web Development"
+          "name": "Website Design & Development"
         },
         {
           "@type": "Service",
-          "name": "Global SEO Strategy"
+          "name": "Search Strategy & SEO"
         },
         {
           "@type": "Service",
-          "name": "UI/UX Design & Architecture"
+          "name": "UI/UX Design"
         }
       ]
     }
