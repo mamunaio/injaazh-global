@@ -1,3 +1,4 @@
+import { industries } from "@/lib/industries.mjs";
 import { MetadataRoute } from "next";
 import { teamMembers } from "@/lib/teamData";
 import { getAllProjectSlugs } from "@/lib/projectsData";
@@ -74,8 +75,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }));
 
   // Industry landing pages
-  const industryRoutes = ["/industries/moving-companies", "/industries/healthcare"].map((route) => ({
-    url: `${baseUrl}${route}`,
+  const industryRoutes = industries.map(({ slug }) => ({
+    url: `${baseUrl}/industries/${slug}`,
     lastModified,
     changeFrequency: "monthly" as const,
     priority: 0.85,

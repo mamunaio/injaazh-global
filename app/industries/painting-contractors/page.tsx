@@ -214,7 +214,7 @@ export default function PaintingContractorsPage() {
         title="Websites & SEO for"
         accentTitle="Painting Contractors."
         action="GET A FREE WEBSITE REVIEW"
-        actionHref="/contact?type=review"
+        actionHref={"/contact?type=review&industry=painting-contractors"}
         visual={
           <svg viewBox="0 0 640 400" className="size-full" role="img" aria-label="Concept demo of a painting estimate request with an optional photo step">
             <rect width="640" height="400" fill="#eeeafa"/>
@@ -393,7 +393,7 @@ export default function PaintingContractorsPage() {
             Paste your URL in “Website to review.”
             We’ll check your service areas, phone link, and estimate form on mobile.
           </p>
-          <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
+          <ServiceAuditCta href={"/contact?type=review&industry=painting-contractors"}>Request a free website review</ServiceAuditCta>
         </section>
       </div>
     </main>

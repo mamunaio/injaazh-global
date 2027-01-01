@@ -230,7 +230,7 @@ export default function MovingCompaniesPage() {
         title="Websites & SEO for"
         accentTitle="Moving Companies."
         action="GET A FREE WEBSITE REVIEW"
-        actionHref="/contact?type=review"
+        actionHref={"/contact?type=review&industry=moving-companies"}
         image="/assets/aka-moving.png"
         imageAlt="AKA Moving website, designed and built by INJAAZH"
       >
@@ -413,7 +413,7 @@ export default function MovingCompaniesPage() {
             Paste your URL in “Website to review” and add your service area if you like.
             We’ll suggest fixes for mobile speed, your quote form, and local SEO.
           </p>
-          <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
+          <ServiceAuditCta href={"/contact?type=review&industry=moving-companies"}>Request a free website review</ServiceAuditCta>
         </section>
       </div>
     </main>

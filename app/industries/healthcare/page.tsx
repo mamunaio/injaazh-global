@@ -221,7 +221,7 @@ export default function HealthcarePage() {
         title="Websites & SEO for"
         accentTitle="Healthcare."
         action="GET A FREE WEBSITE REVIEW"
-        actionHref="/contact?type=review"
+        actionHref={"/contact?type=review&industry=healthcare"}
         image="/assets/salam-medical.png"
         imageAlt="Salam Medical website, designed and built by INJAAZH"
       >
@@ -376,7 +376,7 @@ export default function HealthcarePage() {
             In the “Website to review” field, paste a public URL. Leave out patient information.
             We’ll check speed, SEO, and how to request a visit or quote.
           </p>
-          <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
+          <ServiceAuditCta href={"/contact?type=review&industry=healthcare"}>Request a free website review</ServiceAuditCta>
         </section>
       </div>
     </main>

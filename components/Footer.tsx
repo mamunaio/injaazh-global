@@ -1,5 +1,6 @@
 "use client";
 
+import { industries } from "@/lib/industries.mjs";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, CheckCircle2, Loader2, AlertCircle, MapPin, Phone, Mail } from "lucide-react";
@@ -92,10 +93,7 @@ export default function Footer() {
     },
     {
       title: "Industries",
-      links: [
-        { label: "Moving Companies", href: "/industries/moving-companies" },
-        { label: "Healthcare", href: "/industries/healthcare" },
-      ],
+      links: industries.map(({ label, slug }) => ({ label, href: `/industries/${slug}` })),
     },
     {
       title: "Connect",

@@ -214,7 +214,7 @@ export default function RealEstatePage() {
         title="Websites & SEO for"
         accentTitle="Real Estate Agents."
         action="GET A FREE WEBSITE REVIEW"
-        actionHref="/contact?type=review"
+        actionHref={"/contact?type=review&industry=real-estate"}
         visual={
           <svg viewBox="0 0 640 400" className="size-full" role="img" aria-label="Concept demo of a Charlotte home listing with a showing request">
             <rect width="640" height="400" fill="#eeeafa"/>
@@ -396,7 +396,7 @@ export default function RealEstatePage() {
             Paste your URL in “Website to review.”
             We’ll check how easily mobile visitors can find a property, reach an agent, and request a showing.
           </p>
-          <ServiceAuditCta href="/contact?type=review">Request a free website review</ServiceAuditCta>
+          <ServiceAuditCta href={"/contact?type=review&industry=real-estate"}>Request a free website review</ServiceAuditCta>
         </section>
       </div>
     </main>

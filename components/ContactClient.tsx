@@ -83,7 +83,7 @@ const faqItems = [
   },
 ];
 
-export default function ContactClient({ initialType }: { initialType: "project" | "audit" }) {
+export default function ContactClient({ initialType, industry }: { industry?: string; initialType: "project" | "audit" }) {
   const { openModal } = useProjectModal();
 
   // Form State
@@ -156,6 +156,7 @@ export default function ContactClient({ initialType }: { initialType: "project" 
           budget: budget,
           details: enrichedDetails,
           source: "contact",
+          industry,
         }),
       });
 

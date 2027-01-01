@@ -1,3 +1,4 @@
+import { findIndustry } from "@/lib/industries.mjs";
 import { Metadata } from "next";
 import ContactClient from "@/components/ContactClient";
 import { business, postalAddressSchema } from "@/lib/business";
@@ -42,9 +43,11 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage({ searchParams }: {
-  searchParams: Promise<{ type?: string | string[] }>;
+  searchParams: Promise<{ type?: string | string[]; industry?: string | string[] }>;
 }) {
-  const initialType = (await searchParams).type === "review" ? "audit" : "project";
+  const { type, industry } = await searchParams;
+  const originIndustry = type === "review" ? findIndustry(industry)?.slug : undefined;
+  const initialType = type === "review" ? "audit" : "project";
   return (
     <>
       {/* JSON-LD Schema: ContactPage & Organization */}
@@ -105,7 +108,7 @@ export default async function ContactPage({ searchParams }: {
           }),
         }}
       />
-      <ContactClient key={initialType} initialType={initialType} />
+      <ContactClient key={`${initialType}-${originIndustry ?? ""}`} industry={originIndustry} initialType={initialType} />
     </>
   );
 }
