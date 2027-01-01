@@ -71,6 +71,7 @@ function ScreenViewer({ screens, start, onClose }: {
 interface WorkDetailClientProps {
   children: React.ReactNode;
   project: CatalogProject;
+  overviewHeading?: string;
   archiveHref: string;
   nextHref: string;
   nextProject: CatalogProject;
@@ -79,6 +80,7 @@ interface WorkDetailClientProps {
 export default function WorkDetailClient({
   children,
   project,
+  overviewHeading = "Design focus",
   nextProject,
   nextHref,
   archiveHref,
@@ -244,7 +246,7 @@ export default function WorkDetailClient({
         <div className={frame}>
           <CardSpotlight elevation="subtle" className={`isolate grid items-center gap-6 p-4 sm:p-6 md:grid-cols-2 lg:gap-10 lg:p-10 xl:p-12 ${insightCard}`}>
             <div className="relative z-10 min-w-0 space-y-5">
-              <h2 id="design-focus" className="font-heading text-3xl tracking-tight sm:text-4xl xl:text-5xl">Design focus</h2>
+              <h2 id="design-focus" className="font-heading text-3xl tracking-tight sm:text-4xl xl:text-5xl">{overviewHeading}</h2>
               <p className={`max-w-xl text-base leading-relaxed lg:text-lg ${insightText}`}>{project.overview}</p>
               <Link href="/contact" className={`${insightPrimary} max-w-full text-center`}>
                 Discuss a similar project <ArrowUpRight className="size-4" aria-hidden="true" />

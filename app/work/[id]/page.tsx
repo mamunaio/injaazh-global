@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProject, getAllProjectSlugs, catalogProjects } from "@/lib/projectsData";
 import WorkDetailClient from "@/components/WorkDetailClient";
-import { ProjectDetails } from "./ProjectDetails";
+import { caseStudies, ProjectDetails } from "./ProjectDetails";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) notFound();
 
   const title = `${project.title} — ${project.category} · ${project.kind} | INJAAZH`;
-  const description = project.subtitle;
+  const description = caseStudies[project.slug]?.subtitle ?? project.subtitle;
   const url = `https://injaazh.com/work/${project.slug}`;
   const images = [new URL(project.img, url).href];
   return {
@@ -36,6 +36,8 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   const project = getProject((await params).id);
   if (!project) notFound();
 
+  const study = caseStudies[project.slug];
+  const detail = study ? { ...project, subtitle: study.subtitle, overview: study.overview } : project;
   const { from } = await searchParams;
   const query = new URLSearchParams(Array.isArray(from) ? from[0] : from);
   const archiveHref = query.size ? `/work?${query}` : "/work";
@@ -49,7 +51,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
         "@type": "CreativeWork",
         name: project.title,
         genre: project.kind,
-        description: project.subtitle,
+        description: detail.subtitle,
         image: new URL(project.img, url).href,
         url,
         creator: { "@type": "Organization", name: "INJAAZH", url: "https://injaazh.com" },
@@ -68,7 +70,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <WorkDetailClient key={project.slug} project={project} nextProject={next} nextHref={nextHref} archiveHref={archiveHref}>
+      <WorkDetailClient key={project.slug} project={detail} overviewHeading={study ? "Project Overview" : undefined} nextProject={next} nextHref={nextHref} archiveHref={archiveHref}>
         <ProjectDetails slug={project.slug} />
       </WorkDetailClient>
     </>
