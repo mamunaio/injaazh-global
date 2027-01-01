@@ -29,7 +29,43 @@ const inquiryTypes = [
   { id: "audit", label: "Website Review", icon: Sparkles },
   { id: "partnership", label: "Partnership", icon: Building2 },
   { id: "general", label: "General Question", icon: MessageSquare },
-];
+] as const;
+
+type Inquiry = (typeof inquiryTypes)[number]["id"];
+
+const reviewFocus: Record<string, string> = {
+  "moving-companies": "check your service area, call your team, and request a moving quote",
+  healthcare: "find your services, contact your office, and request an appointment",
+  "painting-contractors": "see your work, check your service area, and request an estimate",
+  "real-estate": "find homes, contact an agent, and request a showing",
+};
+
+const copy = {
+  project: {
+    heading: "Let’s talk about", accent: "your project.",
+    intro: "Tell us about your website, redesign, SEO, or marketing goals. We’ll email you with next steps.",
+    field: "Project details", prompt: "What would you like to build or improve? Include your goals, timeline, and website if you have one.",
+    action: "Get Quote", received: "Your project request", confirmation: "We’ll review your project and email you",
+  },
+  audit: {
+    heading: "Get your free", accent: "website review.",
+    intro: "Share your website for three practical recommendations on usability, search visibility, and customer inquiries. No purchase required.",
+    field: "Your Website URL", prompt: "Paste your website link (example.com). You can also tell us what to check.",
+    action: "Free Review", received: "Your review request", confirmation: "We’ll follow up on your review request by email",
+  },
+  partnership: {
+    heading: "Let’s explore", accent: "a partnership.",
+    intro: "Tell us about your team and how you’d like to work together. We’ll email you about the next steps.",
+    field: "Partnership details", prompt: "What kind of collaboration do you have in mind?",
+    action: "Partner Up", received: "Your partnership inquiry", confirmation: "We’ll review your proposal and reply by email",
+  },
+  general: {
+    heading: "How can", accent: "we help?",
+    intro: "Ask us about our services, process, or anything else you’d like to know before getting started.",
+    field: "Your question", prompt: "What would you like to know?",
+    action: "Ask Us", received: "Your question", confirmation: "We’ll reply by email",
+  },
+};
 
 // Available specialized services
 const serviceOptions = [
@@ -87,7 +123,7 @@ export default function ContactClient({ initialType, industry }: { industry?: st
   const { openModal } = useProjectModal();
 
   // Form State
-  const [inquiryType, setInquiryType] = useState<string>(initialType);
+  const [inquiryType, setInquiryType] = useState<Inquiry>(initialType);
   const reviewing = inquiryType === "audit";
   const sending = useRef(false);
   const [name, setName] = useState("");
@@ -96,7 +132,12 @@ export default function ContactClient({ initialType, industry }: { industry?: st
   const [phone, setPhone] = useState("");
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [budget, setBudget] = useState("Not sure yet");
-  const [details, setDetails] = useState("");
+  const [drafts, setDrafts] = useState<Partial<Record<Inquiry, string>>>({});
+  const details = drafts[inquiryType] ?? "";
+  const text = copy[inquiryType];
+  const focus = reviewing && industry ? reviewFocus[industry] : undefined;
+  const invalidEmail = !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim());
+  const tooShort = !reviewing && details.trim().length < 10;
 
   // UI State
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -125,18 +166,27 @@ export default function ContactClient({ initialType, industry }: { industry?: st
     if (sending.current) return;
     setErrorMessage(null);
 
-    if (!name.trim() || !email.trim() || !email.includes("@")) {
-      setErrorMessage("Please enter your name and a valid email address.");
+    const flag = (field: string, message: string) => {
+      setErrorMessage(message);
+      const input = document.getElementById("contact-" + field) as HTMLInputElement | HTMLTextAreaElement;
+      input.focus();
+      input.setCustomValidity(message);
+      input.reportValidity();
+      input.setCustomValidity("");
+    };
+    if (!name.trim() || invalidEmail) {
+      if (!name.trim()) flag("name", "Please enter your name.");
+      else flag("email", "Enter a valid email address, such as you@example.com.");
       return;
     }
 
     if (reviewing && !containsWebsite(details)) {
-      setErrorMessage("Please include your website link, such as example.com.");
+      flag("details", "Please include your website link, such as example.com.");
       return;
     }
 
-    if (!reviewing && details.trim().length < 10) {
-      setErrorMessage("Please tell us a little about your project (at least 10 characters).");
+    if (tooShort) {
+      flag("details", "Please enter at least 10 characters for " + text.field.toLowerCase() + ".");
       return;
     }
 
@@ -152,8 +202,8 @@ export default function ContactClient({ initialType, industry }: { industry?: st
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
-          services: selectedServices,
-          budget: budget,
+          services: reviewing ? [] : selectedServices,
+          budget: reviewing ? "" : budget,
           details: enrichedDetails,
           source: "contact",
           industry,
@@ -204,14 +254,14 @@ export default function ContactClient({ initialType, industry }: { industry?: st
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
               <h1 className="font-heading text-5xl md:text-7xl  tracking-tighter leading-[0.9] capitalize">
-                Let&apos;s talk about <br />
-                <span className="text-[#6324FC] italic">your project.</span>
+                {text.heading} <br />
+                <span className="text-[#6324FC] italic">{text.accent}</span>
               </h1>
             </div>
 
             <div className="lg:col-span-4">
               <p className="font-sans font-light text-base sm:text-lg text-primary/70 leading-relaxed max-w-md">
-                Tell us what you need: a new website, a redesign, SEO or marketing. We read every message and reply with clear next steps.
+                {focus ? `Get three free recommendations to help visitors ${focus}. No purchase required.` : text.intro}
               </p>
             </div>
           </div>
@@ -235,6 +285,9 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                 /* ---------------- SUCCESS VIEW ---------------- */
                 <motion.div
                   key="success-view"
+                  role="status"
+                  tabIndex={-1}
+                  ref={(node) => { node?.focus(); }}
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
@@ -249,11 +302,11 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                       Message received
                     </span>
                     <h2 className="font-heading text-4xl sm:text-5xl tracking-tight capitalize">
-                      Thanks, we got <br />
-                      <span className="text-[#6324FC] italic">your message.</span>
+                      {text.received} <br />
+                      <span className="text-[#6324FC] italic">is in.</span>
                     </h2>
                     <p className="font-sans font-light text-primary/70 text-sm sm:text-base leading-relaxed">
-                      Thank you, <strong className="text-primary font-medium">{name}</strong>. We will reply to <strong className="text-primary font-medium">{email}</strong> within one business day.
+                      Thank you, <strong className="text-primary font-medium">{name}</strong>. {text.confirmation} at <strong className="text-primary font-medium">{email}</strong> within one business day.
                     </p>
                   </div>
 
@@ -265,7 +318,15 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                   <button
                     onClick={() => {
                       setIsSuccess(false);
-                      setDetails("");
+                      setDrafts({});
+                      setName("");
+                      setEmail("");
+                      setCompany("");
+                      setPhone("");
+                      setSelectedServices([]);
+                      setBudget("Not sure yet");
+                      setInquiryType(initialType);
+                      setErrorMessage(null);
                     }}
                     className="mt-4 px-8 py-3.5 rounded-full border border-black/15 dark:border-white/15 font-heading text-[14px] uppercase tracking-widest hover:border-[#6324FC] hover:text-[#6324FC] transition-all cursor-pointer font-medium"
                   >
@@ -280,6 +341,7 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={handleSubmit}
+                  aria-busy={isSubmitting}
                   className="space-y-10"
                 >
                   {/* Step 1: Select Inquiry Type */}
@@ -300,6 +362,7 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                           <button
                             type="button"
                             key={type.id}
+                            disabled={isSubmitting}
                             aria-pressed={isSelected}
                     onClick={() => {
                       setInquiryType(type.id);
@@ -335,6 +398,10 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                         <div className="relative">
                           <input
                             id="contact-name"
+                            name="name"
+                            autoComplete="name"
+                            maxLength={120}
+                            readOnly={isSubmitting}
                             type="text"
                             required
                             value={name}
@@ -352,11 +419,15 @@ export default function ContactClient({ initialType, industry }: { industry?: st
 
                       <div className="space-y-2">
                         <label htmlFor="contact-email" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
-                          Email <span aria-hidden="true" className="text-[#6324FC]">*</span>
+                          Email Address <span aria-hidden="true" className="text-[#6324FC]">*</span>
                         </label>
                         <div className="relative">
                           <input
                             id="contact-email"
+                            name="email"
+                            autoComplete="email"
+                            maxLength={254}
+                            readOnly={isSubmitting}
                             type="email"
                             required
                             value={email}
@@ -365,7 +436,7 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                               if (errorMessage) setErrorMessage(null);
                             }}
                             placeholder="you@company.com"
-                            aria-invalid={!!errorMessage && (!email.trim() || !email.includes("@"))}
+                            aria-invalid={!!errorMessage && invalidEmail}
                             aria-describedby={errorMessage ? "contact-form-error" : undefined}
                             className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
                           />
@@ -374,10 +445,14 @@ export default function ContactClient({ initialType, industry }: { industry?: st
 
                       <div className="space-y-2">
                         <label htmlFor="contact-company" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
-                          Company (optional)
+                          Company Name (optional)
                         </label>
                         <input
                           id="contact-company"
+                        name="company"
+                        autoComplete="organization"
+                        maxLength={120}
+                        readOnly={isSubmitting}
                           type="text"
                           value={company}
                           onChange={(e) => setCompany(e.target.value)}
@@ -388,102 +463,115 @@ export default function ContactClient({ initialType, industry }: { industry?: st
 
                       <div className="space-y-2">
                         <label htmlFor="contact-phone" className="text-[11px] font-heading uppercase tracking-wider text-primary/60 cursor-pointer">
-                          WhatsApp / Phone (Optional)
+                          Phone Number (optional)
                         </label>
                         <input
                           id="contact-phone"
+                        name="phone"
+                        autoComplete="tel"
+                        maxLength={40}
+                        readOnly={isSubmitting}
                           type="tel"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
-                          placeholder="With country code, e.g. +44 …"
+                          placeholder="+1 (202) 555-0147"
                           className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3.5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] transition-colors"
                         />
                       </div>
                     </div>
                   </div>
 
-                  {/* Step 3: Required Engineering Services */}
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                        03. Services you need
-                      </label>
-                      <span className="text-xs text-primary/40">Select all that apply</span>
-                    </div>
+                  {!reviewing && (
+                    <>
+                      {/* Step 3: Required Engineering Services */}
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
+                            03. Services you need
+                          </label>
+                          <span className="text-xs text-primary/40">Select all that apply</span>
+                        </div>
 
-                    <div className="flex flex-wrap gap-2.5">
-                      {serviceOptions.map((svc) => {
-                        const isSelected = selectedServices.includes(svc);
-                        return (
-                          <button
-                            type="button"
-                            key={svc}
-                            onClick={() => toggleService(svc)}
-                            className={`px-4 py-2.5 rounded-xl border font-heading text-[14px] tracking-tight transition-all duration-300 cursor-pointer ${isSelected
-                              ? "bg-[#6324FC] border-[#6324FC] text-white shadow-[0_0_15px_rgba(99,36,252,0.3)]"
-                              : "bg-black/[0.02] dark:bg-white/[0.02] border-black/10 dark:border-white/10 text-primary/70 hover:border-[#6324FC]/50 hover:text-primary"
-                              }`}
-                          >
-                            {svc}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        <div className="flex flex-wrap gap-2.5">
+                          {serviceOptions.map((svc) => {
+                            const isSelected = selectedServices.includes(svc);
+                            return (
+                              <button
+                                type="button"
+                                key={svc}
+                                aria-pressed={isSelected}
+                                disabled={isSubmitting}
+                                onClick={() => toggleService(svc)}
+                                className={`px-4 py-2.5 rounded-xl border font-heading text-[14px] tracking-tight transition-all duration-300 cursor-pointer ${isSelected
+                                  ? "bg-[#6324FC] border-[#6324FC] text-white shadow-[0_0_15px_rgba(99,36,252,0.3)]"
+                                  : "bg-black/[0.02] dark:bg-white/[0.02] border-black/10 dark:border-white/10 text-primary/70 hover:border-[#6324FC]/50 hover:text-primary"
+                                  }`}
+                              >
+                                {svc}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
 
-                  {/* Step 4: Strategic Investment Range */}
-                  <div className="space-y-4">
-                    <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                      04. Budget (USD)
-                    </label>
+                      {/* Step 4: Strategic Investment Range */}
+                      <div className="space-y-4">
+                        <label className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
+                          04. Estimated Budget (USD)
+                        </label>
 
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                      {budgetTiers.map((tier) => {
-                        const isSelected = budget === tier;
-                        return (
-                          <button
-                            type="button"
-                            key={tier}
-                            onClick={() => setBudget(tier)}
-                            className={`p-3 rounded-xl border text-center font-heading text-[14px] tracking-tight transition-all duration-300 cursor-pointer ${isSelected
-                              ? "bg-[#6324FC]/10 border-[#6324FC] text-[#6324FC] dark:text-white font-medium shadow-[0_0_15px_rgba(99,36,252,0.15)]"
-                              : "bg-black/[0.02] dark:bg-white/[0.02] border-black/10 dark:border-white/10 text-primary/70 hover:border-[#6324FC]/40 hover:text-primary"
-                              }`}
-                          >
-                            {tier}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                          {budgetTiers.map((tier) => {
+                            const isSelected = budget === tier;
+                            return (
+                              <button
+                                type="button"
+                                key={tier}
+                                aria-pressed={isSelected}
+                                disabled={isSubmitting}
+                                onClick={() => setBudget(tier)}
+                                className={`p-3 rounded-xl border text-center font-heading text-[14px] tracking-tight transition-all duration-300 cursor-pointer ${isSelected
+                                  ? "bg-[#6324FC]/10 border-[#6324FC] text-[#6324FC] dark:text-white font-medium shadow-[0_0_15px_rgba(99,36,252,0.15)]"
+                                  : "bg-black/[0.02] dark:bg-white/[0.02] border-black/10 dark:border-white/10 text-primary/70 hover:border-[#6324FC]/40 hover:text-primary"
+                                  }`}
+                              >
+                                {tier}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                   {/* Step 5: Vision & Scope Details */}
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <label htmlFor="contact-details" className="font-heading text-[14px] tracking-widest uppercase font-semibold text-primary/80 flex items-center gap-2 cursor-pointer">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#6324FC]" />
-                        05. {reviewing ? "Website to review" : "Project details"}
+                        {reviewing ? "03" : "05"}. {text.field} *
                       </label>
                       <span className="text-xs text-primary/40 font-mono">
-                        {details.length} chars
+                        {details.length}/7500
                       </span>
                     </div>
 
                     <textarea
                       id="contact-details"
+                      name="details"
+                      maxLength={7500}
+                      readOnly={isSubmitting}
                       rows={4}
                       required
                       value={details}
                       onChange={(e) => {
-                        setDetails(e.target.value);
+                        setDrafts({ ...drafts, [inquiryType]: e.target.value });
                         if (errorMessage) setErrorMessage(null);
                       }}
-                      placeholder={reviewing
-                    ? "Paste your website link. What should we check?"
-                    : "What do you want to build or improve? Include your website (if you have one), goals and timeline."}
-                      aria-invalid={!!errorMessage && (reviewing ? !containsWebsite(details) : details.trim().length < 10)}
+                      placeholder={text.prompt}
+                      aria-invalid={!!errorMessage && (reviewing ? !containsWebsite(details) : tooShort)}
                       aria-describedby={errorMessage ? "contact-form-error" : undefined}
                       className="w-full bg-black/[0.02] dark:bg-white/[0.02] border border-black/10 dark:border-white/10 rounded-2xl p-4 sm:p-5 font-sans text-sm text-primary placeholder:text-primary/30 focus:outline-none focus:border-[#6324FC] focus:ring-1 focus:ring-[#6324FC] transition-all resize-none leading-relaxed"
                     />
@@ -507,7 +595,7 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                   <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-black/5 dark:border-white/5">
                     <div className="flex items-center gap-2 text-[14px] text-primary/50">
                       <ShieldCheck className="w-4 h-4 text-green-500 shrink-0" />
-                      <span>Your details stay private.</span>
+                      <span>{reviewing ? "Free review. No obligation." : "Your details stay private."}</span>
                     </div>
 
                     <button
@@ -525,7 +613,7 @@ export default function ContactClient({ initialType, industry }: { industry?: st
                         <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                         <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-sm tracking-[0.15em] text-primary uppercase text-center font-medium">
-                          {isSubmitting ? "Sending..." : reviewing ? "Request review" : "Send message"}
+                          {isSubmitting ? "Sending..." : text.action}
                           {isSubmitting ? (
                             <div className="w-4 h-4 border-2 border-[#6324FC] border-t-transparent rounded-full animate-spin" />
                           ) : (
