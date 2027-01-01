@@ -70,7 +70,7 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-      <WorkDetailClient key={project.slug} project={detail} overviewHeading={study ? "Project Overview" : undefined} nextProject={next} nextHref={nextHref} archiveHref={archiveHref}>
+      <WorkDetailClient key={project.slug} project={detail} overviewHeading={study?.overviewHeading ?? (study ? "Project Overview" : undefined)} nextProject={next} nextHref={nextHref} archiveHref={archiveHref}>
         <ProjectDetails slug={project.slug} />
       </WorkDetailClient>
     </>
