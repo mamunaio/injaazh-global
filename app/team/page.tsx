@@ -1,16 +1,18 @@
 import { Metadata } from "next";
 import TeamClient from "@/components/TeamClient";
 
+const title = "Meet Our Web Development & SEO Team | Injaazh";
+const description = "Meet the Injaazh team behind website strategy, technical SEO, development, and project management for small and midsize businesses.";
+
 export const metadata: Metadata = {
-  title: "Our Team | Injaazh",
-  description: "Meet the people who plan, design, build, and support digital projects at Injaazh.",
-  keywords: ["Injaazh Team", "Digital Architects", "Web Engineers", "Growth Strategists", "Executive Leadership"],
+  title,
+  description,
   alternates: {
     canonical: "https://injaazh.com/team",
   },
   openGraph: {
-    title: "Our Team | Injaazh",
-    description: "Meet the people who plan, design, build, and support digital projects at Injaazh.",
+    title,
+    description,
     url: "https://injaazh.com/team",
     type: "website",
   },
@@ -21,7 +23,7 @@ export default function TeamPage() {
     "@context": "https://schema.org",
     "@type": "AboutPage",
     "name": "Injaazh Team",
-    "description": "Meet the people who plan, design, build, and support digital projects at Injaazh.",
+    "description": description,
     "url": "https://injaazh.com/team",
     "mainEntity": {
       "@type": "Organization",

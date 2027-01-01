@@ -35,9 +35,7 @@ export default function TeamMemberProfile({ member, image, bio }: { member: Team
           <div className={`${styles.wrap} ${styles.profileSplit}`}>
             <div>
               <h2 id="profile-focus" className={styles.display}>Areas of <em>focus.</em></h2>
-              {member.slug === "md-mamun-hossain" ? (
-                <p className={`${styles.body} ${styles.profileIntro}`}>Technical planning for websites, commerce platforms, and the systems teams use to measure their work.</p>
-              ) : member.extendedBio?.map((paragraph) => (
+              {member.extendedBio?.map((paragraph) => (
                 <p key={paragraph} className={`${styles.body} ${styles.profileIntro}`}>{paragraph}</p>
               ))}
             </div>

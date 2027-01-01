@@ -63,7 +63,7 @@ export default function TeamClient() {
               <p className={styles.eyebrow}>Injaazh Global · Team</p>
               <h1 id="team-title" className={styles.title}>The people <em>behind</em> <span className={styles.outline}>Injaazh.</span></h1>
             </div>
-            <p className={styles.intro}>Meet the people who plan, design, build, and support Injaazh’s digital projects.</p>
+            <p className={styles.intro}>Meet the people who plan your website, build it, and coordinate the work that takes it from an idea to launch.</p>
           </div>
         </section>
 
@@ -77,9 +77,7 @@ export default function TeamClient() {
           {teamMembers.map((member, index) => {
             const isFounder = member.slug === "md-mamun-hossain";
             const image = isFounder ? "/assets/mamun-hossain-agency-headshot.webp" : member.image;
-            const description = isFounder
-              ? "Mamun leads Injaazh’s technical direction and works across digital strategy, web architecture, and technical SEO."
-              : member.bio;
+            const description = member.bio;
 
             return (
               <section key={member.id} id={member.slug} className={styles.memberSection} aria-labelledby={`name-${member.slug}`}>
@@ -109,9 +107,9 @@ export default function TeamClient() {
           <div className={`${styles.wrap} ${styles.cta}`}>
             <div>
               <h2 id="team-careers" className={styles.display}>Work with <em>us.</em></h2>
-              <p className={styles.body}>Explore career opportunities at Injaazh.</p>
+              <p className={styles.body}>Tell us what you’re planning. We’ll email you within one business day.</p>
             </div>
-            <ServiceAuditCta href="/careers">Explore careers</ServiceAuditCta>
+            <ServiceAuditCta href="/contact">Discuss your project</ServiceAuditCta>
           </div>
         </section>
       </div>

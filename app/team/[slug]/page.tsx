@@ -61,6 +61,8 @@ export default async function TeamProfilePage(props: { params: Promise<{ slug: s
     "@type": "Person",
     name: member.name,
     jobTitle: member.role,
+    description: member.bio,
+    knowsAbout: member.expertise,
     worksFor: {
       "@type": "Organization",
       name: "Injaazh",
@@ -85,7 +87,7 @@ export default async function TeamProfilePage(props: { params: Promise<{ slug: s
       <TeamMemberProfile
         member={member}
         image={member.slug === founderSlug ? founderImage : member.image}
-        bio={member.slug === founderSlug ? "Mamun leads Injaazh’s technical direction and works across digital strategy, web architecture, and technical SEO." : member.bio}
+        bio={member.bio}
       />
     </>
   );

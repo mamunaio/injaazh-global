@@ -42,17 +42,17 @@ export const teamMembers: TeamMember[] = [
     slug: "md-mamun-hossain",
     name: "Md Mamun Hossain",
     role: "Founder & Chief Architect",
-    bio: "The visionary leader behind INJAAZH, MD Mamun specializes in orchestrating digital ecosystems that drive exponential growth for global enterprises.",
+    bio: "Mamun founded Injaazh in 2023. He leads website strategy, development planning, and technical SEO, helping business owners decide what to build first and how to measure its impact.",
     extendedBio: [
-      "\"Most websites don't have a traffic problem. They have a strategy problem.\"",
-      "As the Founder & CEO of Injaazh, Md Mamun leads a high-performance digital agency that has delivered web and SEO projects for international clients since 2023. He also serves as the CTO of RH International Sourcing Center, orchestrating the technical strategy for its global digital infrastructure.",
-      "His expertise lies in building lightning-fast, conversion-focused web applications using Next.js, React, and Node.js. Beyond development, his SEO strategy focuses on Technical SEO, Core Web Vitals, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO)—ensuring brands dominate both traditional and AI-powered search.",
-      "Whether it's scaling a headless commerce architecture or turning marketing spend into trackable revenue with GA4 and Looker Studio, Mamun ensures every digital asset is engineered for measurable business growth."
+      "Before founding Injaazh, Mamun worked on at least 194 freelance projects from 2020 through 2022. His work ranged from writing product descriptions and website copy to designing and managing websites. That experience still shapes how he approaches a new site. What does a customer need to know before they call, request a quote, or place an order?",
+      "For a local service business, that question might lead to a closer look at how customers find the right service page. Can they tell whether the company covers their neighborhood? Can they see an example of similar work and request an estimate from their phone?",
+      "Mamun connects those decisions to the technical plan. For a redesign, that includes identifying pages customers already find through search, planning redirects when addresses change, and deciding which actions to track after launch. For an online store, the focus might be where shoppers leave the path from a product page to checkout.",
+      "His work at Injaazh brings together web development, search, and analytics. The aim is to give a business owner a practical way to judge the next improvement, whether that means clarifying a service page or fixing a form that customers struggle to finish.",
     ],
     image: "/assets/mamun.ceo.webp",
     color: "#6324FC",
     tags: ["Strategy", "Next.js", "Technical SEO", "Growth"],
-    expertise: ["Digital Strategy", "Enterprise Architecture", "Next.js & React", "AEO & GEO Optimization", "Technical SEO", "Business Operations"],
+    expertise: ["Website Strategy", "Technical SEO", "Web Development", "Next.js & React", "E-commerce", "Web Analytics"],
     experience: [
       {
         role: "Chief Technology Officer",
@@ -109,15 +109,16 @@ export const teamMembers: TeamMember[] = [
     slug: "imtiaz-ahmed",
     name: "Imtiaz Ahmed",
     role: "Head of Global Operations",
-    bio: "Driving operational excellence, Imtiaz ensures that every project at INJAAZH is executed with surgical precision and absolute efficiency.",
+    bio: "Imtiaz coordinates the people, schedules, and review stages behind a website launch. He helps the team identify what needs approval and which tasks depend on it.",
     extendedBio: [
-      "Imtiaz specializes in optimizing cross-functional team workflows and delivering complex digital projects on aggressive timelines.",
-      "His background in global business operations enables him to streamline the development lifecycle from initial discovery to final deployment."
+      "A launch date depends on a series of smaller decisions. On a website redesign, the development team might be ready to build a service page while the business owner is still deciding which services to feature. Imtiaz plans around those dependencies so the team knows what can move ahead and where a decision is needed.",
+      "His role spans project planning, coordination, and quality checks. When feedback comes in, he helps organize the work by priority and identify who needs to review the changes. A correction to an office address and a request to add a second location may sound similar, but they can have very different effects on the schedule.",
+      "As launch approaches, the focus shifts to what remains open. That can include content awaiting approval, a change that needs another review on mobile, or a task that can wait until after the site goes live.",
     ],
     image: "/assets/team_imtiaz_real.webp",
     color: "#4A90E2",
     tags: ["Operations", "Precision", "Delivery"],
-    expertise: ["Project Management", "Agile Methodologies", "Resource Allocation", "Quality Assurance"],
+    expertise: ["Project Management", "Team Coordination", "Quality Assurance", "Resource Planning"],
     socials: {
       linkedin: "https://www.linkedin.com/in/imtiaz-cnits/",
       email: "mailto:imtiaz@injaazh.com",
@@ -128,15 +129,16 @@ export const teamMembers: TeamMember[] = [
     slug: "sakib-hasan-ruhin",
     name: "Sakib Hasan Ruhin",
     role: "Co-Founder & Tech Lead",
-    bio: "A technical strategist who bridges the gap between complex software engineering and high-level business objectives.",
+    bio: "Sakib leads the engineering team. He maps out how your website will work with the software your business already uses and guides developers as they build those connections.",
     extendedBio: [
-      "As a core technical leader, Sakib is responsible for establishing best engineering practices and leading our development squads.",
-      "He focuses on robust backend integrations and high-performance frontend delivery, ensuring every product is built to scale."
+      "Consider a business that wants online appointment requests to appear in its scheduling software. One of the first decisions is what the customer can actually book. Can they reserve a time on the spot, or does someone in the office need to confirm it?",
+      "Sakib translates decisions like these into a plan for the people building the website and the systems behind it. That includes identifying which application owns the schedule, what information the website needs to send, and what a customer should see if a time slot is no longer available.",
+      "He also guides the engineering team on how different parts of a project fit together. For a company adding a second location, that might mean deciding which booking rules the locations share and which need to stay separate. Those decisions shape how much work a future change will require.",
     ],
     image: "/assets/team_ruhin_real.webp",
     color: "#50E3C2",
     tags: ["Technology", "Strategy", "Execution"],
-    expertise: ["Technical Leadership", "System Design", "Cloud Infrastructure", "API Architecture"],
+    expertise: ["Technical Leadership", "System Design", "API Integration", "Cloud Infrastructure"],
     socials: {
       linkedin: "https://www.linkedin.com/in/sakibhasanruhin/",
       email: "mailto:sakib@injaazh.com",
@@ -147,15 +149,16 @@ export const teamMembers: TeamMember[] = [
     slug: "ismail-hossain",
     name: "Ismail Hossain",
     role: "Senior Backend Architect",
-    bio: "Specializing in robust backend architectures, Ismail builds secure and scalable server-side systems that power high-traffic platforms.",
+    bio: "Ismail builds the systems behind website forms, customer accounts, and business applications. His work covers how information is checked, stored, and shared with other software.",
     extendedBio: [
-      "Ismail is a master of server-side engineering, working extensively with Laravel, Node.js, and advanced database architectures.",
-      "He ensures that our platforms are fortified against vulnerabilities and engineered for maximum data throughput."
+      "What happens after a customer submits a quote request? The website needs to check the information, save a record, and make it available to the right people. Ismail works on the server and database code that handles those steps.",
+      "An important part of that work is deciding how records relate to each other. A property manager, for example, might request estimates for several buildings. Each request needs its own address and history, even when the same person handles every conversation.",
+      "Ismail works with Laravel, Node.js, and databases to build these connections. His focus also includes who can view or update a record and how the system handles interruptions. If a separate sales tool is temporarily unavailable, the team needs a way to tell whether the original request was saved and what still needs to be sent.",
     ],
     image: "/assets/team_ismail_real.webp",
     color: "#F5A623",
     tags: ["Backend", "Laravel", "Security"],
-    expertise: ["Backend Development", "Laravel", "Database Design", "Security Optimization"],
+    expertise: ["Backend Development", "Laravel & Node.js", "Database Design", "Access Control"],
     socials: {
       linkedin: "https://www.linkedin.com/in/ismail-cnits/",
       email: "mailto:ismail@injaazh.com",
@@ -166,14 +169,15 @@ export const teamMembers: TeamMember[] = [
     slug: "khandakar-shanto",
     name: "Khandakar Shanto",
     role: "Lead Full-Stack Engineer",
-    bio: "An expert in modern full-stack development, Shanto crafts real-time web applications with a focus on speed and interactive fluidity.",
+    bio: "Shanto builds interactive websites and applications with React and TypeScript. He connects the screens customers use to the systems that handle their requests, from the first tap to the confirmation message.",
     extendedBio: [
-      "Shanto excels in bridging the frontend and backend, seamlessly integrating complex APIs with highly reactive user interfaces.",
-      "His deep understanding of React and modern state management leads to incredibly smooth and intuitive digital experiences."
+      "A customer finishes a long form on a phone and taps Submit. For the next few seconds, the most important part of the page is the message that tells them what is happening. Shanto works on these interactions, including how a page responds while it waits for an answer.",
+      "His work connects the interface to the software behind it. For example, if a customer changes a delivery address, the available options and price may change too. The screen needs to reflect the latest selection, even if an earlier request takes longer to return.",
+      "Shanto also works on how people recover when something goes wrong. A useful error message points to the field that needs attention and leaves the rest of the form intact. On a small screen, that can spare a customer from scrolling back through several steps to find a single mistake.",
     ],
     image: "/assets/team_shanto_real.webp",
     color: "#BD10E0",
     tags: ["Full-Stack", "React", "Real-time"],
-    expertise: ["React", "TypeScript", "Full-Stack Development", "State Management"],
+    expertise: ["React & TypeScript", "Full-Stack Development", "API Integration", "State Management"],
   },
 ];
