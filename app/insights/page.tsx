@@ -1,18 +1,17 @@
 import { Metadata } from "next";
 import { connection } from "next/server";
 import InsightsClient from "@/components/InsightsClient";
-import { getInsightCards } from "@/lib/insightsData";
+import { archiveTitle, archiveDescription, getEditorialCards } from "./editorial";
 
 export const metadata: Metadata = {
-  title: "Insights & Strategy | Engineering Global Market Dominance | Injaazh",
-  description: "Explorations into the intersection of full-service digital strategy, engineering excellence, and global market dominance by Injaazh.",
-  keywords: ["Digital Strategy", "Enterprise Engineering", "SEO Insights", "UI/UX Case Studies", "Headless Architecture"],
+  title: archiveTitle,
+  description: archiveDescription,
   alternates: {
     canonical: "https://injaazh.com/insights",
   },
   openGraph: {
-    title: "Insights & Strategy | Injaazh",
-    description: "Explorations into the intersection of full-service digital strategy, engineering excellence, and global market dominance.",
+    title: archiveTitle,
+    description: archiveDescription,
     url: "https://injaazh.com/insights",
     type: "website",
   },
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
 
 export default async function InsightsPage() {
   await connection();
-  const cards = getInsightCards();
+  const cards = getEditorialCards();
   const categories = [
     "All",
     ...Array.from(new Set(cards.map((c) => c.category))),
@@ -30,7 +29,7 @@ export default async function InsightsPage() {
     "@context": "https://schema.org",
     "@type": "Blog",
     "name": "Injaazh Insights",
-    "description": "Expert insights on web development, SEO, digital marketing, and content strategy for businesses scaling in the US, UK & Australia.",
+    "description": archiveDescription,
     "url": "https://injaazh.com/insights",
     "publisher": {
       "@type": "Organization",

@@ -148,7 +148,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
               Insights That <span className="block"><span className="mr-[0.08em] italic text-[#6324FC] dark:text-[#A889FF]">Drive</span>{" "}<span className="stroke-text">Growth.</span></span>
             </h1>
             <p className="max-w-md border-l-2 border-[#6324FC]/50 pl-4 text-sm leading-relaxed sm:text-base text-neutral-700 lg:pl-8 lg:text-lg dark:text-neutral-300">
-              Explorations into the intersection of full-service digital strategy, engineering excellence, and global market dominance.
+              Practical guides to building a better website, getting found on Google, and turning more visitors into customers.
             </p>
           </div>
         </div>
@@ -344,11 +344,11 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
 
             <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-neutral-950/90 to-transparent p-6 sm:p-12">
               <div className="font-heading text-[12px] tracking-[0.5em] text-[#D9C8FF] capitalize mb-4">
-                Core Signal
+                Newsletter
               </div>
               <h3 className="font-heading text-4xl capitalize tracking-tighter italic text-neutral-50">
-                Join the Elite <br />
-                Intelligence Squad.
+                Website Tips <br />
+                For Business Owners.
               </h3>
             </div>
           </div>
@@ -357,14 +357,12 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
           <div className="relative z-10 flex flex-col justify-center space-y-8 p-6 sm:p-10 lg:w-3/5 lg:p-14">
             <div className="space-y-6">
               <h2 className="font-heading text-5xl md:text-7xl leading-[0.85] tracking-tighter capitalize ">
-                NEVER MISS <br />
-                <span className="text-[#6324FC] italic">A SIGNAL.</span>
+                GROW YOUR <br />
+                <span className="text-[#6324FC] italic">BUSINESS ONLINE.</span>
               </h2>
               <p className="font-sans font-light text-xl text-neutral-700 dark:text-white/40 max-w-lg leading-relaxed">
-                Weekly deep-dives into the technologies and strategies that
-                drive{" "}
-                <span className="font-medium text-neutral-900 dark:text-white">global market dominance.</span> No
-                fluff, just intelligence.
+                Get practical website tips, local SEO advice, and ideas for turning more visitors into{" "}
+                <span className="font-medium text-neutral-900 dark:text-white">customers.</span> Delivered occasionally, straight to your inbox.
               </p>
             </div>
 
@@ -409,7 +407,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                 <button
                   type="submit"
                   disabled={newsletterStatus === "submitting"}
-                  aria-label={newsletterStatus === "submitting" ? "Subscribing..." : "Subscribe to intelligence newsletter"}
+                  aria-label={newsletterStatus === "submitting" ? "Subscribing..." : "Subscribe to the Injaazh newsletter"}
                   className={`absolute right-3 top-1/2 h-12 w-12 -translate-y-1/2 !p-0 sm:h-14 sm:w-14 ${insightPrimary}`}
                 >
                   {newsletterStatus === "submitting" ? (
@@ -437,7 +435,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                   htmlFor="insights-newsletter-consent"
                   className="text-xs md:text-sm font-sans text-neutral-700 dark:text-white/50 leading-relaxed cursor-pointer select-none"
                 >
-                  I consent to receive weekly editorial intelligence and agree to the{" "}
+                  I agree to receive occasional emails from Injaazh and accept the{" "}
                   <Link
                     href="/privacy-policy"
                     className="underline text-neutral-900 dark:text-white/80 hover:text-[#6324FC] transition-colors"
@@ -467,7 +465,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                   className="mt-3 flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400 font-medium"
                 >
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>Welcome to the Collective. Subscription confirmed.</span>
+                  <span>Thanks for signing up for our newsletter.</span>
                 </div>
               )}
             </form>
@@ -496,7 +494,7 @@ export default function InsightsClient({ posts, categories }: InsightsClientProp
                 ))}
               </div>
               <p className="font-heading text-[12px] tracking-widest text-neutral-700 dark:text-white/40 capitalize ">
-                Join a global network of digital architects
+                From the team at Injaazh
               </p>
             </div>
           </div>

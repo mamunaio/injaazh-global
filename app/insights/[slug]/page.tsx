@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getAllInsights, getInsightBySlug, getNextInsight } from "@/lib/insightsData";
+import { getAllInsights, getNextInsight } from "@/lib/insightsData";
+import { getEditorialArticle } from "../editorial";
 import ArticleViewClient from "@/components/ArticleViewClient";
 
 interface PageProps {
@@ -16,7 +17,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = getInsightBySlug(slug);
+  const article = getEditorialArticle(slug);
 
   if (!article) {
     return {
@@ -28,13 +29,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: `${article.title} | Injaazh Insights`,
     description: article.cardExcerpt,
-    keywords: [
-      article.category,
-      "Digital Strategy",
-      "Enterprise Engineering",
-      "SEO Architecture",
-      "Injaazh Insights"
-    ],
     alternates: {
       canonical: article.canonicalUrl,
     },
@@ -67,13 +61,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { slug } = await params;
-  const article = getInsightBySlug(slug);
+  const article = getEditorialArticle(slug);
 
   if (!article) {
     notFound();
   }
 
-  const nextArticle = getNextInsight(article.slug);
+  const nextArticle = getEditorialArticle(getNextInsight(article.slug).slug)!;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,7 +84,7 @@ export default async function BlogPostPage({ params }: PageProps) {
     },
     "publisher": {
       "@type": "Organization",
-      "name": "Injaazh Global",
+      "name": "Injaazh",
       "url": "https://injaazh.com",
       "logo": {
         "@type": "ImageObject",

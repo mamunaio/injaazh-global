@@ -18,7 +18,7 @@ import {
   MoveRight,
   Sparkles
 } from "lucide-react";
-import type { InsightArticle } from "@/lib/insightsData";
+import type { EditorialArticle as InsightArticle } from "@/app/insights/editorial";
 import { CardSpotlight } from "@/components/ui/CardSpotlight";
 import { insightArrow, insightArrowMotion, insightCard, insightFocus, insightText, insightTitle } from "@/components/ui/insightStyles";
 
@@ -469,7 +469,7 @@ export default function ArticleViewClient({ article, nextArticle }: ArticleViewC
             <div className={`flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs sm:text-sm ${insightText}`}>
               <span className="inline-flex items-center gap-2">
                 <Calendar aria-hidden="true" className="h-4 w-4 text-[#6324FC] dark:text-[#C7B5FF]" />
-                <time dateTime={article.publishedAt}>{article.formattedDate}</time>
+                {article.publishedAt ? <time dateTime={article.publishedAt}>{article.formattedDate}</time> : <span>{article.formattedDate}</span>}
               </span>
               <span className="inline-flex items-center gap-2">
                 <Clock aria-hidden="true" className="h-4 w-4 text-[#08788B] dark:text-[#00E5FF]" />
@@ -515,13 +515,13 @@ export default function ArticleViewClient({ article, nextArticle }: ArticleViewC
                   ) : <User aria-hidden="true" className="h-5 w-5 text-[#6324FC]" />}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-heading text-base text-neutral-900 dark:text-white">{article.author.name}</p>
+                  <p className="font-heading text-base text-neutral-900 dark:text-white"><a href={article.author.profileUrl}>{article.author.name}</a></p>
                   <p className="text-sm text-neutral-700 dark:text-neutral-300">{article.author.role}</p>
                 </div>
               </div>
               <p className="mt-3 flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                 <Calendar aria-hidden="true" className="h-4 w-4" />
-                <time dateTime={article.publishedAt}>{article.formattedDate}</time>
+                {article.publishedAt ? <time dateTime={article.publishedAt}>{article.formattedDate}</time> : <span>{article.formattedDate}</span>}
               </p>
             </CardSpotlight>
 
