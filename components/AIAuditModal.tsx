@@ -19,6 +19,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
   const [results, setResults] = useState<AuditResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [summaryEmailed, setSummaryEmailed] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -49,11 +50,11 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
     if (pending.current) return;
     setError(null);
     if (step === 3) setStep(1);
-    if (step === 4) setStep(3);
+    if (step === 4) setStep(results ? 3 : 1);
   };
 
   const handleSubmit = async () => {
-    if (!results || pending.current) return;
+    if (pending.current) return;
     const controller = new AbortController();
     pending.current = controller;
     setIsSubmitting(true);
@@ -67,18 +68,21 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
         body: JSON.stringify({
           ...formData,
           url,
-          performance: results.performance,
-          seo: results.seo,
-          metrics: results.metrics
+          ...(results && {
+            performance: results.performance,
+            seo: results.seo,
+            metrics: results.metrics,
+          }),
         })
       });
 
       const data = await response.json();
       if (controller.signal.aborted) return;
-      if (response.ok && data.emailSent === true) {
+      if (response.ok && (data.saved === true || data.emailSent === true)) {
+        setSummaryEmailed(data.emailSent === true);
         setStep(5);
       } else {
-        setError(data.error || "We couldn’t send the email. Your results are still available here.");
+        setError(data.error || "We couldn’t send your request. Please try again or email hello@injaazh.com.");
       }
     } catch {
       if (!controller.signal.aborted) {
@@ -102,6 +106,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
       setResults(null);
       setError(null);
       setIsSubmitting(false);
+      setSummaryEmailed(false);
       setFormData({ name: "", email: "", goal: "Increase Organic Traffic" });
     }
   }
@@ -133,6 +138,13 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
       setError(statusMessages[messageIndex]);
     }, 100);
 
+    // The visitor still wants a review when the automatic scan is down, so ask for
+    // their email instead of sending them back to the start.
+    const askForManualReview = () => {
+      setError(null);
+      setStep(4);
+    };
+
     const runAudit = async () => {
       try {
         const response = await fetch("/api/analyze?url=" + encodeURIComponent(url), { signal: controller.signal });
@@ -141,8 +153,12 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
         if ("error" in data || !response.ok || data.isSimulated || !data.metrics ||
             !Number.isFinite(data.performance) || !Number.isFinite(data.seo)) {
           clearInterval(interval);
-          setError("error" in data ? data.error : "We couldn’t measure this site. Please try again.");
-          setStep(1);
+          if (response.status >= 400 && response.status < 500) {
+            setError("error" in data ? data.error : "Please check the address and try again.");
+            setStep(1);
+          } else {
+            askForManualReview();
+          }
           return;
         }
 
@@ -158,8 +174,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
         if (controller.signal.aborted) return;
         clearInterval(interval);
         console.error("Audit fetch failed:", error);
-        setError("We couldn’t measure this site. Please try again.");
-        setStep(1);
+        askForManualReview();
       }
     };
 
@@ -424,8 +439,13 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                   className="w-full flex flex-col items-center gap-6 sm:gap-8 text-left"
                 >
                   <div className="w-full">
-                    <h3 className="font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white mb-2 capitalize italic text-center">Where should we send the results?</h3>
+                    <h3 className="font-heading text-2xl sm:text-3xl text-neutral-900 dark:text-white mb-2 capitalize italic text-center">{results ? "Where should we send the results?" : "Where should we send your review?"}</h3>
                     <p className="font-heading text-[12px] text-[#6324FC] text-center mb-6 sm:mb-8 tracking-[0.25em] font-medium">URL: {url}</p>
+                    <p role="status" className="font-sans text-neutral-600 dark:text-white/50 text-sm text-center mb-6">
+                      {results
+                        ? "We’ll email the summary and keep your request so our team can follow up."
+                        : "The automatic scan isn’t available right now. Leave your details and our team will check this site and email you what we find."}
+                    </p>
                     {error && (
                       <div role="alert" aria-live="assertive" className="bg-red-500/10 border border-red-500/20 text-red-500 font-heading text-[14px] py-2 px-4 rounded-full">
                         {error}
@@ -484,7 +504,7 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                       <div className="absolute inset-0 bg-gradient-to-r from-[#6324FC]/10 to-[#00E5FF]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
 
                       <span className="relative z-10 flex items-center justify-center gap-3 font-heading text-sm sm:text-base tracking-[0.1em] text-neutral-900 dark:text-white uppercase text-center font-medium">
-                        {isSubmitting ? "SENDING..." : "SEND MY SUMMARY"}
+                        {isSubmitting ? "SENDING..." : results ? "SEND MY SUMMARY" : "REQUEST MY REVIEW"}
                         {isSubmitting ? (
                           <div className="w-4 h-4 border-2 border-[#6324FC] border-t-transparent rounded-full animate-spin" />
                         ) : (
@@ -508,10 +528,12 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                     <ShieldCheck className="w-10 h-10 text-green-500" />
                   </div>
                   <h2 className="font-heading text-4xl sm:text-5xl text-neutral-900 dark:text-white capitalize tracking-tighter leading-none">
-                    Summary <br /><span className="text-[#6324FC] italic">sent.</span>
+                    {summaryEmailed ? "Summary" : "Request"} <br /><span className="text-[#6324FC] italic">{summaryEmailed ? "sent." : "received."}</span>
                   </h2>
                   <p className="font-sans text-neutral-600 dark:text-white/40 max-w-sm text-sm sm:text-base">
-                    We sent your scan results to the email address you provided.
+                    {summaryEmailed
+                      ? "We sent your scan results to the email address you provided."
+                      : "We saved your request and will reply by email after we check your site."}
                   </p>
                   <div className="w-full h-[1px] bg-black/10 dark:bg-white/10 my-2" />
                   <button

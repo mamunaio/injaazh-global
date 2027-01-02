@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { websiteUrl } from "@/lib/websiteUrl";
 import { Resend } from "resend";
+import { attemptDelivery, openPipeline, saveLead, validateLead } from "@/lib/pipeline.mjs";
 import { createRateLimiter, escapeHtml, getClientIp } from "@/lib/rateLimit";
+
+export const runtime = "nodejs";
 
 const scansPerIp = createRateLimiter({ limit: 10, windowMs: 10 * 60_000 });
 
@@ -99,6 +102,38 @@ function cleanScore(value: unknown): number | null {
   return Number.isFinite(score) && score >= 0 && score <= 100 ? Math.round(score) : null;
 }
 
+/** Stores the request with the other inquiries and tells the team. Returns false when it could not be stored. */
+async function keepAuditRequest(input: { name: string; email: string; url: string; goal: string; scores: string }) {
+  const lead = validateLead({
+    name: input.name,
+    email: input.email,
+    services: ["Website audit"],
+    details: `[Inquiry Type: AUDIT] Website: ${input.url}\nGoal: ${input.goal}\n${input.scores}`,
+    source: "contact",
+  });
+  if (!lead) return false;
+
+  try {
+    const db = openPipeline();
+    try {
+      const saved = saveLead(db, lead);
+      if (!saved.duplicate) {
+        try {
+          await attemptDelivery(db, saved.id);
+        } catch {
+          console.error("[Audit API] Request saved; delivery state could not be updated", { id: saved.id });
+        }
+      }
+      return true;
+    } finally {
+      db.close();
+    }
+  } catch {
+    console.error("[Audit API] Could not save the audit request");
+    return false;
+  }
+}
+
 export async function POST(request: Request) {
   const ip = getClientIp(request);
   if (!auditEmailsPerIp(ip)) {
@@ -126,9 +161,7 @@ export async function POST(request: Request) {
 
   const performance = cleanScore(input.performance);
   const seo = cleanScore(input.seo);
-  if (performance === null || seo === null || input.isSimulated === true) {
-    return NextResponse.json({ error: "Run the audit before requesting the summary." }, { status: 400 });
-  }
+  const measured = performance !== null && seo !== null && input.isSimulated !== true;
 
   if (!auditEmailsPerRecipient(email)) {
     return NextResponse.json(
@@ -137,16 +170,33 @@ export async function POST(request: Request) {
     );
   }
 
-  const name = cleanText(input.name, 100) || "there";
+  const fullName = cleanText(input.name, 100);
+  const name = fullName || "there";
   const goal = cleanText(input.goal, 120) || "growing your website";
   const rawMetrics = input.metrics && typeof input.metrics === "object" ? (input.metrics as Record<string, unknown>) : {};
   const metric = (key: string) => escapeHtml(cleanText(rawMetrics[key], 40) || "Unavailable");
 
-  const emailFailed = () => NextResponse.json({
-    success: false,
-    emailSent: false,
-    error: "We couldn’t send the email. Your results are still available here.",
-  }, { status: 503 });
+  const saved = await keepAuditRequest({
+    name: fullName || "Not given",
+    email,
+    url,
+    goal,
+    scores: measured
+      ? `Mobile scan: performance ${performance}, SEO ${seo}`
+      : "The automatic scan did not finish. Please check this site by hand.",
+  });
+
+  // Without the summary email the request still counts, as long as it was stored.
+  const emailFailed = () => saved
+    ? NextResponse.json({ success: true, saved: true, emailSent: false })
+    : NextResponse.json({
+      success: false,
+      saved: false,
+      emailSent: false,
+      error: "We couldn’t send your request. Please try again or email hello@injaazh.com.",
+    }, { status: 503 });
+
+  if (!measured) return emailFailed();
 
   const resendApiKey = process.env.RESEND_API_KEY;
   if (!resendApiKey) {
@@ -199,7 +249,7 @@ export async function POST(request: Request) {
       console.error("[Audit API] Email provider rejected the audit summary.");
       return emailFailed();
     }
-    return NextResponse.json({ success: true, emailSent: true });
+    return NextResponse.json({ success: true, saved, emailSent: true });
   } catch {
     console.warn("[Audit API] Email provider error; audit email skipped.");
     return emailFailed();
