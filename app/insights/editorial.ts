@@ -1,3 +1,4 @@
+import { movingGuides } from "./movingGuides";
 import { getAllInsights, type AuthorEntity, type InsightArticle, type InsightCardDTO } from "@/lib/insightsData";
 
 // These changes belong to the Insights archive and detail views only.
@@ -55,7 +56,10 @@ function prepare(article: InsightArticle): EditorialArticle {
   };
 }
 
-const articles = getAllInsights().map(prepare);
+const articles = getAllInsights().map(article => {
+  const copy = movingGuides[article.slug];
+  return prepare(copy ? { ...article, ...copy, modifiedAt: "2027-01-02T19:48:00Z" } : article);
+});
 export const getEditorialArticle = (slug: string) => articles.find(a => a.slug === slug);
 export function getEditorialCards(): InsightCardDTO[] {
   return articles.map(a => ({
