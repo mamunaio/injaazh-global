@@ -1,3 +1,4 @@
+import { designGuides } from "./designGuides";
 import { businessGuides } from "./businessGuides";
 import { movingGuides } from "./movingGuides";
 import { getAllInsights, type AuthorEntity, type InsightArticle, type InsightCardDTO } from "@/lib/insightsData";
@@ -58,11 +59,12 @@ function prepare(article: InsightArticle): EditorialArticle {
 }
 
 const articles = getAllInsights().map(article => {
-  const guide = businessGuides[article.slug];
+  const design = designGuides[article.slug];
+  const guide = design ?? businessGuides[article.slug];
   if (guide) {
     return {
       ...prepare({ ...article, ...guide }),
-      modifiedAt: "2027-01-03T02:17:00+06:00",
+      modifiedAt: design ? "2027-01-03T02:31:00+06:00" : "2027-01-03T02:17:00+06:00",
       formattedDate: "Updated Jan 3, 2027",
     };
   }
