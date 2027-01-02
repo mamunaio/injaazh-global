@@ -249,7 +249,8 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
 
           {/* Content Area */}
           <div className="p-8 sm:p-10 lg:p-14 flex flex-col items-center text-center overflow-y-auto overscroll-contain custom-scrollbar">
-            <AnimatePresence mode="wait">
+            {/* No exit animation between steps: a fast scan reply could interrupt it and leave the
+                visitor on the progress screen without the form. */}
 
               {/* STEP 1: INPUT URL */}
               {step === 1 && (
@@ -545,7 +546,6 @@ export default function AIAuditModal({ isOpen, onClose }: { isOpen: boolean, onC
                 </motion.div>
               )}
 
-            </AnimatePresence>
           </div>
 
           {/* Decorative Corner Glow */}
