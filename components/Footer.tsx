@@ -394,26 +394,33 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Brand wordmark: an SVG so the text always spans the full width exactly */}
-      <div aria-hidden="true" className="relative z-0 w-full select-none pointer-events-none -mt-4 md:-mt-10">
-        <svg viewBox="0 0 1000 182" preserveAspectRatio="xMidYMax meet" className="block w-full h-auto">
+      <div aria-hidden="true" className="relative z-0 mx-auto w-[92%] md:w-[68%] max-w-[1500px] select-none -mt-4 md:-mt-10">
+        <svg viewBox="0 0 1000 236" className="block w-full h-auto"
+          onPointerMove={e => {
+            if (e.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+            const svg = e.currentTarget;
+            const box = svg.getBoundingClientRect();
+            const glow = svg.querySelector("radialGradient")!;
+            glow.setAttribute("cx", String((e.clientX-box.left)*1000/box.width));
+            glow.setAttribute("cy", String((e.clientY-box.top)*236/box.height));
+            svg.querySelector<SVGUseElement>("use:last-child")!.style.opacity = "1";
+          }}
+          onPointerLeave={e => { e.currentTarget.querySelector<SVGUseElement>("use:last-child")!.style.opacity = "0"; }}>
           <defs>
-            <linearGradient id="footer-wordmark-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" className="[stop-color:#6324FC] dark:[stop-color:#A78BFA]" stopOpacity="0.32" />
-              <stop offset="100%" className="[stop-color:#6324FC] dark:[stop-color:#A78BFA]" stopOpacity="0" />
+            <linearGradient id="footer-brand-ink" x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor="#8254ff" stopOpacity=".29"/>
+              <stop offset="1" stopColor="#7356e8" stopOpacity=".055"/>
             </linearGradient>
+            <radialGradient id="footer-brand-light" gradientUnits="userSpaceOnUse" r="190">
+              <stop stopColor="#10dcfa" stopOpacity=".94"/>
+              <stop offset=".5" stopColor="#7943ff" stopOpacity=".76"/>
+              <stop offset="1" stopColor="#6324fc" stopOpacity="0"/>
+            </radialGradient>
+            <text id="footer-brand-name" x="500" y="184" textAnchor="middle" textLength="972" lengthAdjust="spacingAndGlyphs"
+              style={{fontFamily:"var(--font-heading)",fontWeight:700,fontSize:228}}>INJAAZH</text>
           </defs>
-          <text
-            x="500"
-            y="180"
-            textAnchor="middle"
-            textLength="984"
-            lengthAdjust="spacing"
-            fill="url(#footer-wordmark-fill)"
-            style={{ fontFamily: "var(--font-heading)", fontWeight: 700, fontSize: 240 }}
-          >
-            INJAAZH
-          </text>
+          <use href="#footer-brand-name" fill="url(#footer-brand-ink)"/>
+          <use href="#footer-brand-name" fill="url(#footer-brand-light)" style={{opacity:0,transition:"opacity 320ms ease"}}/>
         </svg>
       </div>
     </footer>
